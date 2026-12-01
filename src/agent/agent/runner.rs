@@ -113,6 +113,20 @@ impl AgentRunner {
         self.cancel.clone()
     }
 
+    /// Run with a handle the host already holds, replacing the one the run was
+    /// built with.
+    ///
+    /// A host whose stop control outlives individual runs, such as a session
+    /// that keeps one for as long as it is open, mints the handle once and
+    /// hands it to every run it starts. Without this it could only take a
+    /// handle from a run, which is too late for a control created before the
+    /// run exists.
+    #[must_use = "the run applies to the returned value"]
+    pub fn with_cancel(mut self, cancel: crate::agent::agent::cancel::CancelHandle) -> Self {
+        self.cancel = cancel;
+        self
+    }
+
     /// Configure the synthetic tool used by an internal Tool-output flow.
     pub(crate) fn output_tool(
         mut self,

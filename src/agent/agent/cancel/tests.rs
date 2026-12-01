@@ -192,3 +192,46 @@ fn a_host_can_watch_the_phase_of_a_run_it_has_not_started() {
     assert!(!cancel.is_cancelled());
     let _ = Arc::new(cancel);
 }
+
+#[tokio::test]
+async fn a_run_adopts_the_handle_a_host_minted_before_it() {
+    // A session's stop control outlives individual runs, so it mints the
+    // handle once; every run it starts must adopt it, or the phase a host
+    // observes would belong to a different handle than the one it can stop.
+    let control = CancelHandle::new();
+    let model = MockCompletionModel::from_turns([MockTurn::text("answer")]);
+    let agent = AgentBuilder::new(model).build();
+
+    let response = agent
+        .prompt("hello")
+        .with_cancel(control.clone())
+        .run()
+        .await
+        .expect("the run completes");
+    assert_eq!(response.messages.len(), 2);
+    assert_eq!(
+        control.phase(),
+        RunPhase::Settled,
+        "the phase is reported on the host's handle, not a run-private one"
+    );
+}
+
+#[tokio::test]
+async fn a_run_adopting_a_cancelled_handle_stops_before_it_starts() {
+    let control = CancelHandle::new();
+    control.cancel("the session was closed");
+    let model = MockCompletionModel::from_turns([MockTurn::text("never sent")]);
+    let agent = AgentBuilder::new(model.clone()).build();
+
+    let error = agent
+        .prompt("hello")
+        .with_cancel(control.clone())
+        .run()
+        .await
+        .expect_err("a stop already asked for is honored at the first boundary");
+    assert!(matches!(error, PromptError::Interrupted { .. }));
+    assert!(
+        model.requests().is_empty(),
+        "no request is issued for a run already stopped"
+    );
+}
