@@ -124,6 +124,7 @@ pub fn validate_cancelled_failure(
     let PromptError::Cancelled {
         chat_history,
         reason,
+        ..
     } = error
     else {
         return Err(ScenarioError::contract(

@@ -132,11 +132,14 @@ impl AgentHook for ContextHook {
 
         let plan = TrimPlan::of(event.history, &self.budget);
         if plan.is_unchanged() {
-            return CompletionCallAction::stop(format!(
-                "the request takes about {sent} tokens, which this {} token budget cannot hold: \
-                 the tail and preamble alone leave no room to trim",
-                self.budget.window()
-            ));
+            return CompletionCallAction::stop_with(
+                crate::error::ErrorKind::ContextOverflow,
+                format!(
+                    "the request takes about {sent} tokens, which this {} token budget cannot \
+                     hold: the tail and preamble alone leave no room to trim",
+                    self.budget.window()
+                ),
+            );
         }
         tracing::debug!(
             target: "rig",

@@ -418,8 +418,8 @@ pub enum ModelTurnAction {
     Continue,
     /// Reject the turn and request another model call.
     Retry(RetryRequest),
-    /// Stop the run with a reason.
-    Stop(String),
+    /// Stop the run.
+    Stop(Stop),
 }
 
 impl ModelTurnAction {
@@ -439,9 +439,16 @@ impl ModelTurnAction {
         Self::Retry(RetryRequest::Feedback(feedback.into()))
     }
 
-    /// Stops the run with the supplied reason.
+    /// Stops the run with the supplied reason, reported as
+    /// [`ErrorKind::Cancelled`].
     pub fn stop(reason: impl Into<String>) -> Self {
-        Self::Stop(reason.into())
+        Self::Stop(Stop::new(reason))
+    }
+
+    /// Stops the run with a reason and the taxonomy it is reported under, so a
+    /// host can tell why it stopped without matching the prose.
+    pub fn stop_with(kind: crate::error::ErrorKind, reason: impl Into<String>) -> Self {
+        Self::Stop(Stop::with_kind(kind, reason))
     }
 }
 
@@ -500,8 +507,8 @@ pub enum RunStartAction {
     Continue,
     /// Replace the prompt and pass it to later hooks.
     Rewrite(Message),
-    /// Stop the run before any model call, with a reason.
-    Stop(String),
+    /// Stop the run before any model call.
+    Stop(Stop),
 }
 
 impl RunStartAction {
@@ -517,7 +524,13 @@ impl RunStartAction {
 
     /// Stops the run before any provider call.
     pub fn stop(reason: impl Into<String>) -> Self {
-        Self::Stop(reason.into())
+        Self::Stop(Stop::new(reason))
+    }
+
+    /// Stops the run with a reason and the taxonomy it is reported under, so a
+    /// host can tell why it stopped without matching the prose.
+    pub fn stop_with(kind: crate::error::ErrorKind, reason: impl Into<String>) -> Self {
+        Self::Stop(Stop::with_kind(kind, reason))
     }
 }
 
@@ -881,6 +894,7 @@ impl<'a> OutcomeEvent<'a> {
 }
 
 pub use crate::agent::run::patch::RequestPatch;
+pub use crate::agent::run::response::Stop;
 
 /// Action for model-selection hooks.
 #[derive(Debug, Clone)]
@@ -891,7 +905,7 @@ pub enum ModelSelectionAction {
     /// model registered in the agent's handler table.
     Select(ModelRef),
     /// Stop the run before request preparation or model execution.
-    Stop(String),
+    Stop(Stop),
 }
 
 impl ModelSelectionAction {
@@ -910,7 +924,13 @@ impl ModelSelectionAction {
     /// A selection stop happens before the attempt is issued, so it does not
     /// advance [`ModelSelection::previous_model`].
     pub fn stop(reason: impl Into<String>) -> Self {
-        Self::Stop(reason.into())
+        Self::Stop(Stop::new(reason))
+    }
+
+    /// Stops the run with a reason and the taxonomy it is reported under, so a
+    /// host can tell why it stopped without matching the prose.
+    pub fn stop_with(kind: crate::error::ErrorKind, reason: impl Into<String>) -> Self {
+        Self::Stop(Stop::with_kind(kind, reason))
     }
 }
 
@@ -921,8 +941,8 @@ pub enum CompletionCallAction {
     Continue,
     /// Merge this per-turn patch into the request.
     Patch(RequestPatch),
-    /// Stop the run with a reason.
-    Stop(String),
+    /// Stop the run.
+    Stop(Stop),
 }
 
 impl CompletionCallAction {
@@ -938,7 +958,13 @@ impl CompletionCallAction {
 
     /// Creates an action that stops the run with the supplied reason.
     pub fn stop(reason: impl Into<String>) -> Self {
-        Self::Stop(reason.into())
+        Self::Stop(Stop::new(reason))
+    }
+
+    /// Stops the run with a reason and the taxonomy it is reported under, so a
+    /// host can tell why it stopped without matching the prose.
+    pub fn stop_with(kind: crate::error::ErrorKind, reason: impl Into<String>) -> Self {
+        Self::Stop(Stop::with_kind(kind, reason))
     }
 }
 
@@ -962,7 +988,7 @@ pub enum ObservationAction {
     /// Continue the run.
     Continue,
     /// Stop the run.
-    Stop(String),
+    Stop(Stop),
 }
 
 impl ObservationAction {
@@ -973,7 +999,13 @@ impl ObservationAction {
 
     /// Creates an action that stops the run with the supplied reason.
     pub fn stop(reason: impl Into<String>) -> Self {
-        Self::Stop(reason.into())
+        Self::Stop(Stop::new(reason))
+    }
+
+    /// Stops the run with a reason and the taxonomy it is reported under, so a
+    /// host can tell why it stopped without matching the prose.
+    pub fn stop_with(kind: crate::error::ErrorKind, reason: impl Into<String>) -> Self {
+        Self::Stop(Stop::with_kind(kind, reason))
     }
 }
 

@@ -58,7 +58,7 @@ use crate::tool::validate::Problem;
 pub use policy::{
     InvalidToolCallAction, InvalidToolCallContext, InvalidToolCallReason, RetryRequest, TurnPolicy,
 };
-pub use response::{CompletionCall, PromptError, PromptResponse};
+pub use response::{CompletionCall, PromptError, PromptResponse, Stop};
 use transcript::{assistant_message, assistant_turn, choice_text, invalid_tool_retry_user_message};
 
 pub use streamed::{
@@ -799,10 +799,14 @@ impl AgentRun {
         crate::conversation::pairing::repair(self.full_history()).messages
     }
 
-    /// Build the cancellation error a driver should return when one of its
-    /// hooks terminates the run, carrying [`Self::canonical_history`].
-    pub fn cancel_error(&self, reason: impl Into<String>) -> PromptError {
-        PromptError::cancelled(self.canonical_history(), reason)
+    /// Build the error a driver should return when one of its hooks stops the
+    /// run, carrying [`Self::canonical_history`].
+    ///
+    /// `stop` is a reason, which reports [`ErrorKind::Cancelled`](crate::error::ErrorKind), or a
+    /// [`Stop`] the hook built with its own kind.
+    pub fn cancel_error(&self, stop: impl Into<Stop>) -> PromptError {
+        let stop = stop.into();
+        PromptError::cancelled_with(stop.kind(), self.canonical_history(), stop.reason())
     }
 
     /// The tool calls the run is still waiting on, in call order: what a
@@ -871,7 +875,7 @@ impl AgentRun {
 
     /// [`Self::cancel_error`], then fail the run, its history ending as the
     /// error's does.
-    fn fail(&mut self, reason: impl Into<String>) -> PromptError {
+    fn fail(&mut self, reason: impl Into<Stop>) -> PromptError {
         let error = self.cancel_error(reason);
         let closure = self.closure();
         self.history.commit(closure);

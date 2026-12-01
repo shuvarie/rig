@@ -81,6 +81,7 @@ fn prompt_error_forwards_captured_response_headers() {
 #[test]
 fn prompt_error_reports_no_headers_for_unrelated_variants() {
     let error = PromptError::Cancelled {
+        kind: crate::error::ErrorKind::Cancelled,
         chat_history: vec![Message::user("hi")],
         reason: "cancelled".to_string(),
     };
@@ -106,6 +107,7 @@ fn prompt_error_forwards_the_provider_request_id() {
 #[test]
 fn prompt_error_provider_response_helpers_return_none_for_unrelated_variant() {
     let error = PromptError::Cancelled {
+        kind: crate::error::ErrorKind::Cancelled,
         chat_history: vec![Message::user("hi")],
         reason: "cancelled".to_string(),
     };

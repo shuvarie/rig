@@ -221,7 +221,7 @@ impl AgentHook for StopTheTurn {
         _ctx: &HookContext,
         _event: ModelTurnFinished<'_>,
     ) -> ModelTurnAction {
-        ModelTurnAction::Stop("stopped".to_owned())
+        ModelTurnAction::Stop(crate::agent::run::response::Stop::new("stopped"))
     }
 }
 

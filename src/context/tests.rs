@@ -361,3 +361,63 @@ fn a_clone_keeps_the_anchor_it_was_cloned_with() {
     );
     assert_eq!(hook.clone().anchored_input_tokens(), Some(42));
 }
+
+// A stop is typed: a host compacts and continues on an overflow, and obeys a
+// cancellation, without matching the reason's prose.
+
+#[test]
+fn an_overflow_stop_reports_its_own_kind() {
+    use crate::agent::agent::HookStack;
+    use crate::error::ErrorKind;
+
+    // A budget with no room to trim, so the hook stops rather than patches.
+    let hook = ContextHook::new(Budget::new(10).reserved(10));
+    let prompt = Message::user("hello");
+    let history = vec![user("earlier")];
+    let mut stack = HookStack::new();
+    stack.push(hook);
+    let action = futures::executor::block_on(
+        stack.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    let CompletionCallAction::Stop(stop) = action else {
+        panic!("a request with no room to trim is stopped, not sent");
+    };
+    assert_eq!(
+        stop.kind(),
+        ErrorKind::ContextOverflow,
+        "the stop says why it stopped, so the host need not read the message"
+    );
+}
+
+#[test]
+fn a_plain_stop_still_reports_a_cancellation() {
+    use crate::agent::agent::CompletionCallAction;
+    use crate::error::ErrorKind;
+
+    let action = CompletionCallAction::stop("the user pressed stop");
+    let CompletionCallAction::Stop(stop) = action else {
+        panic!("stop builds a stop");
+    };
+    assert_eq!(stop.kind(), ErrorKind::Cancelled);
+    assert_eq!(stop.reason(), "the user pressed stop");
+}
+
+#[tokio::test]
+async fn a_host_distinguishes_overflow_from_cancellation_by_kind() {
+    use crate::agent::AgentBuilder;
+    use crate::agent::run::response::PromptError;
+    use crate::error::ErrorKind;
+    use crate::test_utils::{MockCompletionModel, MockTurn};
+
+    let model = MockCompletionModel::from_turns([MockTurn::text("never sent")]);
+    let agent = AgentBuilder::new(model)
+        // No room at all: the pre-call check stops before the request.
+        .add_hook(ContextHook::new(Budget::new(10).reserved(10)))
+        .build();
+    let error = agent.prompt("hello").run().await.expect_err("stopped");
+
+    let PromptError::Cancelled { kind, .. } = &error else {
+        panic!("a hook stop is a cancellation carrying its kind, got {error:?}");
+    };
+    assert_eq!(*kind, ErrorKind::ContextOverflow);
+}

@@ -25,6 +25,7 @@ use super::{
     ModelHandle,
     cancel::RunPhase,
     completion::{PreparedCompletionRequest, build_prepared_completion_request},
+    hook::Stop,
     hook::{
         AgentHook, CompletionCallAction, CompletionCallEvent, HookContext, HookStack,
         InvalidToolCallAction, ModelSelection, ModelSelectionAction, ModelTurnAction,
@@ -1136,7 +1137,7 @@ impl TurnSource for StreamingTurnSource {
 }
 
 /// Convert an observe-only action into an optional stop reason.
-pub(crate) fn observe_action(action: ObservationAction) -> Option<String> {
+pub(crate) fn observe_action(action: ObservationAction) -> Option<Stop> {
     match action {
         ObservationAction::Continue => None,
         ObservationAction::Stop(reason) => Some(reason),
@@ -1154,7 +1155,7 @@ pub(crate) enum ModelTurnDecision {
     /// The turn was rejected and the run is ready to issue another model call.
     Retried,
     /// Stop the run with the supplied reason.
-    Terminate(String),
+    Terminate(Stop),
 }
 
 /// Settle a parked model turn: close the completion `scope` with
@@ -1197,7 +1198,7 @@ pub(crate) async fn settle_model_turn<M>(
         }
         OutcomeAction::Replace(Err(report)) => {
             if report.kind == ErrorKind::Cancelled {
-                return Ok(ModelTurnDecision::Terminate(report.message));
+                return Ok(ModelTurnDecision::Terminate(Stop::new(report.message)));
             }
             return Err(PromptError::Report(report));
         }
@@ -1225,7 +1226,7 @@ pub(crate) async fn settle_model_turn<M>(
             run.retry_model_turn(request)?;
             Ok(ModelTurnDecision::Retried)
         }
-        ModelTurnAction::Stop(reason) => Ok(ModelTurnDecision::Terminate(reason)),
+        ModelTurnAction::Stop(stop) => Ok(ModelTurnDecision::Terminate(stop)),
     }
 }
 
@@ -1269,7 +1270,7 @@ pub(crate) fn wrong_outcome(expected: &str, outcome: &Answered) -> ErrorReport {
 /// Why a tool call ended the run instead of answering: a hook stopped it,
 /// cancelling with the run's own history, or a failure the run returns.
 pub(crate) enum ToolExit {
-    Stop(String),
+    Stop(Stop),
     Fail(PromptError),
 }
 
@@ -1580,7 +1581,7 @@ pub(crate) async fn dispatch_tool_call(
     {
         Ok(scope) => (scope, None),
         Err((_, report)) if report.kind == ErrorKind::Cancelled => {
-            return Err(ToolExit::Stop(report.message));
+            return Err(ToolExit::Stop(Stop::new(report.message)));
         }
         Err((scope, report)) => {
             tracing::info!(tool_name = tool_name, reason = %report.message, "Tool call rejected");
@@ -1644,7 +1645,7 @@ pub(crate) async fn dispatch_tool_call(
         ))),
         // A hook that observed the result stopped the run.
         Err(report) if report.kind == ErrorKind::Cancelled => {
-            return Err(ToolExit::Stop(report.message));
+            return Err(ToolExit::Stop(Stop::new(report.message)));
         }
         // A layer on the tool's key denied the call: the model sees the
         // skipped result, as it does for a hook's denial.

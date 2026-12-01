@@ -642,6 +642,7 @@ fn every_error_kind_has_its_own_stable_code() {
         (ErrorKind::Tool(ToolErrorKind::Timeout), "tool"),
         (ErrorKind::Internal, "internal"),
         (ErrorKind::Cancelled, "cancelled"),
+        (ErrorKind::ContextOverflow, "context_overflow"),
         (ErrorKind::Timeout, "timeout"),
         (ErrorKind::HandlerUnavailable, "handler_unavailable"),
         (ErrorKind::Divergence, "divergence"),

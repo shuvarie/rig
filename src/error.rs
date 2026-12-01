@@ -55,6 +55,14 @@ pub enum ErrorKind {
     Internal,
     /// The operation was cancelled.
     Cancelled,
+    /// The request did not fit the model's context window, so the run stopped
+    /// before sending it.
+    ///
+    /// Distinct from [`Self::Cancelled`]: a host compacts its session and
+    /// continues, where a cancellation means stop. Reported by
+    /// [`ContextHook`](crate::context::ContextHook) and by providers that
+    /// reject an oversized request.
+    ContextOverflow,
     /// The operation exceeded its deadline.
     Timeout,
     /// No handler serves the requested key and effect family.
@@ -84,6 +92,7 @@ impl ErrorKind {
             Self::Tool(_) => "tool",
             Self::Internal => "internal",
             Self::Cancelled => "cancelled",
+            Self::ContextOverflow => "context_overflow",
             Self::Timeout => "timeout",
             Self::HandlerUnavailable => "handler_unavailable",
             Self::Divergence => "divergence",
@@ -778,6 +787,10 @@ impl From<ErrorReport> for ToolExecutionError {
             ErrorKind::Tool(kind) => kind,
             ErrorKind::Timeout => ToolErrorKind::Timeout,
             ErrorKind::Cancelled => ToolErrorKind::Cancelled,
+            // A tool body that overflowed its own model's window is not a
+            // permission or availability problem: nothing about the tool is
+            // wrong, its input was too large.
+            ErrorKind::ContextOverflow => ToolErrorKind::Other,
             ErrorKind::Denied => ToolErrorKind::PermissionDenied,
             ErrorKind::HandlerUnavailable => ToolErrorKind::NotFound,
             ErrorKind::Http => ToolErrorKind::Network,

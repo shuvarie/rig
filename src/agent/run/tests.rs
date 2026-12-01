@@ -311,6 +311,7 @@ fn model_turn_retry_rejects_tool_calls_without_advancing_to_execution() {
     let PromptError::Cancelled {
         chat_history,
         reason,
+        ..
     } = err
     else {
         panic!("tool-bearing retry should return Cancelled");

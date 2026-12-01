@@ -300,7 +300,7 @@ fn report_of(error: &PromptError) -> ErrorReport {
     match error {
         PromptError::Report(report) => report.clone(),
         PromptError::Provider(error) => error.report(),
-        PromptError::Cancelled { reason, .. } => ErrorReport::new(ErrorKind::Cancelled, reason),
+        PromptError::Cancelled { kind, reason, .. } => ErrorReport::new(*kind, reason),
         other => ErrorReport::new(ErrorKind::Internal, other.to_string()),
     }
 }

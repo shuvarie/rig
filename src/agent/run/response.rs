@@ -227,6 +227,64 @@ pub(crate) fn finalize_output_tool_choice(
 
 use thiserror::Error;
 
+use crate::error::ErrorKind;
+
+/// Why a hook stopped a run.
+///
+/// The [`kind`](Self::kind) is the taxonomy the stop is reported under, so a
+/// host tells an overflow it should compact and continue from a cancellation
+/// it should obey without matching the reason. [`Stop::new`] reports
+/// [`ErrorKind::Cancelled`], which is what a stop means unless it says
+/// otherwise.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Stop {
+    kind: ErrorKind,
+    reason: String,
+}
+
+impl Stop {
+    /// A cancellation with `reason`.
+    pub fn new(reason: impl Into<String>) -> Self {
+        Self::with_kind(ErrorKind::Cancelled, reason)
+    }
+
+    /// A stop reported as `kind` with `reason`.
+    pub fn with_kind(kind: ErrorKind, reason: impl Into<String>) -> Self {
+        Self {
+            kind,
+            reason: reason.into(),
+        }
+    }
+
+    /// The taxonomy this stop is reported under.
+    pub fn kind(&self) -> ErrorKind {
+        self.kind
+    }
+
+    /// Why the hook stopped the run.
+    pub fn reason(&self) -> &str {
+        &self.reason
+    }
+}
+
+impl From<String> for Stop {
+    fn from(reason: String) -> Self {
+        Self::new(reason)
+    }
+}
+
+impl From<&str> for Stop {
+    fn from(reason: &str) -> Self {
+        Self::new(reason)
+    }
+}
+
+impl std::fmt::Display for Stop {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.reason)
+    }
+}
+
 /// Why an agent run failed, whether it was awaited or streamed.
 ///
 /// Variants that wrap another error display it unchanged and forward its
@@ -277,6 +335,10 @@ pub enum PromptError {
     /// The run was cancelled.
     #[error("the run was cancelled: {reason}")]
     Cancelled {
+        /// The taxonomy the stop is reported under: [`ErrorKind::Cancelled`]
+        /// for a cancellation, [`ErrorKind::ContextOverflow`] for a request
+        /// that could not fit the model's window.
+        kind: ErrorKind,
         /// The run's history at cancellation, every tool call answered
         /// (closed by [`repair`](rig::conversation::pairing::repair)).
         chat_history: Vec<Message>,
@@ -441,7 +503,17 @@ impl PromptError {
     /// [`AgentRun::cancel_error`](super::AgentRun::cancel_error), or closes
     /// its own with [`repair`](rig::conversation::pairing::repair).
     pub fn cancelled(chat_history: Vec<Message>, reason: impl Into<String>) -> Self {
+        Self::cancelled_with(ErrorKind::Cancelled, chat_history, reason)
+    }
+
+    /// [`PromptError::cancelled`], reported as `kind`.
+    pub fn cancelled_with(
+        kind: ErrorKind,
+        chat_history: Vec<Message>,
+        reason: impl Into<String>,
+    ) -> Self {
         Self::Cancelled {
+            kind,
             chat_history,
             reason: reason.into(),
         }

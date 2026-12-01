@@ -4420,6 +4420,7 @@ async fn model_turn_retry_rejects_tool_turn_before_tool_hooks_or_execution() {
     let PromptError::Cancelled {
         chat_history,
         reason,
+        ..
     } = err
     else {
         panic!("tool-bearing retry should return Cancelled");
@@ -4473,6 +4474,7 @@ async fn streaming_model_turn_retry_rejects_tool_turn_without_committed_executio
     let PromptError::Cancelled {
         chat_history,
         reason,
+        ..
     } = error
     else {
         panic!("tool-bearing streaming retry should return Cancelled");
