@@ -1,8 +1,8 @@
 use futures::{StreamExt, stream};
-use rig::agent::agent::MultiTurnStreamItem;
+use rig::agent::agent::RunEvent;
 use rig::completion::{PromptError, Usage};
 use rig::message::{AssistantContent, ToolCall, ToolFunction, ToolResult, ToolResultContent};
-use rig::streaming::{Item, StreamEvent, StreamRecord};
+use rig::streaming::StreamRecord;
 
 /// Observations of a streamed run's reasoning, tool and text events.
 #[derive(Default)]
@@ -21,7 +21,7 @@ struct StreamStats {
 
 /// Drain an agent stream into observations, resetting the turn text at each tool result.
 async fn collect_stream_stats(
-    stream: impl futures::Stream<Item = Result<MultiTurnStreamItem, PromptError>>,
+    stream: impl futures::Stream<Item = Result<RunEvent, PromptError>>,
 ) -> StreamStats {
     let mut stats = StreamStats::default();
 
@@ -29,22 +29,19 @@ async fn collect_stream_stats(
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolCall { ref tool_call, .. }) => {
+            Ok(RunEvent::ToolCall { ref tool_call, .. }) => {
                 stats
                     .tool_calls_in_stream
                     .push(tool_call.function.name.clone().into());
             }
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                ref text,
-                ..
-            }))) => {
+            Ok(RunEvent::Text { ref text, .. }) => {
                 stats.final_turn_text.push_str(text);
             }
-            Ok(MultiTurnStreamItem::ToolResult { .. }) => {
+            Ok(RunEvent::ToolResult { .. }) => {
                 stats.tool_results_in_stream += 1;
                 stats.final_turn_text.clear();
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 stats.final_response_text = Some(response.output().to_owned());
                 stats.got_final_response = true;
             }
@@ -55,16 +52,16 @@ async fn collect_stream_stats(
     stats
 }
 
-/// A text fragment, cut from a stream that opened its part.
-fn text(text: &str) -> Item<rig::streaming::StreamEvent> {
-    StreamRecord::parse_prefix(serde_json::json!([
+/// The text fragment of a stream that opened a text part, flattened into a run
+/// event: a consumer sees the fragment, not the item that carried it.
+fn text(text: &str) -> RunEvent {
+    let items = StreamRecord::parse_prefix(serde_json::json!([
         {"item": "event", "value": {"event": "start", "part": 0, "kind": "text"}},
         {"item": "event", "value": {"event": "text", "part": 0, "text": text}},
     ]))
     .expect("a stream in order")
-    .into_items()
-    .pop()
-    .expect("the fragment")
+    .into_items();
+    RunEvent::from(items.into_iter().last().expect("the fragment's event"))
 }
 
 #[tokio::test]
@@ -84,15 +81,11 @@ async fn collect_stream_stats_tracks_only_final_turn_text() {
     };
 
     let items = vec![
-        Ok(MultiTurnStreamItem::StreamAssistantItem(text(
-            "Sure! Let me check the weather right away!",
-        ))),
-        Ok(MultiTurnStreamItem::ToolCall { tool_call }),
-        Ok(MultiTurnStreamItem::ToolResult { tool_result }),
-        Ok(MultiTurnStreamItem::StreamAssistantItem(text(
-            "It's 72F and sunny in Tokyo.",
-        ))),
-        Ok(MultiTurnStreamItem::final_response(
+        Ok(text("Sure! Let me check the weather right away!")),
+        Ok(RunEvent::ToolCall { tool_call }),
+        Ok(RunEvent::ToolResult { tool_result }),
+        Ok(text("It's 72F and sunny in Tokyo.")),
+        Ok(RunEvent::final_response(
             vec![AssistantContent::text("It's 72F and sunny in Tokyo.")],
             Usage::default(),
         )),

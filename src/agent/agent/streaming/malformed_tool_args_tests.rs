@@ -9,7 +9,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use super::MultiTurnStreamItem;
+use super::RunEvent;
 use crate::agent::agent::AgentRun;
 use crate::agent::agent::hook::{AgentHook, HookContext};
 use crate::agent::run::{
@@ -166,7 +166,7 @@ async fn drive(surface: Surface, runner: AgentRunner) -> Result<String, String> 
             let mut output = None;
             while let Some(item) = stream.next().await {
                 match item {
-                    Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+                    Ok(RunEvent::Done(response)) => {
                         output = Some(response.output());
                     }
                     Ok(_) => {}
@@ -803,11 +803,10 @@ async fn drive_mixed(
                 let mut kept = 0;
                 while let Some(item) = stream.next().await {
                     match item {
-                        Ok(
-                            MultiTurnStreamItem::ToolResult { .. }
-                            | MultiTurnStreamItem::ToolExecutionCommitted { .. },
-                        ) => surfaced += 1,
-                        Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+                        Ok(RunEvent::ToolResult { .. } | RunEvent::ToolExecuted { .. }) => {
+                            surfaced += 1
+                        }
+                        Ok(RunEvent::Done(response)) => {
                             panic!("the batch ends the run, got {}", response.output())
                         }
                         Ok(_) => {}

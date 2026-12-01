@@ -20,8 +20,8 @@ use serde::{Deserialize, Serialize};
 use crate::agent::{
     agent::{
         AgentBuilder, AgentHook, CompletionCallAction, CompletionCallEvent, DispatchAction,
-        DispatchEvent, HookContext, InvalidToolCallAction, MultiTurnStreamItem, OutcomeAction,
-        OutcomeEvent, OutputMode, RequestPatch,
+        DispatchEvent, HookContext, InvalidToolCallAction, OutcomeAction, OutcomeEvent, OutputMode,
+        RequestPatch, RunEvent,
     },
     completion::{AssistantContent, Message, PromptError, ToolDefinition},
     run::{AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, TurnPolicy},
@@ -1849,18 +1849,21 @@ where
     let mut streamed_result_ids = Vec::new();
     while let Some(item) = stream.next().await {
         match item? {
-            MultiTurnStreamItem::ToolCall { tool_call } => streamed_call_ids.push(tool_call.id),
-            MultiTurnStreamItem::ToolResult { tool_result } => {
-                streamed_result_ids.push(tool_result.call)
-            }
-            MultiTurnStreamItem::CompletionCall(call) => completion_usage += call.usage,
-            MultiTurnStreamItem::FinalResponse(response) => {
+            RunEvent::ToolCall { tool_call } => streamed_call_ids.push(tool_call.id),
+            RunEvent::ToolResult { tool_result } => streamed_result_ids.push(tool_result.call),
+            RunEvent::Usage(call) => completion_usage += call.usage,
+            RunEvent::Done(response) => {
                 final_count += 1;
                 final_response = Some(response);
             }
-            MultiTurnStreamItem::StreamAssistantItem(_)
-            | MultiTurnStreamItem::ToolExecutionCommitted { .. }
-            | MultiTurnStreamItem::ModelTurnRetried { .. } => {}
+            RunEvent::Text { .. }
+            | RunEvent::Reasoning { .. }
+            | RunEvent::ToolCallDelta { .. }
+            | RunEvent::PartStarted { .. }
+            | RunEvent::PartEnded { .. }
+            | RunEvent::Unknown(_)
+            | RunEvent::ToolExecuted { .. }
+            | RunEvent::ModelTurnRetried { .. } => {}
         }
     }
     let result = final_response.ok_or_else(|| {
@@ -2085,7 +2088,7 @@ where
     let mut final_response = None;
     let mut final_count = 0_usize;
     while let Some(item) = stream.next().await {
-        if let MultiTurnStreamItem::FinalResponse(response) = item? {
+        if let RunEvent::Done(response) = item? {
             final_count += 1;
             final_response = Some(response);
         }

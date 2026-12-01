@@ -38,16 +38,13 @@ pub use tools::{
 #[cfg(test)]
 pub(crate) async fn drive_to_final_response(
     mut stream: impl futures::Stream<
-        Item = Result<
-            crate::agent::agent::MultiTurnStreamItem,
-            crate::agent::completion::PromptError,
-        >,
+        Item = Result<crate::agent::agent::RunEvent, crate::agent::completion::PromptError>,
     > + Unpin,
 ) -> crate::agent::agent::PromptResponse {
     use futures::StreamExt;
     let mut final_response = None;
     while let Some(item) = stream.next().await {
-        if let crate::agent::agent::MultiTurnStreamItem::FinalResponse(response) =
+        if let crate::agent::agent::RunEvent::Done(response) =
             item.unwrap_or_else(|err| panic!("stream item errored: {err}"))
         {
             final_response = Some(response);

@@ -30,13 +30,13 @@ fn kinds(items: ProjectedItems) -> Vec<String> {
     items
         .into_iter()
         .map(|item| match item {
-            MultiTurnStreamItem::ToolExecutionCommitted { tool_call } => {
+            RunEvent::ToolExecuted { tool_call } => {
                 format!("ran:{}", tool_call.id)
             }
-            MultiTurnStreamItem::ToolResult { tool_result } => {
+            RunEvent::ToolResult { tool_result } => {
                 format!("result:{}", tool_result.call)
             }
-            MultiTurnStreamItem::ToolCall { tool_call } => format!("call:{}", tool_call.id),
+            RunEvent::ToolCall { tool_call } => format!("call:{}", tool_call.id),
             other => panic!("unexpected item {other:?}"),
         })
         .collect()

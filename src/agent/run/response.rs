@@ -76,7 +76,7 @@ impl CompletionCall {
 }
 
 /// Final run output and accounting, returned by awaited runs and terminal
-/// `MultiTurnStreamItem::FinalResponse` stream items.
+/// `RunEvent::Done` stream items.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PromptResponse {
     /// Aggregated token usage across the whole run.

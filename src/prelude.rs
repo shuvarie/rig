@@ -9,7 +9,7 @@
 
 pub use crate::agent::agent::{
     Agent, AgentBuilder, AgentHook, HookContext, ModelHandle, ModelRef, ModelSelection,
-    ModelSelectionAction, MultiTurnStreamItem, RunEvents, StreamingResult,
+    ModelSelectionAction, RunEvents, StreamingResult,
 };
 pub use crate::agent::completion::{PromptError, StructuredOutputError};
 pub use crate::agent::tool::ToolSet;

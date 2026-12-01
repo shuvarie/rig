@@ -246,8 +246,7 @@ fn streamed_text(text: &str) -> Vec<rig::test_utils::MockStreamEvent> {
 async fn drain(stream: &mut rig::agent::agent::StreamingResult) -> Option<String> {
     let mut output = None;
     while let Some(item) = within(stream.next()).await {
-        if let rig::agent::agent::MultiTurnStreamItem::FinalResponse(response) = item.expect("item")
-        {
+        if let rig::agent::agent::RunEvent::Done(response) = item.expect("item") {
             output = Some(response.output().to_owned());
         }
     }
@@ -269,9 +268,7 @@ async fn two_streams_polled_alternately_both_complete() {
         if !done_first {
             match within(first.next()).await {
                 Some(item) => {
-                    if let rig::agent::agent::MultiTurnStreamItem::FinalResponse(r) =
-                        item.expect("item")
-                    {
+                    if let rig::agent::agent::RunEvent::Done(r) = item.expect("item") {
                         out_first = Some(r.output().to_owned());
                     }
                 }
@@ -281,9 +278,7 @@ async fn two_streams_polled_alternately_both_complete() {
         if !done_second {
             match within(second.next()).await {
                 Some(item) => {
-                    if let rig::agent::agent::MultiTurnStreamItem::FinalResponse(r) =
-                        item.expect("item")
-                    {
+                    if let rig::agent::agent::RunEvent::Done(r) = item.expect("item") {
                         out_second = Some(r.output().to_owned());
                     }
                 }

@@ -8,13 +8,13 @@ use serde_json::json;
 use crate::agent::agent::AgentRun;
 use crate::agent::run::UnhandledInvalidToolCall;
 use crate::agent::test_utils::MockAddTool;
-use crate::agent::{AgentBuilder, MultiTurnStreamItem, StreamingResult};
+use crate::agent::{AgentBuilder, RunEvent, StreamingResult};
 
 async fn collect(mut stream: StreamingResult) -> Result<String, String> {
     let mut output = None;
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => output = Some(response.output()),
+            Ok(RunEvent::Done(response)) => output = Some(response.output()),
             Ok(_) => {}
             Err(error) => return Err(error.to_string()),
         }
@@ -89,7 +89,7 @@ async fn a_resumed_run_applies_its_own_policy_on_both_surfaces() {
 #[tokio::test]
 async fn a_call_renamed_after_its_start_keeps_its_streamed_name() {
     use crate::message::AssistantContent;
-    use crate::streaming::{Item, PartKind, StreamEvent};
+    use crate::streaming::PartKind;
 
     let agent = AgentBuilder::new(MockCompletionModel::from_stream_turns([
         vec![
@@ -112,17 +112,17 @@ async fn a_call_renamed_after_its_start_keeps_its_streamed_name() {
     let (mut starts, mut ends, mut results) = (Vec::new(), Vec::new(), 0);
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Start {
+            Ok(RunEvent::PartStarted {
                 kind: PartKind::ToolCall,
                 name,
                 ..
-            }))) => starts.push(name.map(|name| name.as_str().to_owned())),
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            }) => starts.push(name.map(|name| name.as_str().to_owned())),
+            Ok(RunEvent::PartEnded {
                 content: AssistantContent::ToolCall(call),
                 ..
-            }))) => ends.push(Some(call.function.name.as_str().to_owned())),
-            Ok(MultiTurnStreamItem::ToolResult { .. }) => results += 1,
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            }) => ends.push(Some(call.function.name.as_str().to_owned())),
+            Ok(RunEvent::ToolResult { .. }) => results += 1,
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(error) => panic!("unexpected streaming error: {error}"),
         }

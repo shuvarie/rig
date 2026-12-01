@@ -15,145 +15,45 @@ use crate::{
 use crate::agent::{
     agent::engine::{DriveItem, StreamingTurnSource, Surfaced, drive_agent},
     agent::runner::AgentRunner,
-    streaming::{Item, StreamEvent},
 };
 use futures::{SinkExt, Stream, StreamExt, channel::mpsc, stream::FusedStream};
-use serde::{Deserialize, Serialize};
 use std::io::Write;
 use std::pin::Pin;
 use tracing_futures::Instrument;
 
 use crate::agent::completion::PromptError;
-use crate::agent::run::response::{CompletionCall, PromptResponse};
+use crate::agent::run::{RunEvent, response::PromptResponse};
 
 /// The stream a streamed run yields: its items, then its ending.
-pub type StreamingResult = WasmBoxedStream<'static, Result<MultiTurnStreamItem, PromptError>>;
+pub type StreamingResult = WasmBoxedStream<'static, Result<RunEvent, PromptError>>;
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-#[serde(tag = "type", rename_all = "camelCase")]
-/// One item of a streamed run: a provider stream event, a committed tool
-/// call, a lifecycle marker, or the run's final response. An item reads back
-/// from its serialized form on its own, without checking its order against
-/// the items around it; [`StreamRecord::parse`](rig::streaming::StreamRecord::parse)
-/// checks a run's provider stream items.
-#[non_exhaustive]
-pub enum MultiTurnStreamItem {
-    /// A provider stream item containing model-emitted content: part
-    /// starts and ends, text and reasoning fragments, a tool call's
-    /// argument fragments as they stream (a call to a tool the turn does not
-    /// allow is held for its resolution), and unmodeled passthrough
-    /// payloads. A call's end carries the validated call; the same call id
-    /// is reported again as [`ToolCall`](Self::ToolCall) once history holds it.
-    StreamAssistantItem(Item<StreamEvent>),
-    /// A tool call **committed to the run's history**, in commit order.
-    ///
-    /// The stream's tool items are a projection of committed history
-    /// ([`project`](rig::agent::run::project)): every call history holds is
-    /// reported, and later answered by a [`ToolResult`](Self::ToolResult),
-    /// whether it ran, a hook skipped it, or invalid-call recovery or an
-    /// output reprompt answered it; a run resumed mid-batch reports the batch's
-    /// calls again ([`projection_start`](rig::agent::run::AgentRun::projection_start)).
-    /// It is **not** an execution-lifecycle event
-    /// (see [`ToolExecutionCommitted`](Self::ToolExecutionCommitted)). A
-    /// structured-output Tool-mode output-tool call that finalizes the run is
-    /// committed as text, so it is reported in the
-    /// [`FinalResponse`](Self::FinalResponse) instead.
-    ToolCall {
-        /// The call as the model emitted it. Its id is equal on its
-        /// execution commit and its result.
-        tool_call: crate::message::ToolCall,
-    },
-    /// Confirmation that Rig **executed and committed** a tool call. This is not
-    /// a real-time start notification: it is surfaced together with its
-    /// `ToolResult` only after the whole batch settles successfully. Use tool
-    /// hooks for live host-side start/result observation.
-    ///
-    /// This item is emitted only for a tool whose body actually ran (it passed
-    /// its `ToolCall` hook checks), never for a call dropped by a sibling's
-    /// termination, skipped by a hook, or resolved by invalid-call recovery.
-    /// Correlate it with the model call and result through the call's id.
-    ToolExecutionCommitted {
-        /// The tool call as **executed**: the model's call with any
-        /// [`DispatchAction::Patch`](rig::agent::agent::DispatchAction::Patch) hook rewrite
-        /// applied (so a redaction rewrite is reflected here, not leaked). The
-        /// model's *original* call is reported via
-        /// [`StreamAssistantItem`](Self::StreamAssistantItem).
-        tool_call: crate::message::ToolCall,
-    },
-    /// A tool result **committed to the run's history**, answering a reported
-    /// [`ToolCall`](Self::ToolCall). The tool
-    /// batch commits and surfaces atomically at every `tool_concurrency`
-    /// (including the sequential default): results are surfaced in call order
-    /// only after the whole batch settles successfully; a run that terminates
-    /// mid-batch surfaces no successful tool results.
-    ToolResult {
-        /// The result; `tool_result.call` is the id of the call it answers.
-        tool_result: crate::message::ToolResult,
-    },
-    /// Details for one successfully completed completion request made by this agent stream.
-    ///
-    /// This is emitted when a provider call finishes. Usage is the provider's
-    /// final usage for that completion request when available; it is not
-    /// incremental per streamed token.
-    ///
-    /// ```
-    /// use rig::agent::agent::MultiTurnStreamItem;
-    /// fn input_tokens(item: &MultiTurnStreamItem) -> Option<u64> {
-    ///     match item {
-    ///         MultiTurnStreamItem::CompletionCall(call) => call.usage.input_tokens,
-    ///         _ => None,
-    ///     }
-    /// }
-    /// ```
-    CompletionCall(CompletionCall),
-    /// The completed model turn was rejected by a hook for retry.
-    ///
-    /// Text and reasoning deltas emitted for this turn were provisional. A
-    /// consumer should discard or visually reset output associated with `turn`.
-    /// A subsequent attempt is made only if the run's total model-call budget
-    /// permits it.
-    ModelTurnRetried {
-        /// One-based model-call index of the rejected turn.
-        turn: usize,
-    },
-    /// The final result from the stream: the unified [`PromptResponse`] shared
-    /// with the blocking surface.
-    ///
-    /// Terminal for the run: no retry, further turn, or tool execution follows.
-    /// This item is the stream-side
-    /// counterpart of the `on_run_settled` hook's success outcome. Error
-    /// termination surfaces as the stream's `Err` item instead, which is
-    /// equally terminal.
-    FinalResponse(PromptResponse),
-}
-
-/// The one mapping from what the engine surfaces directly; tool items are
-/// built only from committed history.
-impl From<Surfaced> for MultiTurnStreamItem {
+/// The mapping from what the engine surfaces directly; tool items are built
+/// only from committed history.
+impl From<Surfaced> for RunEvent {
     fn from(surfaced: Surfaced) -> Self {
         match surfaced {
-            Surfaced::Provider(item) => Self::StreamAssistantItem(item),
-            Surfaced::CompletionCall(call) => Self::CompletionCall(call),
+            Surfaced::Provider(item) => RunEvent::from(item),
+            Surfaced::CompletionCall(call) => Self::Usage(call),
             Surfaced::ModelTurnRetried { turn } => Self::ModelTurnRetried { turn },
-            Surfaced::Final(response) => Self::FinalResponse(response),
+            Surfaced::Final(response) => Self::Done(response),
         }
     }
 }
 
-impl MultiTurnStreamItem {
+impl RunEvent {
     /// Build a final response from structured content and aggregate usage.
     /// Concatenates text for output; completion details and history remain empty.
     pub fn final_response(
         content: Vec<AssistantContent>,
         aggregated_usage: crate::agent::completion::Usage,
     ) -> Self {
-        Self::FinalResponse(PromptResponse::from_content(content, aggregated_usage))
+        Self::Done(PromptResponse::from_content(content, aggregated_usage))
     }
 }
 
 impl AgentRunner {
     /// Drive the agent loop as a stream of assistant content, tool activity
-    /// and, last, the [`FinalResponse`](MultiTurnStreamItem::FinalResponse).
+    /// and, last, the [`FinalResponse`](RunEvent::Done).
     /// Hooks fire at every observable point, including streamed text and
     /// tool-call deltas.
     ///
@@ -234,14 +134,14 @@ impl AgentRunner {
 }
 
 /// Capacity of the event queue behind [`AgentRunner::run_channel`]: the number
-/// of [`MultiTurnStreamItem`]s the run may buffer ahead of the consumer before
+/// of [`RunEvent`]s the run may buffer ahead of the consumer before
 /// it parks on back-pressure.
 pub const RUN_EVENTS_CAPACITY: usize = 32;
 
 /// Event feed of an agent run started with [`AgentRunner::run_channel`].
 ///
-/// Every [`MultiTurnStreamItem`] the run would have streamed is delivered here
-/// in order, ending with [`MultiTurnStreamItem::FinalResponse`]. The feed is a
+/// Every [`RunEvent`] the run would have streamed is delivered here
+/// in order, ending with [`RunEvent::Done`]. The feed is a
 /// bounded queue ([`RUN_EVENTS_CAPACITY`]): a slow consumer applies
 /// back-pressure to the run instead of losing events. Poll it as a
 /// [`Stream`] from async code, or drain it with the non-blocking
@@ -253,7 +153,7 @@ pub const RUN_EVENTS_CAPACITY: usize = 32;
 /// [`PromptResponse`].
 #[derive(Debug)]
 pub struct RunEvents {
-    receiver: mpsc::Receiver<MultiTurnStreamItem>,
+    receiver: mpsc::Receiver<RunEvent>,
 }
 
 impl RunEvents {
@@ -262,7 +162,7 @@ impl RunEvents {
     /// Returns `None` both when no event is queued yet and once the run has
     /// finished and the feed is drained; use [`is_done`](RunEvents::is_done)
     /// to tell the two apart.
-    pub fn try_next(&mut self) -> Option<MultiTurnStreamItem> {
+    pub fn try_next(&mut self) -> Option<RunEvent> {
         self.receiver.try_recv().ok()
     }
 
@@ -273,7 +173,7 @@ impl RunEvents {
 }
 
 impl Stream for RunEvents {
-    type Item = MultiTurnStreamItem;
+    type Item = RunEvent;
 
     fn poll_next(
         mut self: Pin<&mut Self>,
@@ -299,7 +199,7 @@ impl AgentRunner {
     /// The future performs the same agent loop as
     /// [`run`](AgentRunner::run) and [`stream`](AgentRunner::stream), and
     /// resolves with the final [`PromptResponse`]; the
-    /// feed receives each intermediate [`MultiTurnStreamItem`] as it happens.
+    /// feed receives each intermediate [`RunEvent`] as it happens.
     /// Spawn the future on any executor and poll the feed from wherever the
     /// events are consumed; neither side assumes a runtime.
     ///
@@ -335,11 +235,9 @@ impl AgentRunner {
                     }
                 };
                 match item {
-                    MultiTurnStreamItem::FinalResponse(done) => {
+                    RunEvent::Done(done) => {
                         if forward {
-                            let _ = sender
-                                .send(MultiTurnStreamItem::FinalResponse(done.clone()))
-                                .await;
+                            let _ = sender.send(RunEvent::Done(done.clone())).await;
                         }
                         response = Some(done);
                     }
@@ -377,7 +275,7 @@ pub enum StreamToStdoutError {
 /// Print a streamed run's assistant text and reasoning to stdout and return
 /// its final response.
 ///
-/// Streaming metadata events, such as `MultiTurnStreamItem::CompletionCall`,
+/// Streaming metadata events, such as `RunEvent::CompletionCall`,
 /// are not printed; metadata is returned on the [`PromptResponse`] via
 /// accessors such as [`PromptResponse::completion_calls`]. A model-turn retry
 /// prints a visible boundary because text already written to stdout cannot be
@@ -391,22 +289,19 @@ pub async fn stream_to_stdout(
     write!(stdout, "Response: ")?;
     while let Some(content) = stream.next().await {
         match content? {
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                text,
-                ..
-            })) => {
+            RunEvent::Text { text, .. } => {
                 write!(stdout, "{text}")?;
                 stdout.flush()?;
             }
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            RunEvent::PartEnded {
                 content: AssistantContent::Reasoning(reasoning),
                 ..
-            })) => {
+            } => {
                 write!(stdout, "{}", reasoning.text)?;
                 stdout.flush()?;
             }
-            MultiTurnStreamItem::FinalResponse(response) => return Ok(response),
-            MultiTurnStreamItem::ModelTurnRetried { turn } => {
+            RunEvent::Done(response) => return Ok(response),
+            RunEvent::ModelTurnRetried { turn } => {
                 write!(
                     stdout,
                     "\n[model turn {turn} rejected; retry requested]\nResponse: "

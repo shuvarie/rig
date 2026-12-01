@@ -17,13 +17,12 @@ use serde_json::json;
 use tokio::sync::{Barrier, Notify};
 
 use crate::agent::agent::AgentBuilder;
-use crate::agent::agent::MultiTurnStreamItem;
+use crate::agent::agent::RunEvent;
 use crate::agent::agent::hook::{
     AgentHook, HookContext, PreparedRequest, RequestPatch, StepEventKind,
 };
 use crate::agent::completion::{Message, PromptError, Usage};
 use crate::agent::run::OutputMode;
-use crate::agent::streaming::{Item, StreamEvent};
 use crate::agent::test_utils::{
     Counted, MockAddTool, MockCompletionModel, MockOperationArgs, MockScript, MockStreamEvent,
     MockSubtractTool, MockToolError, MockTurn, drive_to_final_response,
@@ -580,17 +579,12 @@ async fn frames_after_the_providers_end_are_not_read() {
         let mut response = None;
         while let Some(item) = stream.next().await {
             match item.unwrap_or_else(|error| panic!("{case}: {error:?}")) {
-                MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                    text,
-                    ..
-                })) => texts.push_str(&text),
-                MultiTurnStreamItem::StreamAssistantItem(Item::Unknown(payload)) => {
+                RunEvent::Text { text, .. } => texts.push_str(&text),
+                RunEvent::Unknown(payload) => {
                     panic!("{case}: a late item was read: {payload:?}")
                 }
-                MultiTurnStreamItem::CompletionCall(_) => completion_calls += 1,
-                MultiTurnStreamItem::FinalResponse(final_response) => {
-                    response = Some(final_response)
-                }
+                RunEvent::Usage(_) => completion_calls += 1,
+                RunEvent::Done(final_response) => response = Some(final_response),
                 _ => {}
             }
         }
@@ -1969,7 +1963,7 @@ async fn stream_emits_tool_results_in_call_order_after_batch_settles_under_concu
     tokio::time::timeout(std::time::Duration::from_secs(5), async {
         while let Some(item) = stream.next().await {
             match item.unwrap_or_else(|err| panic!("stream item errored: {err}")) {
-                MultiTurnStreamItem::ToolResult { tool_result, .. } => streamed_result_ids.push(
+                RunEvent::ToolResult { tool_result, .. } => streamed_result_ids.push(
                     tool_result
                         .call
                         .provider()
@@ -1977,7 +1971,7 @@ async fn stream_emits_tool_results_in_call_order_after_batch_settles_under_concu
                         .expect("explicit provider ID")
                         .to_owned(),
                 ),
-                MultiTurnStreamItem::FinalResponse(resp) => final_response = Some(resp),
+                RunEvent::Done(resp) => final_response = Some(resp),
                 _ => {}
             }
         }
@@ -2297,11 +2291,11 @@ async fn stream_hook_skip_surfaces_result_without_execution_commit() {
     let mut stream = stream;
     while let Some(item) = stream.next().await {
         match item.unwrap_or_else(|err| panic!("stream item errored: {err}")) {
-            MultiTurnStreamItem::ToolExecutionCommitted { .. } => exec_commits += 1,
-            MultiTurnStreamItem::ToolResult { .. } => {
+            RunEvent::ToolExecuted { .. } => exec_commits += 1,
+            RunEvent::ToolResult { .. } => {
                 results += 1;
             }
-            MultiTurnStreamItem::FinalResponse(resp) => final_response = Some(resp),
+            RunEvent::Done(resp) => final_response = Some(resp),
             _ => {}
         }
     }
@@ -2937,9 +2931,7 @@ async fn check_tool_target_patch_is_refused(streaming: bool) {
         let mut stream = runner.stream();
         let mut finished = false;
         while let Some(item) = stream.next().await {
-            if let MultiTurnStreamItem::FinalResponse(response) =
-                item.expect("stream remains usable")
-            {
+            if let RunEvent::Done(response) = item.expect("stream remains usable") {
                 assert_eq!(response.output(), "done");
                 finished = true;
             }
@@ -4030,9 +4022,9 @@ async fn active_tools_filter_does_not_let_output_tool_collide_with_a_filtered_re
 
 /// A structured-output Tool-mode output-tool call finalizes the run directly, so
 /// on the streaming surface it is **not** re-emitted as a complete
-/// `MultiTurnStreamItem::ToolCall` item (it bypasses
+/// `RunEvent::ToolCall` item (it bypasses
 /// `drive_tool_calls`); its structured result is surfaced in the final `PromptResponse`.
-/// Guards the narrowed `StreamAssistantItem` contract.
+/// Guards the narrowed provider-stream contract.
 #[tokio::test]
 async fn output_tool_finalization_emits_no_complete_tool_call_stream_item() {
     let mut stream = AgentBuilder::new(MockCompletionModel::from_stream_turns([vec![
@@ -4050,12 +4042,10 @@ async fn output_tool_finalization_emits_no_complete_tool_call_stream_item() {
     let mut final_has_output = false;
     while let Some(item) = stream.next().await {
         match item.expect("stream item") {
-            MultiTurnStreamItem::ToolCall { tool_call, .. }
-                if tool_call.function.name == "final_result" =>
-            {
+            RunEvent::ToolCall { tool_call, .. } if tool_call.function.name == "final_result" => {
                 saw_complete_output_tool_call = true;
             }
-            MultiTurnStreamItem::FinalResponse(res) => {
+            RunEvent::Done(res) => {
                 final_has_output = res.output().contains("done");
             }
             _ => {}
@@ -4064,7 +4054,7 @@ async fn output_tool_finalization_emits_no_complete_tool_call_stream_item() {
     assert!(
         !saw_complete_output_tool_call,
         "the output-tool call finalizes the run, so no complete \
-             StreamAssistantItem::ToolCall item must be emitted for it"
+             ToolCallDelta item must be emitted for it"
     );
     assert!(
         final_has_output,
@@ -4248,7 +4238,7 @@ async fn human_in_the_loop_abort_terminates_the_run() {
     while let Some(item) = stream.next().await {
         match item {
             Err(err) => stream_error = Some(format!("{err}")),
-            Ok(MultiTurnStreamItem::FinalResponse(resp)) => {
+            Ok(RunEvent::Done(resp)) => {
                 panic!("aborted stream must not finalize, got: {}", resp.output())
             }
             Ok(_) => {}
@@ -4458,11 +4448,11 @@ async fn streaming_model_turn_retry_rejects_tool_turn_without_committed_executio
     let mut error = None;
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolExecutionCommitted { .. }) => execution_commits += 1,
-            Ok(MultiTurnStreamItem::ToolResult { .. }) => tool_results += 1,
-            Ok(MultiTurnStreamItem::CompletionCall(_)) => completion_calls += 1,
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => agent_finals += 1,
-            Ok(MultiTurnStreamItem::ModelTurnRetried { .. }) => retry_markers += 1,
+            Ok(RunEvent::ToolExecuted { .. }) => execution_commits += 1,
+            Ok(RunEvent::ToolResult { .. }) => tool_results += 1,
+            Ok(RunEvent::Usage(_)) => completion_calls += 1,
+            Ok(RunEvent::Done(_)) => agent_finals += 1,
+            Ok(RunEvent::ModelTurnRetried { .. }) => retry_markers += 1,
             Ok(_) => {}
             Err(err) => error = Some(err),
         }
@@ -4750,10 +4740,9 @@ async fn outcome_stop_is_terminal_through_nested_hooks_on_both_surfaces() {
                 while let Some(item) = stream.next().await {
                     match item {
                         Err(err) => error = Some(err.to_string()),
-                        Ok(
-                            MultiTurnStreamItem::ToolExecutionCommitted { .. }
-                            | MultiTurnStreamItem::FinalResponse(_),
-                        ) => panic!("stopped outcome must not commit"),
+                        Ok(RunEvent::ToolExecuted { .. } | RunEvent::Done(_)) => {
+                            panic!("stopped outcome must not commit")
+                        }
                         _ => {}
                     }
                 }
@@ -4960,7 +4949,7 @@ impl AgentHook for CompletionPairingHook {
 /// Drains a stream, returning whether any item was an error.
 async fn drain_stream<S>(mut stream: S) -> bool
 where
-    S: futures::Stream<Item = Result<MultiTurnStreamItem, PromptError>> + Unpin,
+    S: futures::Stream<Item = Result<RunEvent, PromptError>> + Unpin,
 {
     let mut errored = false;
     while let Some(item) = stream.next().await {

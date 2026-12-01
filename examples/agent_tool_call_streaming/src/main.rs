@@ -32,7 +32,7 @@ mod view;
 use anyhow::{Context, Result, anyhow, bail};
 use futures::StreamExt;
 use rig::DynModel;
-use rig::agent::MultiTurnStreamItem;
+use rig::agent::RunEvent;
 use rig::completion::CompletionRequest;
 use rig::message::{Message, ToolChoice, ToolResultContent};
 use rig::operation::Completion;
@@ -271,8 +271,14 @@ async fn agent_stream(model: DynModel<Completion>, stop_after: Option<usize>) ->
     let mut stopped = None;
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(event))) => view.event(&event),
-            Ok(MultiTurnStreamItem::CompletionCall(call)) => {
+            Ok(
+                event @ (RunEvent::PartStarted { .. }
+                | RunEvent::Text { .. }
+                | RunEvent::Reasoning { .. }
+                | RunEvent::ToolCallDelta { .. }
+                | RunEvent::PartEnded { .. }),
+            ) => view.run_event(&event),
+            Ok(RunEvent::Usage(call)) => {
                 println!(
                     "\ncompletion call finished: {:?} output tokens",
                     call.usage.output_tokens
@@ -281,13 +287,13 @@ async fn agent_stream(model: DynModel<Completion>, stop_after: Option<usize>) ->
                 view = StreamView::new();
                 println!();
             }
-            Ok(MultiTurnStreamItem::ToolCall { tool_call }) => {
+            Ok(RunEvent::ToolCall { tool_call }) => {
                 println!(
                     "committed call `{}` ({})",
                     tool_call.function.name, tool_call.id
                 );
             }
-            Ok(MultiTurnStreamItem::ToolResult { tool_result }) => {
+            Ok(RunEvent::ToolResult { tool_result }) => {
                 let content: Vec<String> = tool_result
                     .content
                     .iter()
@@ -303,7 +309,7 @@ async fn agent_stream(model: DynModel<Completion>, stop_after: Option<usize>) ->
                     content.join(" ")
                 );
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 println!("\nfinal answer: {}", response.output());
             }
             Ok(_) => {}

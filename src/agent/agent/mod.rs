@@ -66,6 +66,7 @@ mod typed;
 pub(crate) const UNKNOWN_AGENT_NAME: &str = "Unnamed Agent";
 
 pub use crate::agent::handlers::ModelHandle;
+pub use crate::agent::run::RunEvent;
 pub use crate::agent::run::response::{CompletionCall, PromptResponse};
 pub use crate::agent::run::spec::RunSpec;
 pub use crate::agent::run::{
@@ -89,8 +90,7 @@ pub use hook::{
 pub use hook::{DispatchAction, DispatchEvent, OutcomeAction, OutcomeEvent};
 pub use runner::AgentRunner;
 pub use streaming::{
-    MultiTurnStreamItem, RUN_EVENTS_CAPACITY, RunEvents, StreamToStdoutError, StreamingResult,
-    stream_to_stdout,
+    RUN_EVENTS_CAPACITY, RunEvents, StreamToStdoutError, StreamingResult, stream_to_stdout,
 };
 pub use typed::{TypedOutput, TypedPromptResponse, TypedRun};
 pub mod cancel;

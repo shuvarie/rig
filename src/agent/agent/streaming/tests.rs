@@ -12,8 +12,8 @@ use crate::agent::agent::runner::prompt_tests::PatchChoiceThenSkip;
 use crate::agent::completion::{
     CompletionRequest, FinishReason, PromptError, ToolDefinition, Usage,
 };
+use crate::agent::run::response::CompletionCall;
 use crate::agent::run::{AgentRun, AgentRunStep};
-use crate::agent::streaming::{Item, StreamEvent};
 use crate::agent::test_utils::{
     CapturedSpan, Counted, MockAddTool, MockCompletionModel, MockContextProbeTool, MockStreamEvent,
     MockSubtractTool, SessionId, TraceCapture, drive_to_final_response, mock_final,
@@ -66,7 +66,7 @@ async fn text_only_stream_without_terminal_record_is_rejected_as_truncated() {
                 saw_error = true;
                 break;
             }
-            Ok(MultiTurnStreamItem::CompletionCall(_)) => saw_completion_call = true,
+            Ok(RunEvent::Usage(_)) => saw_completion_call = true,
             Ok(_) => {}
         }
     }
@@ -433,7 +433,7 @@ async fn assert_stream_usage_recorded_on_chat_spans(
         .await
         .expect("warmup stream should not error")
     {
-        if matches!(item, MultiTurnStreamItem::FinalResponse(_)) {
+        if matches!(item, RunEvent::Done(_)) {
             break;
         }
     }
@@ -453,7 +453,7 @@ async fn assert_stream_usage_recorded_on_chat_spans(
             .stream();
 
         while let Some(item) = stream.try_next().await.expect("stream should not error") {
-            if matches!(item, MultiTurnStreamItem::FinalResponse(_)) {
+            if matches!(item, RunEvent::Done(_)) {
                 break;
             }
         }
@@ -555,7 +555,7 @@ async fn capture_stream_message_telemetry(
         .await
         .expect("warmup stream should not error")
     {
-        if matches!(item, MultiTurnStreamItem::FinalResponse(_)) {
+        if matches!(item, RunEvent::Done(_)) {
             break;
         }
     }
@@ -579,7 +579,7 @@ async fn capture_stream_message_telemetry(
 
     let mut stream = agent.prompt("stream prompt secret").max_turns(1).stream();
     while let Some(item) = stream.try_next().await.expect("stream should not error") {
-        if matches!(item, MultiTurnStreamItem::FinalResponse(_)) {
+        if matches!(item, RunEvent::Done(_)) {
             break;
         }
     }
@@ -750,7 +750,7 @@ async fn streaming_rejected_message_telemetry_does_not_record_output() {
         .await
         .expect("warmup stream should not error")
     {
-        if matches!(item, MultiTurnStreamItem::FinalResponse(_)) {
+        if matches!(item, RunEvent::Done(_)) {
             break;
         }
     }
@@ -803,7 +803,7 @@ async fn streaming_rejected_message_telemetry_does_not_record_output() {
 
 #[test]
 fn completion_calls_stream_item_serializes_and_deserializes_expected_shape() {
-    let item: MultiTurnStreamItem = MultiTurnStreamItem::CompletionCall(CompletionCall::new(
+    let item: RunEvent = RunEvent::Usage(CompletionCall::new(
         2,
         usage(3, 4),
         serde_json::json!({"id": "resp_2"}),
@@ -814,7 +814,7 @@ fn completion_calls_stream_item_serializes_and_deserializes_expected_shape() {
     assert_eq!(
         value,
         serde_json::json!({
-            "type": "completionCall",
+            "type": "usage",
             "call_index": 2,
             "usage": {
                 "input_tokens": 3,
@@ -825,17 +825,16 @@ fn completion_calls_stream_item_serializes_and_deserializes_expected_shape() {
         })
     );
 
-    let item: MultiTurnStreamItem =
-        serde_json::from_value(value).expect("deserialize completion call event");
+    let item: RunEvent = serde_json::from_value(value).expect("deserialize completion call event");
     match item {
-        MultiTurnStreamItem::CompletionCall(call) => assert_eq!(
+        RunEvent::Usage(call) => assert_eq!(
             call,
             CompletionCall::new(2, usage(3, 4), serde_json::json!({"id": "resp_2"}))
         ),
         other => panic!("expected completion call event, got {other:?}"),
     }
 
-    let item: MultiTurnStreamItem = MultiTurnStreamItem::CompletionCall(CompletionCall::new(
+    let item: RunEvent = RunEvent::Usage(CompletionCall::new(
         3,
         Usage::default(),
         serde_json::json!({"id": "resp_3"}),
@@ -847,7 +846,7 @@ fn completion_calls_stream_item_serializes_and_deserializes_expected_shape() {
     assert_eq!(
         value,
         serde_json::json!({
-            "type": "completionCall",
+            "type": "usage",
             "call_index": 3,
             "usage": {},
             "raw": {"id": "resp_3"}
@@ -857,7 +856,7 @@ fn completion_calls_stream_item_serializes_and_deserializes_expected_shape() {
 
 #[test]
 fn final_response_serializes_completion_calls_with_missing_usage() {
-    let item = MultiTurnStreamItem::FinalResponse(
+    let item = RunEvent::Done(
         PromptResponse::from_content(vec![AssistantContent::text("done")], usage(3, 4))
             .with_completion_calls(vec![
                 CompletionCall::new(0, Usage::default(), serde_json::json!({"id": "resp_0"})),
@@ -865,7 +864,7 @@ fn final_response_serializes_completion_calls_with_missing_usage() {
             ]),
     );
 
-    if let MultiTurnStreamItem::FinalResponse(response) = &item {
+    if let RunEvent::Done(response) = &item {
         assert_eq!(response.requests(), 2);
     }
 
@@ -916,7 +915,7 @@ async fn a_streamed_run_reads_back_item_by_item() {
         ],
     ]);
     let agent = AgentBuilder::new(model).tool(MockAddTool).build();
-    let items: Vec<MultiTurnStreamItem> = agent
+    let items: Vec<RunEvent> = agent
         .prompt("add 2 and 3")
         .add_hook(RetryFirstReasoningTurnHook::default())
         .max_turns(3)
@@ -935,7 +934,7 @@ async fn a_streamed_run_reads_back_item_by_item() {
     let mut fragments = String::new();
     let mut ended = None;
     for (line, item) in ndjson.lines().zip(&items) {
-        let back: MultiTurnStreamItem = serde_json::from_str(line).expect("an item reads back");
+        let back: RunEvent = serde_json::from_str(line).expect("an item reads back");
         assert_eq!(
             serde_json::to_value(&back).expect("serializes"),
             serde_json::to_value(item).expect("serializes"),
@@ -943,14 +942,11 @@ async fn a_streamed_run_reads_back_item_by_item() {
         let value: serde_json::Value = serde_json::from_str(line).expect("a JSON line");
         kinds.insert(value["type"].as_str().expect("a tag").to_owned());
         match back {
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                json,
-                ..
-            })) => fragments.push_str(&json),
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            RunEvent::ToolCallDelta { json, .. } => fragments.push_str(&json),
+            RunEvent::PartEnded {
                 content: AssistantContent::ToolCall(call),
                 ..
-            })) => ended = Some(call.function.arguments_value()),
+            } => ended = Some(call.function.arguments_value()),
             _ => {}
         }
     }
@@ -958,13 +954,17 @@ async fn a_streamed_run_reads_back_item_by_item() {
     assert_eq!(
         kinds.into_iter().collect::<Vec<_>>(),
         [
-            "completionCall",
-            "finalResponse",
+            "done",
             "modelTurnRetried",
-            "streamAssistantItem",
+            "partEnded",
+            "partStarted",
+            "reasoning",
+            "text",
             "toolCall",
-            "toolExecutionCommitted",
+            "toolCallDelta",
+            "toolExecuted",
             "toolResult",
+            "usage",
         ]
     );
     assert_eq!(fragments, r#"{"x": 2, "y": 3}"#);
@@ -1244,11 +1244,11 @@ async fn invalid_tool_call_hook_can_repair_streaming_tool_name() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolCall { tool_call, .. }) => {
+            Ok(RunEvent::ToolCall { tool_call, .. }) => {
                 assert_eq!(tool_call.function.name, "add");
                 saw_repaired_tool_call = true;
             }
-            Ok(MultiTurnStreamItem::ToolResult { tool_result, .. }) => {
+            Ok(RunEvent::ToolResult { tool_result, .. }) => {
                 assert!(tool_result.content.iter().any(|content| {
                     matches!(
                         content,
@@ -1258,7 +1258,7 @@ async fn invalid_tool_call_hook_can_repair_streaming_tool_name() {
                 }));
                 saw_tool_result = true;
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_string());
                 break;
             }
@@ -1307,10 +1307,10 @@ async fn invalid_tool_call_hook_skip_emits_streaming_tool_result() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolResult { tool_result }) => {
+            Ok(RunEvent::ToolResult { tool_result }) => {
                 skipped_tool_result = Some(tool_result);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_string());
                 break;
             }
@@ -1403,10 +1403,10 @@ async fn invalid_tool_call_hook_retries_mixed_streaming_turn_without_executing_v
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::CompletionCall(completion_call)) => {
+            Ok(RunEvent::Usage(completion_call)) => {
                 completion_call_events.push(completion_call);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_string());
                 final_response_usage = response.usage();
                 final_completion_calls = response.completion_calls().to_vec();
@@ -1521,10 +1521,10 @@ async fn invalid_tool_call_hook_skips_mixed_streaming_turn_without_executing_val
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolResult { tool_result, .. }) => {
+            Ok(RunEvent::ToolResult { tool_result, .. }) => {
                 skipped_tool_result = Some(tool_result);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_string());
                 break;
             }
@@ -1704,16 +1704,16 @@ async fn invalid_tool_call_delta_retry_uses_structured_tool_feedback() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::CompletionCall(completion_call)) => {
+            Ok(RunEvent::Usage(completion_call)) => {
                 completion_call_events.push(completion_call);
             }
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            Ok(RunEvent::PartEnded {
                 content: crate::message::AssistantContent::ToolCall(call),
                 ..
-            }))) if call.function.name == "default_api" => {
+            }) if call.function.name == "default_api" => {
                 panic!("an invalid tool call should not be emitted")
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_string());
                 final_response_usage = response.usage();
                 final_completion_calls = response.completion_calls().to_vec();
@@ -1877,16 +1877,16 @@ async fn invalid_tool_call_delta_skip_uses_structured_tool_feedback() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            Ok(RunEvent::PartEnded {
                 content: crate::message::AssistantContent::ToolCall(call),
                 ..
-            }))) if call.function.name == "default_api" => {
+            }) if call.function.name == "default_api" => {
                 panic!("an invalid tool call should not be emitted")
             }
-            Ok(MultiTurnStreamItem::ToolResult { tool_result }) => {
+            Ok(RunEvent::ToolResult { tool_result }) => {
                 skipped_tool_result = Some(tool_result);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_string());
                 break;
             }
@@ -2014,10 +2014,10 @@ async fn multiple_valid_streaming_tool_calls_execute_after_batch_validation() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolCall { tool_call, .. }) => {
+            Ok(RunEvent::ToolCall { tool_call, .. }) => {
                 tool_call_names.push(tool_call.function.name);
             }
-            Ok(MultiTurnStreamItem::ToolResult { tool_result, .. }) => {
+            Ok(RunEvent::ToolResult { tool_result, .. }) => {
                 tool_result_ids.push(
                     tool_result
                         .call
@@ -2027,7 +2027,7 @@ async fn multiple_valid_streaming_tool_calls_execute_after_batch_validation() {
                         .to_owned(),
                 );
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 final_response_text = Some(response.output().to_owned());
                 break;
             }
@@ -2086,7 +2086,7 @@ async fn disallowed_specific_tool_call_fails_before_streaming_second_request() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::ToolCall { .. }) => {
+            Ok(RunEvent::ToolCall { .. }) => {
                 saw_tool_call = true;
             }
             Ok(_) => {}
@@ -2146,15 +2146,12 @@ async fn tool_call_fragments_before_the_name_stream_once_the_call_is_named() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                json,
-                ..
-            }))) => arguments.push(json),
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            Ok(RunEvent::ToolCallDelta { json, .. }) => arguments.push(json),
+            Ok(RunEvent::PartEnded {
                 content: crate::message::AssistantContent::ToolCall(call),
                 ..
-            }))) => ended.push(call),
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            }) => ended.push(call),
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => panic!("unexpected streaming error: {err:?}"),
         }
@@ -2201,15 +2198,12 @@ async fn stream_prompt_observes_interleaved_reasoning_deltas_before_unchanged_em
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Reasoning {
-                part,
-                text,
-            }))) => stream_deltas.push((part.index(), text)),
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            Ok(RunEvent::Reasoning { part, text }) => stream_deltas.push((part.index(), text)),
+            Ok(RunEvent::PartEnded {
                 part,
                 content: crate::message::AssistantContent::Reasoning(reasoning),
-            }))) => completed.push((part.index(), reasoning)),
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            }) => completed.push((part.index(), reasoning)),
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => panic!("unexpected streaming error: {err:?}"),
         }
@@ -2270,10 +2264,8 @@ async fn stream_prompt_reasoning_delta_stop_prevents_emit_and_later_hook_dispatc
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Reasoning {
-                ..
-            }))) => saw_delta = true,
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => saw_final_response = true,
+            Ok(RunEvent::Reasoning { .. }) => saw_delta = true,
+            Ok(RunEvent::Done(_)) => saw_final_response = true,
             Ok(_) => {}
             Err(err) => {
                 error_message = Some(err.to_string());
@@ -2322,14 +2314,13 @@ async fn stream_prompt_reasoning_delta_hook_observes_retried_turns_as_provisiona
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Reasoning {
-                text: reasoning,
-                ..
-            }))) => order.push(reasoning),
-            Ok(MultiTurnStreamItem::ModelTurnRetried { turn }) => {
+            Ok(RunEvent::Reasoning {
+                text: reasoning, ..
+            }) => order.push(reasoning),
+            Ok(RunEvent::ModelTurnRetried { turn }) => {
                 order.push(format!("retry:{turn}"));
             }
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => panic!("unexpected streaming error: {err:?}"),
         }
@@ -2371,12 +2362,9 @@ async fn stream_prompt_emits_tool_call_deltas_after_hook_continue() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                json,
-                ..
-            }))) => arguments.push(json),
-            Ok(MultiTurnStreamItem::ToolCall { tool_call, .. }) => call_ids.push(tool_call.id),
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            Ok(RunEvent::ToolCallDelta { json, .. }) => arguments.push(json),
+            Ok(RunEvent::ToolCall { tool_call, .. }) => call_ids.push(tool_call.id),
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => panic!("unexpected streaming error: {err:?}"),
         }
@@ -2416,12 +2404,10 @@ async fn stream_prompt_tool_call_deltas_hook_termination_prevents_delta_emit() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                ..
-            }))) => {
+            Ok(RunEvent::ToolCallDelta { .. }) => {
                 saw_delta = true;
             }
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => {
+            Ok(RunEvent::Done(_)) => {
                 saw_final_response = true;
             }
             Ok(_) => {}
@@ -2496,11 +2482,8 @@ async fn final_response_can_remain_empty_for_truly_textless_turns() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                text,
-                ..
-            }))) => streamed_text.push_str(&text),
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+            Ok(RunEvent::Text { text, .. }) => streamed_text.push_str(&text),
+            Ok(RunEvent::Done(res)) => {
                 final_response_text = Some(res.output().to_owned());
                 break;
             }
@@ -2531,7 +2514,7 @@ async fn empty_turn_truncated_at_max_tokens_is_an_error_not_an_empty_answer() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+            Ok(RunEvent::Done(res)) => {
                 final_response_text = Some(res.output().to_owned());
                 break;
             }
@@ -2578,7 +2561,7 @@ async fn partial_output_truncated_at_max_tokens_stays_a_valid_answer() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+            Ok(RunEvent::Done(res)) => {
                 final_response = Some(res);
                 break;
             }
@@ -2620,7 +2603,7 @@ async fn empty_content_filtered_turn_is_an_error_not_an_empty_answer() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => panic!(
+            Ok(RunEvent::Done(res)) => panic!(
                 "a content-filtered, content-less turn must not finalize as a \
                      successful answer, got {:?}",
                 res.output()
@@ -2661,7 +2644,7 @@ async fn empty_turn_with_an_unknown_finish_reason_fails_the_run() {
     let mut failure = None;
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+            Ok(RunEvent::Done(res)) => {
                 panic!(
                     "a failed, answerless turn must not finish: {:?}",
                     res.output()
@@ -2701,7 +2684,7 @@ async fn reasoning_only_turn_truncated_at_max_tokens_is_an_error() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => panic!(
+            Ok(RunEvent::Done(res)) => panic!(
                 "a turn that only produced reasoning before being truncated must \
                      not finalize as a successful answer, got {:?}",
                 res.output()
@@ -2738,7 +2721,7 @@ async fn reasoning_only_turn_content_filtered_is_an_error() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => panic!(
+            Ok(RunEvent::Done(res)) => panic!(
                 "a reasoning-only filtered turn must not finalize successfully, \
                      got {:?}",
                 res.output()
@@ -2781,7 +2764,7 @@ async fn reasoning_then_text_truncated_stays_a_valid_answer() {
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+            Ok(RunEvent::Done(res)) => {
                 final_response = Some(res);
                 break;
             }
@@ -2821,13 +2804,13 @@ async fn partial_reasoning_reaches_the_consumer_when_the_truncated_turn_errors()
 
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            Ok(RunEvent::PartEnded {
                 content: crate::message::AssistantContent::Reasoning(reasoning),
                 ..
-            }))) => {
+            }) => {
                 streamed_reasoning.push_str(&reasoning.text);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => {
+            Ok(RunEvent::Done(_)) => {
                 panic!("the truncated reasoning-only turn should error")
             }
             Ok(_) => {}
@@ -2909,13 +2892,10 @@ async fn test_span_context_isolation() -> anyhow::Result<()> {
     let mut full_content = String::new();
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                text,
-                ..
-            }))) => {
+            Ok(RunEvent::Text { text, .. }) => {
                 full_content.push_str(&text);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => {
+            Ok(RunEvent::Done(_)) => {
                 break;
             }
             Err(e) => {
@@ -2975,13 +2955,10 @@ async fn test_chat_history_in_final_response() -> anyhow::Result<()> {
     let mut final_history = None;
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                text,
-                ..
-            }))) => {
+            Ok(RunEvent::Text { text, .. }) => {
                 response_text.push_str(&text);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+            Ok(RunEvent::Done(res)) => {
                 final_history = Some(res.messages().to_vec());
                 break;
             }
@@ -3052,10 +3029,7 @@ async fn run_channel_try_next_drains_from_a_tick_loop() {
 
     let response = run.await.expect("join").expect("run succeeds");
     assert_eq!(response.output(), "done");
-    assert!(matches!(
-        seen.last(),
-        Some(MultiTurnStreamItem::FinalResponse(_))
-    ));
+    assert!(matches!(seen.last(), Some(RunEvent::Done(_))));
 }
 
 /// Load failures surface on the future as a `PromptError`, and the feed
@@ -3070,11 +3044,7 @@ async fn run_channel_reports_stream_errors_on_the_future() {
     let (response, items) = futures::join!(run, events.collect::<Vec<_>>());
 
     assert!(response.is_err(), "zero-turn budget must fail the run");
-    assert!(
-        !items
-            .iter()
-            .any(|item| matches!(item, MultiTurnStreamItem::FinalResponse(_)))
-    );
+    assert!(!items.iter().any(|item| matches!(item, RunEvent::Done(_))));
 }
 
 /// The blocking terminal follows the same rule: `run()` called inside
@@ -3123,11 +3093,8 @@ async fn forwarded_arguments(mut stream: StreamingResult) -> (Vec<String>, Optio
     let mut arguments = Vec::new();
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                json,
-                ..
-            }))) => arguments.push(json),
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            Ok(RunEvent::ToolCallDelta { json, .. }) => arguments.push(json),
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => return (arguments, Some(err)),
         }
@@ -3189,16 +3156,13 @@ async fn interleaved_tool_calls_stream_under_their_own_parts() {
     let mut results = 0;
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                part,
-                json,
-            }))) => fragments.push((part.index(), json)),
-            Ok(MultiTurnStreamItem::ToolResult { .. }) => {
+            Ok(RunEvent::ToolCallDelta { part, json }) => fragments.push((part.index(), json)),
+            Ok(RunEvent::ToolResult { .. }) => {
                 // Every fragment of the turn arrived before any tool ran.
                 assert_eq!(fragments.len(), 4);
                 results += 1;
             }
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => panic!("unexpected streaming error: {err:?}"),
         }
@@ -3374,32 +3338,22 @@ async fn a_repaired_call_streams_its_held_fragments_under_the_repaired_name() {
         .add_hook(delta.clone())
         .max_turns(2)
         .stream();
-    let mut events = Vec::new();
+    let mut call_events = Vec::new();
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(event))) => {
-                events.push(event);
-            }
-            Ok(MultiTurnStreamItem::FinalResponse(_)) => break,
+            Ok(RunEvent::PartStarted {
+                name: Some(name), ..
+            }) => call_events.push(format!("start:{}", name.as_str())),
+            Ok(RunEvent::ToolCallDelta { json, .. }) => call_events.push(format!("args:{json}")),
+            Ok(RunEvent::PartEnded {
+                content: AssistantContent::ToolCall(call),
+                ..
+            }) => call_events.push(format!("end:{}", call.function.name)),
+            Ok(RunEvent::Done(_)) => break,
             Ok(_) => {}
             Err(err) => panic!("unexpected streaming error: {err:?}"),
         }
     }
-
-    let call_events: Vec<String> = events
-        .iter()
-        .filter_map(|event| match event {
-            StreamEvent::Start {
-                name: Some(name), ..
-            } => Some(format!("start:{}", name.as_str())),
-            StreamEvent::Arguments { json, .. } => Some(format!("args:{json}")),
-            StreamEvent::End {
-                content: AssistantContent::ToolCall(call),
-                ..
-            } => Some(format!("end:{}", call.function.name)),
-            _ => None,
-        })
-        .collect();
     assert_eq!(
         call_events,
         ["start:add", "args:{\"x\":1,", "args:\"y\":2}", "end:add"]
@@ -3432,7 +3386,7 @@ async fn a_streamed_answer_with_an_unknown_finish_reason_needs_acceptance() {
         let mut outcome = None;
         while let Some(item) = stream.next().await {
             match item {
-                Ok(MultiTurnStreamItem::FinalResponse(res)) => {
+                Ok(RunEvent::Done(res)) => {
                     outcome = Some(Ok(res.output().to_owned()));
                 }
                 Ok(_) => {}
@@ -3538,24 +3492,24 @@ struct StreamedToolLedger {
 }
 
 async fn collect_streamed_tool_ledger(
-    mut stream: impl futures::Stream<Item = Result<MultiTurnStreamItem, PromptError>> + Unpin,
+    mut stream: impl futures::Stream<Item = Result<RunEvent, PromptError>> + Unpin,
 ) -> StreamedToolLedger {
     let mut ledger = StreamedToolLedger::default();
     while let Some(item) = stream.next().await {
         match item {
-            Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            Ok(RunEvent::PartEnded {
                 content: AssistantContent::ToolCall(call),
                 ..
-            }))) => {
+            }) => {
                 ledger.announced.insert(call.id);
             }
-            Ok(MultiTurnStreamItem::ToolCall { tool_call }) => {
+            Ok(RunEvent::ToolCall { tool_call }) => {
                 ledger.announced.insert(tool_call.id);
             }
-            Ok(MultiTurnStreamItem::ToolResult { tool_result }) => {
+            Ok(RunEvent::ToolResult { tool_result }) => {
                 ledger.streamed_results.insert(tool_result.call);
             }
-            Ok(MultiTurnStreamItem::FinalResponse(response)) => {
+            Ok(RunEvent::Done(response)) => {
                 for message in response.messages() {
                     match message {
                         Message::User { content } => {
@@ -3722,7 +3676,7 @@ async fn a_preresolved_result_streams_exactly_once() {
     ]]))
     .tool(MockAddTool)
     .build();
-    let items: Vec<MultiTurnStreamItem> = agent
+    let items: Vec<RunEvent> = agent
         .resume(restored)
         .stream()
         .try_collect()
@@ -3735,7 +3689,7 @@ async fn a_preresolved_result_streams_exactly_once() {
     let streamed: Vec<_> = items
         .iter()
         .filter_map(|item| match item {
-            MultiTurnStreamItem::ToolResult { tool_result } => Some(tool_result.call.to_string()),
+            RunEvent::ToolResult { tool_result } => Some(tool_result.call.to_string()),
             _ => None,
         })
         .collect();
@@ -3743,7 +3697,7 @@ async fn a_preresolved_result_streams_exactly_once() {
     assert!(
         !items
             .iter()
-            .any(|item| matches!(item, MultiTurnStreamItem::ToolExecutionCommitted { .. })),
+            .any(|item| matches!(item, RunEvent::ToolExecuted { .. })),
         "a preresolved result ran no tool body"
     );
 }
@@ -3799,7 +3753,7 @@ async fn a_run_resumed_mid_batch_announces_the_calls_it_answers() {
     ]]))
     .tool(MockAddTool)
     .build();
-    let items: Vec<MultiTurnStreamItem> = agent
+    let items: Vec<RunEvent> = agent
         .resume(restored)
         .stream()
         .try_collect()
@@ -3812,13 +3766,9 @@ async fn a_run_resumed_mid_batch_announces_the_calls_it_answers() {
     let tool_items: Vec<_> = items
         .iter()
         .filter_map(|item| match item {
-            MultiTurnStreamItem::ToolCall { tool_call } => Some(format!("call:{}", tool_call.id)),
-            MultiTurnStreamItem::ToolExecutionCommitted { tool_call } => {
-                Some(format!("ran:{}", tool_call.id))
-            }
-            MultiTurnStreamItem::ToolResult { tool_result } => {
-                Some(format!("result:{}", tool_result.call))
-            }
+            RunEvent::ToolCall { tool_call } => Some(format!("call:{}", tool_call.id)),
+            RunEvent::ToolExecuted { tool_call } => Some(format!("ran:{}", tool_call.id)),
+            RunEvent::ToolResult { tool_result } => Some(format!("result:{}", tool_result.call)),
             _ => None,
         })
         .collect();
@@ -3882,7 +3832,7 @@ async fn a_repeated_call_id_tags_the_result_whose_body_ran() {
     .tool(MockAddTool)
     .add_hook(SkipHundredHook)
     .build();
-    let items: Vec<MultiTurnStreamItem> = agent
+    let items: Vec<RunEvent> = agent
         .resume(run)
         .stream()
         .try_collect()
@@ -3892,15 +3842,15 @@ async fn a_repeated_call_id_tags_the_result_whose_body_ran() {
     let tool_items: Vec<String> = items
         .iter()
         .filter_map(|item| match item {
-            MultiTurnStreamItem::ToolCall { tool_call } => Some(format!(
+            RunEvent::ToolCall { tool_call } => Some(format!(
                 "call:{}",
                 serde_json::json!(tool_call.function.arguments)
             )),
-            MultiTurnStreamItem::ToolExecutionCommitted { tool_call } => Some(format!(
+            RunEvent::ToolExecuted { tool_call } => Some(format!(
                 "ran:{}",
                 serde_json::json!(tool_call.function.arguments)
             )),
-            MultiTurnStreamItem::ToolResult { tool_result } => {
+            RunEvent::ToolResult { tool_result } => {
                 let body = serde_json::to_string(tool_result).unwrap_or_default();
                 Some(if body.contains("blocked by policy") {
                     "result:skipped".to_owned()

@@ -10,14 +10,14 @@
 
 use anyhow::{Result, anyhow};
 use futures::StreamExt;
-use rig::agent::{MultiTurnStreamItem, PromptResponse, StreamingResult};
+use rig::agent::{PromptResponse, RunEvent, StreamingResult};
 use rig::prelude::*;
 use rig::providers::openai::{self, OpenAI};
 
 async fn collect_final(mut stream: StreamingResult) -> Result<PromptResponse> {
     let mut final_response = None;
     while let Some(item) = stream.next().await {
-        if let MultiTurnStreamItem::FinalResponse(response) = item? {
+        if let RunEvent::Done(response) = item? {
             final_response = Some(response);
         }
     }

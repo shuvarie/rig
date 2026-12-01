@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
+use rig::agent::run::RunEvent;
 use rig::message::AssistantContent;
 use rig::streaming::{PartKind, StreamEvent, parse_partial_arguments};
 use serde_json::Value;
@@ -57,6 +58,38 @@ impl StreamView {
 
     fn stamp(&self) -> String {
         format!("[{:>6}ms]", self.started.elapsed().as_millis())
+    }
+
+    /// Print one flattened run event and fold it into the view.
+    ///
+    /// The agent reports provider stream events flattened into [`RunEvent`];
+    /// a view written against [`StreamEvent`] rebuilds the event it knows.
+    pub fn run_event(&mut self, event: &RunEvent) {
+        let stream_event = match event {
+            RunEvent::PartStarted { part, kind, name } => StreamEvent::Start {
+                part: *part,
+                kind: *kind,
+                name: name.clone(),
+            },
+            RunEvent::Text { part, text } => StreamEvent::Text {
+                part: *part,
+                text: text.clone(),
+            },
+            RunEvent::Reasoning { part, text } => StreamEvent::Reasoning {
+                part: *part,
+                text: text.clone(),
+            },
+            RunEvent::ToolCallDelta { part, json } => StreamEvent::Arguments {
+                part: *part,
+                json: json.clone(),
+            },
+            RunEvent::PartEnded { part, content } => StreamEvent::End {
+                part: *part,
+                content: content.clone(),
+            },
+            _ => return,
+        };
+        self.event(&stream_event);
     }
 
     /// Print `event` and fold it into the view.

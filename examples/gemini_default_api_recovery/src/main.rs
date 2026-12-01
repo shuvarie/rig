@@ -6,15 +6,13 @@
 
 use futures::StreamExt;
 use rig::agent::{
-    AgentHook, HookContext, InvalidToolCallAction, InvalidToolCallContext, MultiTurnStreamItem,
-    PromptResponse, StreamingResult,
+    AgentHook, HookContext, InvalidToolCallAction, InvalidToolCallContext, PromptResponse,
+    RunEvent, StreamingResult,
 };
 use rig::message::AssistantContent;
 use rig::message::ToolResultContent;
 use rig::prelude::*;
 use rig::providers::gemini::Gemini;
-use rig::streaming::Item;
-use rig::streaming::StreamEvent;
 use rig::tool::Tool;
 use schemars::{JsonSchema, schema_for};
 use serde::{Deserialize, Serialize};
@@ -225,28 +223,24 @@ async fn consume_workspace_like_stream(
 
     while let Some(item) = stream.next().await {
         match item.map_err(|error| error.to_string())? {
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                text,
-                ..
-            })) => {
+            RunEvent::Text { text, .. } => {
                 observation.events.push("text");
                 observation.streamed_text.push_str(&text);
             }
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::End {
+            RunEvent::PartEnded {
                 content: AssistantContent::Reasoning(reasoning),
                 ..
-            })) => {
+            } => {
                 observation.events.push("reasoning");
                 observation.reasoning_text.push_str(&reasoning.text.clone());
             }
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Reasoning {
-                text: reasoning,
-                ..
-            })) => {
+            RunEvent::Reasoning {
+                text: reasoning, ..
+            } => {
                 observation.events.push("reasoning_delta");
                 observation.reasoning_text.push_str(&reasoning);
             }
-            MultiTurnStreamItem::ToolCall { tool_call, .. } => {
+            RunEvent::ToolCall { tool_call, .. } => {
                 observation.events.push("tool_call");
                 observation
                     .tool_calls
@@ -256,13 +250,11 @@ async fn consume_workspace_like_stream(
                         .map_err(|error| error.to_string())?;
                 observation.executions.push(execution);
             }
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Arguments {
-                ..
-            })) => {
+            RunEvent::ToolCallDelta { .. } => {
                 observation.events.push("tool_call_delta");
                 observation.tool_call_deltas += 1;
             }
-            MultiTurnStreamItem::ToolResult { tool_result, .. } => {
+            RunEvent::ToolResult { tool_result, .. } => {
                 observation.events.push("tool_result");
                 let value = match tool_result.content.first() {
                     Some(ToolResultContent::Json { value }) => value.clone(),
@@ -284,14 +276,14 @@ async fn consume_workspace_like_stream(
                     serde_json::from_value(value).map_err(|error| error.to_string())?;
                 observation.executor_results.push(result);
             }
-            MultiTurnStreamItem::CompletionCall(completion_call) => {
+            RunEvent::Usage(completion_call) => {
                 observation.events.push("completion_call");
                 observation.completion_calls.push(format!(
                     "call_index={}, usage={:?}",
                     completion_call.call_index, completion_call.usage
                 ));
             }
-            MultiTurnStreamItem::FinalResponse(final_response) => {
+            RunEvent::Done(final_response) => {
                 observation.events.push("final_response");
                 observation.final_response = Some(final_response);
                 return Ok(observation);

@@ -14,10 +14,9 @@
 use std::{thread, time::Duration};
 
 use anyhow::Result;
-use rig::agent::MultiTurnStreamItem;
+use rig::agent::RunEvent;
 use rig::prelude::*;
 use rig::providers::openai::{self, OpenAI};
-use rig::streaming::{Item, StreamEvent};
 
 const PREAMBLE: &str = "You are a comedian here to entertain the user using humour and jokes.";
 const PROMPT: &str = "Entertain me!";
@@ -25,17 +24,15 @@ const PROMPT: &str = "Entertain me!";
 const FRAME: Duration = Duration::from_millis(16);
 
 /// Print what one event shows, as a terminal view would.
-fn show(event: MultiTurnStreamItem) {
+fn show(event: RunEvent) {
     match event {
-        MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-            text, ..
-        })) => {
+        RunEvent::Text { text, .. } => {
             print!("{text}");
         }
-        MultiTurnStreamItem::ToolExecutionCommitted { tool_call, .. } => {
+        RunEvent::ToolExecuted { tool_call, .. } => {
             println!("\n[tool {}]", tool_call.function.name);
         }
-        MultiTurnStreamItem::FinalResponse(_) => println!(),
+        RunEvent::Done(_) => println!(),
         _ => {}
     }
 }

@@ -14,9 +14,8 @@ use crate::{
 };
 
 use crate::agent::{
-    agent::{Agent, MultiTurnStreamItem},
+    agent::{Agent, RunEvent},
     completion::{PromptError, Usage},
-    streaming::{Item, StreamEvent},
 };
 use crate::wasm_compat::WasmCompatSend;
 
@@ -124,14 +123,11 @@ impl CliChat for AgentImpl {
             };
 
             match chunk {
-                Ok(MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                    text,
-                    ..
-                }))) => {
+                Ok(RunEvent::Text { text, .. }) => {
                     print!("{text}");
                     acc.push_str(&text);
                 }
-                Ok(MultiTurnStreamItem::FinalResponse(final_response)) => {
+                Ok(RunEvent::Done(final_response)) => {
                     self.usage = final_response.usage();
                     messages = final_response.messages;
                 }

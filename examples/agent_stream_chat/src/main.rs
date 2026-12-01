@@ -4,6 +4,7 @@
 
 use anyhow::{Result, anyhow};
 use futures::StreamExt;
+use rig::agent::run::RunEvent;
 use rig::prelude::*;
 use rig::providers::openai::{self, OpenAI};
 
@@ -14,7 +15,7 @@ async fn collect_stream_final_response(stream: &mut StreamingResult) -> Result<S
     let mut final_response = None;
 
     while let Some(item) = stream.next().await {
-        if let MultiTurnStreamItem::FinalResponse(response) = item? {
+        if let RunEvent::Done(response) = item? {
             final_response = Some(response.output().to_owned());
         }
     }

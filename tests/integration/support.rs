@@ -8,7 +8,7 @@
 
 use futures::StreamExt;
 
-use rig::agent::agent::MultiTurnStreamItem;
+use rig::agent::agent::RunEvent;
 
 use rig::agent::completion::PromptError;
 
@@ -339,7 +339,7 @@ pub async fn collect_stream_final_response(
     let mut final_response = None;
 
     while let Some(item) = stream.next().await {
-        if let MultiTurnStreamItem::FinalResponse(response) = item? {
+        if let RunEvent::Done(response) = item? {
             final_response = Some(response.output().to_owned());
         }
     }

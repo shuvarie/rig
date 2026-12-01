@@ -14,12 +14,11 @@
 
 use anyhow::{Result, anyhow};
 use futures::StreamExt;
-use rig::agent::MultiTurnStreamItem;
+use rig::agent::RunEvent;
 use rig::completion::Usage;
 use rig::prelude::*;
 use rig::providers::openai::OpenAIConfig;
 use rig::providers::openai::{self, Route};
-use rig::streaming::{Item, StreamEvent};
 use rig::tool::Tool;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -113,28 +112,25 @@ async fn main() -> Result<()> {
 
     while let Some(item) = stream.next().await {
         match item? {
-            MultiTurnStreamItem::StreamAssistantItem(Item::Event(StreamEvent::Text {
-                text,
-                ..
-            })) => {
+            RunEvent::Text { text, .. } => {
                 print!("{text}");
                 io::stdout().flush()?;
                 printed_streamed_text = true;
             }
             // The tool call the *model emitted* (reported when the turn commits,
             // whether or not rig goes on to execute it).
-            MultiTurnStreamItem::ToolCall { tool_call, .. } => {
+            RunEvent::ToolCall { tool_call, .. } => {
                 println!("\n\nmodel requested tool: {}", tool_call.function.name);
             }
             // Rig executed and atomically committed this tool call after its
             // batch settled. Live start/result observation belongs in hooks.
-            MultiTurnStreamItem::ToolExecutionCommitted { tool_call, .. } => {
+            RunEvent::ToolExecuted { tool_call, .. } => {
                 println!("rig committed tool execution: {}", tool_call.function.name);
             }
-            MultiTurnStreamItem::ToolResult { .. } => {
+            RunEvent::ToolResult { .. } => {
                 println!("tool result sent back to model");
             }
-            MultiTurnStreamItem::CompletionCall(completion_call) => {
+            RunEvent::Usage(completion_call) => {
                 if printed_streamed_text {
                     println!();
                     printed_streamed_text = false;
@@ -153,7 +149,7 @@ async fn main() -> Result<()> {
                     );
                 }
             }
-            MultiTurnStreamItem::FinalResponse(response) => {
+            RunEvent::Done(response) => {
                 final_response = Some(response);
             }
             _ => {}

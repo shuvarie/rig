@@ -13,6 +13,7 @@
 
 mod calls;
 mod committed;
+mod event;
 pub mod output;
 pub mod patch;
 pub mod prepare;
@@ -25,6 +26,7 @@ use batch::{ToolBatch, ToolSlot};
 
 pub use calls::{ExecCall, MalformedCall, PendingToolCall, ToolAnswer};
 pub use committed::{CommittedItem, project};
+pub use event::RunEvent;
 pub use output::OutputMode;
 pub use patch::RequestPatch;
 pub use prepare::{PrepareError, PreparedRequest, prepare_request};
