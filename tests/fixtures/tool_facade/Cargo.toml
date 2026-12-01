@@ -4,6 +4,8 @@ version = "0.0.0"
 edition = "2024"
 publish = false
 
+# A standalone workspace: this crate pins what the facade promises under one
+# feature combination at a time, which the main workspace cannot do.
 [workspace]
 
 [dependencies]
@@ -12,46 +14,30 @@ serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "1.0.150"
 
 [features]
-default = ["agent", "derive", "reqwest", "rustls"]
-agent = ["rig/agent"]
-derive = ["rig/derive"]
+default = ["reqwest", "rustls"]
 reqwest = ["rig/reqwest"]
 rustls = ["rig/rustls"]
+# Every feature the package declares. Nothing here may name a feature that does
+# not exist: this list is the facade's promise, so a stale name is the promise
+# being wrong. The agent runtime has no feature of its own and is always built.
 all_root = [
-    "rig/agent",
     "rig/test-utils",
     "rig/bedrock",
     "rig/candle",
-    "rig/cassette",
     "rig/fastembed",
     "rig/fastembed-hf-hub",
     "rig/fastembed-ort-download-binaries",
     "rig/gemini-grpc",
-    "rig/helixdb",
-    "rig/lancedb",
-    "rig/memory",
-    "rig/milvus",
-    "rig/mongodb",
-    "rig/neo4j",
-    "rig/postgres",
-    "rig/qdrant",
-    "rig/s3vectors",
-    "rig/scylladb",
-    "rig/sqlite",
-    "rig/surrealdb",
-    "rig/vectorize",
     "rig/vertexai",
     "rig/audio",
     "rig/image",
-    "rig/derive",
     "rig/pdf",
     "rig/epub",
     "rig/rmcp",
     "rig/socks",
     "rig/reqwest",
     "rig/websocket",
-    "rig/websocket-rustls",
-    "rig/websocket-native-tls",
+    "rig/websocket-backend",
     "rig/rustls",
     "rig/native-tls",
     "rig/reqwest-middleware",

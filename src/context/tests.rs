@@ -179,3 +179,185 @@ fn a_turn_over_budget_plans_a_shorter_history() {
     assert!(plan.dropped() > 0);
     assert!(plan.tokens() <= hook.budget().allowed());
 }
+
+// Anchoring: the forecast starts from what the provider actually read, not
+// from a character count of the whole request.
+
+use crate::agent::agent::{AgentHook, CompletionCallAction, CompletionCallEvent, HookContext};
+use crate::completion::Usage;
+
+fn hook_context() -> HookContext {
+    HookContext::new(false, None, Default::default())
+}
+
+fn completion_call<'a>(
+    prompt: &'a Message,
+    history: &'a [Arc<Message>],
+) -> CompletionCallEvent<'a> {
+    CompletionCallEvent {
+        prompt,
+        history,
+        turn: 1,
+    }
+}
+
+fn finished(usage: Usage) -> crate::agent::agent::ModelTurnFinished<'static> {
+    static CONTENT: Vec<AssistantContent> = Vec::new();
+    static IDENTITY: std::sync::OnceLock<crate::completion::ResponseIdentity> =
+        std::sync::OnceLock::new();
+    static RAW: serde_json::Value = serde_json::Value::Null;
+    crate::agent::agent::ModelTurnFinished {
+        turn: 1,
+        content: &CONTENT,
+        usage,
+        identity: IDENTITY.get_or_init(Default::default),
+        finish_reason: None,
+        max_tokens: None,
+        raw: &RAW,
+    }
+}
+
+fn reported(input: u64) -> Usage {
+    Usage::new().input_tokens(input)
+}
+
+#[test]
+fn before_any_usage_is_reported_the_forecast_is_the_whole_estimate() {
+    let hook = ContextHook::new(Budget::new(200_000));
+    assert_eq!(hook.anchored_input_tokens(), None);
+    // The hook continues on a request the estimate fits.
+    let prompt = Message::user("hello");
+    let history = vec![user("earlier")];
+    let action = futures::executor::block_on(
+        hook.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    assert!(matches!(action, CompletionCallAction::Continue));
+}
+
+#[test]
+fn a_reported_usage_becomes_the_anchor_for_the_next_forecast() {
+    // A differential proof: the same request, judged by a hook that measured
+    // the last attempt and one that did not. The provider read 50 tokens where
+    // the estimate said far fewer, so only the anchored hook knows the request
+    // is really too long.
+    let prompt = Message::user("hello");
+    let history = vec![user("earlier")];
+    let base = estimate(&history)
+        .saturating_add(estimate(std::slice::from_ref(&Arc::new(prompt.clone()))));
+
+    // A grown history whose estimate alone still fits the budget, but whose
+    // anchored forecast does not: it must land above `window - anchor + base`.
+    // Searched rather than hand-sized, so a change to the counter moves the
+    // fixture instead of silently making the assertion vacuous.
+    let window = 60;
+    let grown: Vec<_> = (0..60)
+        .find_map(|padding| {
+            let candidate: Vec<_> = (0..3)
+                .map(|n| user(format!("addition {n} {}", "y".repeat(padding))))
+                .collect();
+            let size = estimate(&candidate)
+                .saturating_add(estimate(std::slice::from_ref(&Arc::new(prompt.clone()))));
+            (size <= window && size > window - 50 + base).then_some(candidate)
+        })
+        .expect("a history exists between the two forecasts");
+
+    let anchored = ContextHook::new(Budget::new(window).reserved(0).tail(0).per_result(0));
+    futures::executor::block_on(
+        anchored.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    futures::executor::block_on(
+        anchored.on_model_turn_finished(&hook_context(), finished(reported(50))),
+    );
+    assert_eq!(anchored.anchored_input_tokens(), Some(50));
+
+    let action = futures::executor::block_on(
+        anchored.on_completion_call(&hook_context(), completion_call(&prompt, &grown)),
+    );
+    assert!(
+        !matches!(action, CompletionCallAction::Continue),
+        "the anchored forecast counts what the provider actually read, so the request is not sent as it is"
+    );
+
+    // The same request judged without the anchor looks small enough to send.
+    let unanchored = ContextHook::new(Budget::new(window).reserved(0).tail(0).per_result(0));
+    let action = futures::executor::block_on(
+        unanchored.on_completion_call(&hook_context(), completion_call(&prompt, &grown)),
+    );
+    assert!(
+        matches!(action, CompletionCallAction::Continue),
+        "without a measured attempt the estimate alone fits, which is the error anchoring removes"
+    );
+}
+
+#[test]
+fn a_provider_that_reports_no_input_tokens_keeps_the_last_anchor() {
+    let hook = ContextHook::new(Budget::new(200_000));
+    let prompt = Message::user("hello");
+    let history = vec![user("earlier")];
+    futures::executor::block_on(
+        hook.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    futures::executor::block_on(
+        hook.on_model_turn_finished(&hook_context(), finished(reported(50))),
+    );
+    // A later attempt reports nothing; zero would be worse than the 50 known.
+    futures::executor::block_on(
+        hook.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    futures::executor::block_on(
+        hook.on_model_turn_finished(&hook_context(), finished(Usage::default())),
+    );
+    assert_eq!(
+        hook.anchored_input_tokens(),
+        Some(50),
+        "an unreported count must not reset the anchor to zero"
+    );
+}
+
+#[test]
+fn a_trimmed_request_is_measured_at_the_size_it_was_sent() {
+    // The history is trimmed, so the attempt the provider sees is the trimmed
+    // one. If the anchor kept the pre-trim size, the next forecast would read
+    // the drop as growth and trim again on every turn.
+    let long: Vec<_> = (0..40).map(|n| user(format!("message {n}"))).collect();
+    let hook = ContextHook::new(Budget::new(120).reserved(40).tail(0));
+    let prompt = Message::user("now");
+
+    let action = futures::executor::block_on(
+        hook.on_completion_call(&hook_context(), completion_call(&prompt, &long)),
+    );
+    let CompletionCallAction::Patch(patch) = action else {
+        panic!("a history that does not fit is trimmed");
+    };
+    futures::executor::block_on(
+        hook.on_model_turn_finished(&hook_context(), finished(reported(30))),
+    );
+
+    // The provider reports exactly what the trimmed request was forecast at,
+    // so the next identical request shows no growth and is not trimmed again.
+    let trimmed: Vec<Arc<Message>> = patch.history.clone().unwrap_or_default();
+    let Some(anchor) = hook.anchored_input_tokens() else {
+        panic!("the attempt reported usage, so the anchor is set");
+    };
+    let again = futures::executor::block_on(
+        hook.on_completion_call(&hook_context(), completion_call(&prompt, &trimmed)),
+    );
+    assert!(
+        matches!(again, CompletionCallAction::Continue),
+        "a request that fits the anchor is not trimmed again (anchor {anchor})"
+    );
+}
+
+#[test]
+fn a_clone_keeps_the_anchor_it_was_cloned_with() {
+    let hook = ContextHook::new(Budget::new(200_000));
+    let prompt = Message::user("hello");
+    let history = vec![user("earlier")];
+    futures::executor::block_on(
+        hook.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    futures::executor::block_on(
+        hook.on_model_turn_finished(&hook_context(), finished(reported(42))),
+    );
+    assert_eq!(hook.clone().anchored_input_tokens(), Some(42));
+}

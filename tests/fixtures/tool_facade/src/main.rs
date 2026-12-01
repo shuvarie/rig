@@ -71,16 +71,17 @@ impl ToolEmbedding for StableTool {
 fn assert_root_tool<T: rig::tool::Tool>() {}
 fn assert_prelude_tool<T: rig::prelude::Tool>() {}
 
-#[cfg(feature = "derive")]
-use rig::tool::ContextValue;
-
-#[cfg(feature = "derive")]
-#[derive(Serialize, Deserialize, ContextValue)]
-#[context(key = "fixture.derived-context.v1")]
+/// A context value written by hand: the derive macro this fixture used to pin
+/// is gone with the single-package refactor, so the trait impl is the only
+/// spelling there is.
+#[derive(Serialize, Deserialize)]
 struct DerivedContext(String);
 
+impl rig::tool::ContextValue for DerivedContext {
+    const KEY: &'static str = "fixture.derived-context.v1";
+}
+
 fn main() {
-    #[cfg(feature = "derive")]
     {
         let mut derived = rig::tool::ToolContext::new();
         derived.insert(DerivedContext("derived".into())).unwrap();
@@ -105,31 +106,6 @@ fn main() {
     );
     let _ = &dynamic;
 
-    #[cfg(feature = "agent")]
-    {
-        fn assert_classic_tool<T: rig::tool::Tool>() {}
-        assert_classic_tool::<StableTool>();
-
-        // Regression: `#[rig_tool]` must auto-detect the *fully-qualified* facade
-        // path `rig::tool::ToolContext` as runtime context (not a model
-        // argument), matching the documented `use rig::tool::{Tool, ToolContext};`
-        // compatibility promise. If detection regresses, the context param is
-        // treated as a model argument and this fixture fails to compile.
-        // See rig-derive `is_tool_context_type`.
-        #[cfg(feature = "derive")]
-        {
-            #[rig::rig_tool(description = "echoes using fully-qualified facade context")]
-            fn facade_qualified_context_tool(
-                context: &mut rig::tool::ToolContext,
-                value: String,
-            ) -> Result<String, rig::tool::ToolExecutionError> {
-                let _ = context;
-                Ok(value)
-            }
-
-            // The context param is stripped from the model-visible schema, so the
-            // generated tool implements the classic contextual `Tool` trait.
-            assert_classic_tool::<FacadeQualifiedContextTool>();
-        }
-    }
+    fn assert_classic_tool<T: rig::tool::Tool>() {}
+    assert_classic_tool::<StableTool>();
 }

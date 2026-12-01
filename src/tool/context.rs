@@ -174,11 +174,10 @@ impl Eq for ToolContext {}
 
 /// Serializable context data with a stable slot key. Distinct value types must
 /// use distinct keys, and persisted keys must remain stable across schema changes.
-/// The derive macro defaults to the type name; `#[context(key = "…")]` overrides it.
 #[diagnostic::on_unimplemented(
     message = "`{Self}` declares no `ToolContext` key",
     label = "not a `ContextValue`",
-    note = "derive it (`#[derive(rig::ContextValue)]`, optionally `#[context(key = \"…\")]`) or write `impl ContextValue for {Self} {{ const KEY: &'static str = \"…\"; }}`; a bare `String`, integer or `serde_json::Value` cannot be stored — wrap it in a newtype"
+    note = "write `impl ContextValue for {Self} {{ const KEY: &'static str = \"…\"; }}`; a bare `String`, integer or `serde_json::Value` cannot be stored — wrap it in a newtype"
 )]
 pub trait ContextValue: Serialize + DeserializeOwned + 'static {
     /// The slot this value lives under.
