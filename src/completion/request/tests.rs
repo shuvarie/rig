@@ -891,3 +891,35 @@ fn tool_annotations_ride_on_the_definition_and_are_written_only_when_stated() {
     assert!(!stated.read_only() && !stated.destructive() && stated.idempotent());
     assert!(!stated.open_world());
 }
+
+#[test]
+fn request_tokens_count_what_the_call_read() {
+    // The input count already holds the cached and cache-creation parts, so it
+    // is the whole request side on its own.
+    assert_eq!(
+        Usage::new()
+            .input_tokens(120)
+            .output_tokens(30)
+            .cached_input_tokens(80)
+            .request_tokens(),
+        Some(120)
+    );
+    // Without an input count, the total less the output is the same quantity.
+    assert_eq!(
+        Usage::new()
+            .total_tokens(150)
+            .output_tokens(30)
+            .request_tokens(),
+        Some(120)
+    );
+    // And `context_tokens` is the other side of the same call: it adds the
+    // output, which the call generated rather than read.
+    assert_eq!(
+        Usage::new()
+            .input_tokens(120)
+            .output_tokens(30)
+            .context_tokens(),
+        Some(150)
+    );
+    assert_eq!(Usage::new().request_tokens(), None);
+}

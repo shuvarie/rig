@@ -6,16 +6,20 @@ use crate::agent::agent::{
 };
 use crate::agent::run::patch::RequestPatch;
 use crate::completion::Message;
+use crate::completion::Usage;
 
 use super::{Budget, TrimPlan, estimate};
 
-/// What an attempt that reported usage read, and what it was forecast at.
+/// What an attempt that reported usage read, and the request it read it from.
 #[derive(Debug, Clone, Copy)]
 struct Anchor {
-    /// Input tokens the provider reported for that attempt: exact.
-    input_tokens: u64,
-    /// The request size that attempt was forecast at, in estimated tokens.
-    forecast: u64,
+    /// Request tokens the provider reported for that attempt: exact.
+    request_tokens: u64,
+    /// Estimated size of the request it read. `None` for a seeded anchor, which
+    /// names usage from a session restored off disk and cannot know the size
+    /// that produced it; the forecast then holds at the reported count until an
+    /// attempt is measured.
+    baseline: Option<u64>,
 }
 
 /// Keeps every request inside a [`Budget`] before it is sent.
@@ -78,9 +82,39 @@ impl ContextHook {
         TrimPlan::of(history, &self.budget)
     }
 
-    /// Input tokens the last attempt reported, once one has.
-    pub fn anchored_input_tokens(&self) -> Option<u64> {
-        self.anchored().map(|anchor| anchor.input_tokens)
+    /// Request tokens the last attempt reported, once one has.
+    pub fn anchored_request_tokens(&self) -> Option<u64> {
+        self.anchored().map(|anchor| anchor.request_tokens)
+    }
+
+    /// Forecast from `request_tokens` before any attempt reports usage, as a
+    /// session restored off disk does from its last stored
+    /// [`Usage::request_tokens`].
+    ///
+    /// Without a seed a restored session's first request is forecast from the
+    /// character heuristic alone, which under-counts a conversation the
+    /// provider has already measured. A count the window could not hold is
+    /// dropped rather than armed: no single request reads more than the
+    /// window, so such a figure describes an aggregate, and seeding from it
+    /// would stop every resumed run.
+    #[must_use = "the setting applies to the returned value"]
+    pub fn anchored_at(mut self, request_tokens: u64) -> Self {
+        if request_tokens > 0 && request_tokens <= self.budget.window() {
+            self.anchor = Mutex::new(Some(Anchor {
+                request_tokens,
+                baseline: None,
+            }));
+        }
+        self
+    }
+
+    /// [`Self::anchored_at`], from a stored usage.
+    #[must_use = "the setting applies to the returned value"]
+    pub fn anchored_from(self, usage: Usage) -> Self {
+        match usage.request_tokens() {
+            Some(tokens) => self.anchored_at(tokens),
+            None => self,
+        }
     }
 
     fn anchored(&self) -> Option<Anchor> {
@@ -99,9 +133,11 @@ impl ContextHook {
             // since is only estimated, so the delta is the estimated growth,
             // and a history that shrank never credits tokens back: a stale
             // high forecast trims a turn early, a low one overflows.
-            Some(anchor) => anchor
-                .input_tokens
-                .saturating_add(size.saturating_sub(anchor.forecast)),
+            Some(anchor) => anchor.request_tokens.saturating_add(
+                anchor
+                    .baseline
+                    .map_or(0, |baseline| size.saturating_sub(baseline)),
+            ),
             None => size,
         }
     }
@@ -162,24 +198,21 @@ impl AgentHook for ContextHook {
         _ctx: &HookContext,
         event: ModelTurnFinished<'_>,
     ) -> impl std::future::Future<Output = ModelTurnAction> + Send {
-        let reported = event.usage.input_tokens;
+        let reported = event.usage.request_tokens();
         async move {
             // A provider that reports no input count leaves the anchor alone:
             // replacing it with zero would make the next forecast a pure
             // estimate again, discarding what an earlier attempt measured.
-            let Some(input_tokens) = reported else {
+            let Some(request_tokens) = reported else {
                 return ModelTurnAction::Continue;
             };
-            let in_flight = *self
+            let baseline = *self
                 .in_flight
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner);
-            let Some(forecast) = in_flight else {
-                return ModelTurnAction::Continue;
-            };
             *self.anchor.lock().unwrap_or_else(PoisonError::into_inner) = Some(Anchor {
-                input_tokens,
-                forecast,
+                request_tokens,
+                baseline,
             });
             ModelTurnAction::Continue
         }

@@ -762,6 +762,24 @@ impl Usage {
         })
     }
 
+    /// The tokens the request read: what
+    /// [`input_tokens`](field@Self::input_tokens) reports, which already
+    /// includes the cached and cache-creation parts, else the total less the
+    /// output. `None` when the provider reported neither.
+    ///
+    /// This is the size a conversation's context had when the call was made,
+    /// so it is what a budget forecast anchors on:
+    /// [`context_tokens`](Self::context_tokens) adds the output, which the
+    /// call generated rather than read.
+    pub fn request_tokens(&self) -> Option<u64> {
+        self.input_tokens.or_else(|| {
+            Some(
+                self.total_tokens?
+                    .saturating_sub(self.output_tokens.unwrap_or(0)),
+            )
+        })
+    }
+
     /// Set, or with `None` clear, [`Self::input_tokens`](field@Self::input_tokens).
     pub fn input_tokens(mut self, tokens: impl Into<Option<u64>>) -> Self {
         self.input_tokens = tokens.into();

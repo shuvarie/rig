@@ -224,7 +224,7 @@ fn reported(input: u64) -> Usage {
 #[test]
 fn before_any_usage_is_reported_the_forecast_is_the_whole_estimate() {
     let hook = ContextHook::new(Budget::new(200_000));
-    assert_eq!(hook.anchored_input_tokens(), None);
+    assert_eq!(hook.anchored_request_tokens(), None);
     // The hook continues on a request the estimate fits.
     let prompt = Message::user("hello");
     let history = vec![user("earlier")];
@@ -268,7 +268,7 @@ fn a_reported_usage_becomes_the_anchor_for_the_next_forecast() {
     futures::executor::block_on(
         anchored.on_model_turn_finished(&hook_context(), finished(reported(50))),
     );
-    assert_eq!(anchored.anchored_input_tokens(), Some(50));
+    assert_eq!(anchored.anchored_request_tokens(), Some(50));
 
     let action = futures::executor::block_on(
         anchored.on_completion_call(&hook_context(), completion_call(&prompt, &grown)),
@@ -308,7 +308,7 @@ fn a_provider_that_reports_no_input_tokens_keeps_the_last_anchor() {
         hook.on_model_turn_finished(&hook_context(), finished(Usage::default())),
     );
     assert_eq!(
-        hook.anchored_input_tokens(),
+        hook.anchored_request_tokens(),
         Some(50),
         "an unreported count must not reset the anchor to zero"
     );
@@ -336,7 +336,7 @@ fn a_trimmed_request_is_measured_at_the_size_it_was_sent() {
     // The provider reports exactly what the trimmed request was forecast at,
     // so the next identical request shows no growth and is not trimmed again.
     let trimmed: Vec<Arc<Message>> = patch.history.clone().unwrap_or_default();
-    let Some(anchor) = hook.anchored_input_tokens() else {
+    let Some(anchor) = hook.anchored_request_tokens() else {
         panic!("the attempt reported usage, so the anchor is set");
     };
     let again = futures::executor::block_on(
@@ -359,7 +359,7 @@ fn a_clone_keeps_the_anchor_it_was_cloned_with() {
     futures::executor::block_on(
         hook.on_model_turn_finished(&hook_context(), finished(reported(42))),
     );
-    assert_eq!(hook.clone().anchored_input_tokens(), Some(42));
+    assert_eq!(hook.clone().anchored_request_tokens(), Some(42));
 }
 
 // A stop is typed: a host compacts and continues on an overflow, and obeys a
@@ -420,4 +420,67 @@ async fn a_host_distinguishes_overflow_from_cancellation_by_kind() {
         panic!("a hook stop is a cancellation carrying its kind, got {error:?}");
     };
     assert_eq!(*kind, ErrorKind::ContextOverflow);
+}
+
+#[test]
+fn a_seeded_anchor_is_used_before_any_attempt_reports_usage() {
+    // A session restored from disk knows what its last request read. Without
+    // the seed its first request is forecast from the character heuristic,
+    // which under-counts a conversation the provider already measured.
+    let prompt = Message::user("hello");
+    let history = vec![user("earlier")];
+
+    // 80 of the 100-token window, which the 50-token allowance cannot hold.
+    let budget = || Budget::new(100).reserved(50).tail(0).per_result(0);
+    let seeded = ContextHook::new(budget()).anchored_at(80);
+    assert_eq!(seeded.anchored_request_tokens(), Some(80));
+    let action = futures::executor::block_on(
+        seeded.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    assert!(
+        !matches!(action, CompletionCallAction::Continue),
+        "80 of the 50 tokens to spend are already read, so the request is not sent as it is"
+    );
+
+    let unseeded = ContextHook::new(budget());
+    let action = futures::executor::block_on(
+        unseeded.on_completion_call(&hook_context(), completion_call(&prompt, &history)),
+    );
+    assert!(
+        matches!(action, CompletionCallAction::Continue),
+        "the heuristic alone fits, which is the under-count the seed removes"
+    );
+}
+
+#[test]
+fn a_seed_larger_than_the_window_is_dropped() {
+    // No single request reads more than the window, so a larger figure is an
+    // aggregate from an older layout. Arming it would stop every resumed run.
+    let hook = ContextHook::new(Budget::new(1_000)).anchored_at(50_000);
+    assert_eq!(hook.anchored_request_tokens(), None);
+    // A count the window could hold is kept.
+    assert_eq!(
+        ContextHook::new(Budget::new(1_000))
+            .anchored_at(900)
+            .anchored_request_tokens(),
+        Some(900)
+    );
+}
+
+#[test]
+fn a_seed_comes_from_a_stored_usage() {
+    let hook = ContextHook::new(Budget::new(200_000))
+        .anchored_from(Usage::new().total_tokens(150).output_tokens(30));
+    assert_eq!(
+        hook.anchored_request_tokens(),
+        Some(120),
+        "the seeded count is the request side, not the call's total"
+    );
+    // A usage with nothing reported leaves the hook unanchored.
+    assert_eq!(
+        ContextHook::new(Budget::new(200_000))
+            .anchored_from(Usage::default())
+            .anchored_request_tokens(),
+        None
+    );
 }
