@@ -113,6 +113,29 @@ impl AgentRunner {
         self.cancel.clone()
     }
 
+    /// Run with `spec` in place of the agent's for this run.
+    ///
+    /// Every request setting and run policy moves at once, so a host that keeps
+    /// its configuration as one value passes it instead of setting the fields
+    /// one by one; [`Agent::run_spec`](super::Agent::run_spec) reads the agent's
+    /// own spec for a host that adjusts one field and passes the rest back. The
+    /// per-run setters still work and override what they name, because they
+    /// write to the same spec.
+    ///
+    /// A resumed run ([`Agent::resume`](super::Agent::resume)) ignores the spec:
+    /// the run it continues carries its own.
+    #[must_use = "the setting applies to the returned value"]
+    pub fn spec(mut self, spec: crate::agent::run::RunSpec) -> Self {
+        self.config.spec = std::sync::Arc::new(spec);
+        self
+    }
+
+    /// The request settings and run policy this run will use, after the
+    /// setters applied so far.
+    pub fn run_spec(&self) -> crate::agent::run::RunSpec {
+        crate::agent::run::RunSpec::clone(&self.config.spec)
+    }
+
     /// Run with a handle the host already holds, replacing the one the run was
     /// built with.
     ///

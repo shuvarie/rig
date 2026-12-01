@@ -6,7 +6,7 @@ use serde_json::json;
 use crate::agent::{
     agent::{AgentBuilder, AgentHook, HookContext, OutcomeAction, OutcomeEvent},
     completion::Document,
-    test_utils::{MockCompletionModel, MockStreamEvent, MockTurn},
+    test_utils::{MockAddTool, MockCompletionModel, MockStreamEvent, MockTurn},
     tool::{Tool, ToolContext, ToolErrorKind, ToolExecutionError},
 };
 use crate::message::ToolChoice;
@@ -911,4 +911,130 @@ async fn an_override_in_the_applications_catalog_reaches_the_agent() {
     let [short, ignored] = sent_bodies(&http).try_into().expect("two requests");
     assert_ne!(short, ignored, "the long retention was dropped, not sent");
     assert!(!ignored.to_string().contains("\"1h\""), "{ignored}");
+}
+
+// One spec in place of a dozen setters. The fields reach the request the same
+// way the setters do, because they are the same spec.
+
+#[tokio::test]
+async fn a_spec_handed_to_the_runner_shapes_the_request() {
+    let model = MockCompletionModel::from_turns([MockTurn::text("answer")]);
+    let agent = AgentBuilder::new(model.clone()).build();
+
+    let mut spec = agent.run_spec();
+    spec.preamble = Some("spec preamble".to_string());
+    spec.temperature = Some(0.25);
+    spec.max_tokens = Some(11);
+    spec.tool_choice = Some(ToolChoice::None);
+
+    agent
+        .prompt("hello")
+        .spec(spec)
+        .run()
+        .await
+        .expect("the run succeeds");
+
+    let requests = model.requests();
+    let request = requests.first().expect("one request");
+    assert!(
+        request.chat_history.iter().any(|message| {
+            matches!(&**message, crate::agent::completion::Message::System { content }
+                if content == "spec preamble")
+        }),
+        "the spec's preamble is the one sent"
+    );
+    assert_eq!(request.temperature, Some(0.25));
+    assert_eq!(request.max_tokens, Some(11));
+    assert_eq!(request.tool_choice, Some(ToolChoice::None));
+}
+
+#[tokio::test]
+async fn a_spec_replaces_the_agents_settings_and_the_setters_still_override_it() {
+    let model = MockCompletionModel::from_turns([MockTurn::text("answer")]);
+    let agent = AgentBuilder::new(model.clone())
+        .preamble("agent preamble")
+        .temperature(0.9)
+        .build();
+
+    let mut spec = agent.run_spec();
+    spec.preamble = Some("spec preamble".to_string());
+    spec.temperature = Some(0.1);
+
+    // The spec wins over the agent's values, and a setter applied after it wins
+    // over the spec, because the setters write to the same spec.
+    agent
+        .prompt("hello")
+        .spec(spec)
+        .temperature(0.5)
+        .run()
+        .await
+        .expect("the run succeeds");
+
+    let requests = model.requests();
+    let request = requests.first().expect("one request");
+    let system = request
+        .chat_history
+        .iter()
+        .find_map(|message| match &**message {
+            crate::agent::completion::Message::System { content } => Some(content.clone()),
+            _ => None,
+        });
+    assert_eq!(
+        system.as_deref(),
+        Some("spec preamble"),
+        "the spec's preamble replaces the agent's"
+    );
+    assert_eq!(
+        request.temperature,
+        Some(0.5),
+        "the setter after the spec overrides the field it names"
+    );
+}
+
+#[tokio::test]
+async fn a_runners_spec_reads_back_what_the_setters_applied() {
+    let agent = AgentBuilder::new(MockCompletionModel::from_turns([MockTurn::text("answer")]))
+        .preamble("agent preamble")
+        .build();
+
+    let runner = agent.prompt("hello").temperature(0.75).max_turns(4);
+    let spec = runner.run_spec();
+    assert_eq!(spec.temperature, Some(0.75));
+    assert_eq!(spec.max_turns, Some(4));
+    assert_eq!(spec.preamble.as_deref(), Some("agent preamble"));
+
+    // Read, adjust one field, write back: the pattern a host uses when it wants
+    // the agent's spec with a single change.
+    let mut spec = runner.run_spec();
+    spec.temperature = Some(1.0);
+    assert_eq!(runner.spec(spec).run_spec().temperature, Some(1.0));
+}
+
+#[tokio::test]
+async fn a_specs_turn_budget_reaches_the_run() {
+    // A tool-producing first turn needs a second model call, so a one-call
+    // budget is exhausted exactly when the second request would be issued.
+    let model = MockCompletionModel::from_turns([
+        MockTurn::tool_call("tc1", "add", json!({"x": 2, "y": 3})),
+        MockTurn::text("the answer is 5"),
+    ]);
+    let agent = AgentBuilder::new(model.clone()).tool(MockAddTool).build();
+
+    let mut spec = agent.run_spec();
+    spec.max_turns = Some(1);
+    let error = agent
+        .prompt("add 2 and 3")
+        .spec(spec)
+        .run()
+        .await
+        .expect_err("one call is the whole budget");
+
+    assert!(
+        matches!(
+            error,
+            crate::agent::completion::PromptError::MaxTurns { max_turns: 1, .. }
+        ),
+        "the spec's budget is the run's, got {error:?}"
+    );
+    assert_eq!(model.requests().len(), 1);
 }
