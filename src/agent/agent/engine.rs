@@ -23,6 +23,7 @@ use crate::{
 
 use super::{
     ModelHandle,
+    cancel::RunPhase,
     completion::{PreparedCompletionRequest, build_prepared_completion_request},
     hook::{
         AgentHook, CompletionCallAction, CompletionCallEvent, HookContext, HookStack,
@@ -160,11 +161,14 @@ where
                 }
             };
         }
+        // The host's stop button, honored at the top of each step.
+        let cancel = runner.cancel.clone();
         // Every failed exit records usage and settles before yielding the
         // error, because consumers need not poll again, then leaves by `exit`.
         macro_rules! fail {
             ($err:expr, $($exit:tt)+) => {{
                 let err: PromptError = $err;
+                cancel.set_phase(RunPhase::Settled);
                 store_error_usage(&runner, &run);
                 if runner.config.hooks.observes(StepEventKind::RunSettled) {
                     let reason = err.to_string();
@@ -259,6 +263,15 @@ where
 
         'outer: loop {
             flush_entries!();
+            // A cancel is honored here and nowhere else: every commit the
+            // previous step made has landed, so the history the stop reports is
+            // one a provider accepts. The phase says as much to a host watching.
+            cancel.set_phase(RunPhase::Finishing);
+            if let Some(reason) = cancel.requested() {
+                cancel.set_phase(RunPhase::Settled);
+                fail!(run.interrupt(reason).into_error(), break 'outer);
+            }
+            cancel.set_phase(RunPhase::Running);
             // A failed step is not projected: a failed turn may have committed
             // calls it never answers, and the error carries that history.
             let step = match run.next_step() {
@@ -460,6 +473,8 @@ where
                 }
             }
         }
+        // A run that ended by finishing also settled.
+        cancel.set_phase(RunPhase::Settled);
 
     }
 }

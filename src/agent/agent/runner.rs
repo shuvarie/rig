@@ -63,6 +63,8 @@ pub struct AgentRunner<O = ()> {
     pub(crate) tool_context: ToolContext,
     pub(crate) concurrency: usize,
     pub(crate) error_usage: Option<Arc<Mutex<Usage>>>,
+    /// The host's stop button, shared with the run it stops.
+    pub(crate) cancel: crate::agent::agent::cancel::CancelHandle,
     pub(crate) output: O,
 }
 
@@ -96,8 +98,19 @@ impl AgentRunner {
             tool_context: ToolContext::new(),
             concurrency: 1,
             error_usage: None,
+            cancel: crate::agent::agent::cancel::CancelHandle::new(),
             output: (),
         }
+    }
+
+    /// The handle that stops this run, for a host to keep beside it.
+    ///
+    /// Clones share one request. The run honors it at the next step boundary,
+    /// never inside a commit, and then ends with
+    /// [`PromptError::Interrupted`](crate::agent::run::response::PromptError::Interrupted)
+    /// carrying the checkpoint the stop produced.
+    pub fn cancel_handle(&self) -> crate::agent::agent::cancel::CancelHandle {
+        self.cancel.clone()
     }
 
     /// Configure the synthetic tool used by an internal Tool-output flow.
@@ -450,6 +463,7 @@ impl<O> AgentRunner<O> {
             tool_context,
             concurrency,
             error_usage,
+            cancel,
             output: replaced,
         } = self;
         let runner = AgentRunner {
@@ -460,6 +474,7 @@ impl<O> AgentRunner<O> {
             tool_context,
             concurrency,
             error_usage,
+            cancel,
             output,
         };
         (runner, replaced)
