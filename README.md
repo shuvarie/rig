@@ -1,11 +1,5 @@
 <p align="center">
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="img/rig-rebranded-logo-white.svg">
-    <source media="(prefers-color-scheme: light)" srcset="img/rig-rebranded-logo-black.svg">
-    <img src="img/rig-rebranded-logo-white.svg" style="width: 40%; height: 40%;" alt="Rig logo">
-</picture>
-<br>
-<br>
+<h1>Riglite</h1>
 <a href="https://docs.rs/riglite/latest/riglite/"><img src="https://img.shields.io/badge/docs-API Reference-dca282.svg" /></a> &nbsp;
 <a href="LICENSE"><img src="https://img.shields.io/crates/l/riglite.svg?color=dca282" /></a>
 &nbsp;
@@ -125,9 +119,3 @@ holds the rules a coding agent working here must follow. Rig is MIT licensed.
 > This fork is pre-1.0 and tracks one consumer. Breaking changes say so in their
 > commit subject (`feat!:` / `feat(scope)!:`), and the commit body carries the
 > migration note; there is no changelog file.
-
-<p align="center">
-<br>
-<br>
-<img src="img/built-by-playgrounds.svg" alt="Build by Playgrounds" width="30%">
-</p>
