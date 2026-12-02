@@ -672,7 +672,7 @@ fn connect_refuses_what_it_cannot_build() {
     assert!(
         matches!(
             &error,
-            ConnectError::CatalogOnly { vendor, served_by: "the `rig-candle` crate" } if vendor == "candle"
+            ConnectError::CatalogOnly { vendor, served_by } if vendor == "candle" && served_by.contains("candle")
         ),
         "{error}"
     );
@@ -683,7 +683,10 @@ fn connect_refuses_what_it_cannot_build() {
     let error = catalog
         .connect_with(bedrock, ConnectOptions::new().api_key("sk-test"))
         .expect_err("catalog-only");
-    assert!(error.to_string().contains("rig-bedrock"), "{error}");
+    assert!(
+        error.to_string().contains("providers::bedrock"),
+        "the message names the module that serves it: {error}"
+    );
 
     for (reference, options) in [
         ("openai/anthropic:gpt-5.5", ConnectOptions::new()),
@@ -903,5 +906,128 @@ async fn a_model_built_with_facts_prices_its_replies() {
         http.requests()
             .first()
             .is_some_and(|request| request.uri.starts_with("https://corp.invalid/v1"))
+    );
+}
+
+/// The catalog's embedding constructor reaches the provider's embedding
+/// endpoint: the wire, the base URL and the credential all come from the
+/// configuration the vendor names.
+#[tokio::test]
+async fn connect_embedding_reaches_the_openai_embedding_endpoint() {
+    let reply = serde_json::json!({
+        "object": "list",
+        "data": [{"object": "embedding", "index": 0, "embedding": [0.5, 0.25]}],
+        "model": "text-embedding-3-large",
+        "usage": {"prompt_tokens": 2, "total_tokens": 2}
+    });
+    let http = RecordingHttpClient::new(reply.to_string());
+    let model = Catalog::builtin()
+        .connect_embedding_with(
+            "openai/text-embedding-3-large",
+            Some(2),
+            ConnectOptions::new().api_key("sk-test").http(http.clone()),
+        )
+        .expect("openai serves embeddings");
+    let embedding = model.embed_text("hi").await.expect("the reply decodes");
+
+    assert_eq!(embedding.vec, vec![0.5, 0.25]);
+    let requests = http.requests();
+    let request = requests.first().expect("one request was sent");
+    assert!(
+        request.uri.ends_with("/embeddings"),
+        "the embedding endpoint, not completions: {}",
+        request.uri
+    );
+    let body: serde_json::Value =
+        serde_json::from_slice(&request.body).expect("the request body is JSON");
+    assert_eq!(body["dimensions"], 2, "the width is sent: {body}");
+}
+
+/// A provider with no embedding wire reports which operation it lacks, rather
+/// than building a model that would fail later.
+#[test]
+fn connect_embedding_reports_a_provider_with_no_embedding_wire() {
+    let config = ProviderConfig::Anthropic(anthropic::wire::AnthropicConfig::with_key(
+        &anthropic::wire::ANTHROPIC,
+        "key",
+    ));
+    let error = config
+        .embedding_model("claude-opus-5-5", None, transport())
+        .expect_err("anthropic serves no embeddings");
+
+    assert!(
+        matches!(&error, ConnectError::Unsupported { operation, .. } if *operation == "embeddings"),
+        "the vendor is named, not guessed: {error}"
+    );
+    assert!(
+        error.to_string().contains("anthropic"),
+        "the message names the provider: {error}"
+    );
+}
+
+/// The catalog reads an embedding model by reference the same way it reads a
+/// completion model: the vendor's configuration, the model id as written.
+#[tokio::test]
+async fn connect_embedding_reads_a_reference_and_an_explicit_configuration_alike() {
+    let reply = serde_json::json!({
+        "object": "list",
+        "data": [{"object": "embedding", "index": 0, "embedding": [1.0]}],
+        "model": "text-embedding-3-small",
+        "usage": {"prompt_tokens": 1, "total_tokens": 1}
+    });
+    let by_reference = Catalog::builtin()
+        .connect_embedding_with(
+            "openai/text-embedding-3-small",
+            None,
+            ConnectOptions::new()
+                .api_key("sk-test")
+                .http(RecordingHttpClient::new(reply.to_string())),
+        )
+        .expect("the reference resolves");
+
+    let dialect = openai::wire::OPENAI;
+    let by_configuration =
+        ProviderConfig::OpenAi(openai::wire::OpenAIConfig::with_key(&dialect, "sk-test"))
+            .embedding_model(
+                "text-embedding-3-small",
+                None,
+                crate::http_client::DynHttpClient::new(RecordingHttpClient::new(reply.to_string())),
+            )
+            .expect("openai serves embeddings");
+
+    assert_eq!(
+        by_reference.embed_text("a").await.expect("decodes").vec,
+        by_configuration.embed_text("a").await.expect("decodes").vec,
+        "both spellings build the same wire"
+    );
+}
+
+/// Listing over a configuration: the provider's own catalogue, every page
+/// followed, without the caller knowing which dialect it is.
+#[tokio::test]
+async fn a_configuration_lists_the_models_its_provider_serves() {
+    let reply = serde_json::json!({
+        "object": "list",
+        "data": [{"id": "gpt-5.5", "object": "model", "created": 0, "owned_by": "openai"}]
+    });
+    let http = RecordingHttpClient::new(reply.to_string());
+    let config = ProviderConfig::OpenAi(openai::wire::OpenAIConfig::with_key(
+        &openai::wire::OPENAI,
+        "sk-test",
+    ));
+    let list = config
+        .list_models(crate::http_client::DynHttpClient::new(http.clone()))
+        .await
+        .expect("the listing decodes");
+
+    assert_eq!(
+        list.data.first().map(|model| model.id.as_str()),
+        Some("gpt-5.5")
+    );
+    assert!(
+        http.requests()
+            .first()
+            .is_some_and(|request| request.uri.ends_with("/models")),
+        "the listing endpoint"
     );
 }

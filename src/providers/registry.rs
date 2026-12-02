@@ -24,8 +24,10 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use crate::catalog::{Catalog, ModelFacts, ModelSpec, NotFound, Reference};
 use crate::client::env::{self, EnvError};
 use crate::driver::DynModel;
+use crate::error::ProviderError;
 use crate::http_client::{DynHttpClient, HttpClientExt};
-use crate::operation::Completion;
+use crate::model::ModelList;
+use crate::operation::{Completion, Embedding};
 use crate::providers::{anthropic, gemini, openai};
 use crate::serve::ErasedHandler;
 use crate::serve::adapters::ModelAdapter;
@@ -308,22 +310,22 @@ struct CatalogOnly {
 static CATALOG_ONLY: [CatalogOnly; 5] = [
     CatalogOnly {
         vendor: "aws_bedrock",
-        home: "the `rig-bedrock` crate",
+        home: "`crate::providers::bedrock`, which authenticates through AWS",
         credential: true,
     },
     CatalogOnly {
         vendor: "vertexai",
-        home: "the `rig-vertexai` crate",
+        home: "`crate::providers::vertexai`, which authenticates through GCP",
         credential: true,
     },
     CatalogOnly {
         vendor: "gemini-grpc",
-        home: "the `rig-gemini-grpc` crate",
+        home: "`crate::providers::gemini_grpc`, which speaks gRPC",
         credential: true,
     },
     CatalogOnly {
         vendor: "candle",
-        home: "the `rig-candle` crate",
+        home: "`crate::providers::candle`, which runs a model locally",
         credential: false,
     },
     CatalogOnly {
@@ -918,6 +920,59 @@ impl ProviderConfig {
             }
         }
     }
+
+    /// The provider's embedding model for `model`, `ndims` wide when set, on
+    /// `http`.
+    ///
+    /// A Messages-format provider serves no embeddings in this build, so it is
+    /// [`ConnectError::Unsupported`]. That is a property of the protocol, not
+    /// of the vendor: an OpenAI-shaped gateway in front of such a provider
+    /// reaches its embeddings through this same constructor.
+    ///
+    /// # Errors
+    ///
+    /// [`ConnectError::Unsupported`] for a provider with no embedding wire.
+    pub fn embedding_model(
+        &self,
+        model: &str,
+        ndims: Option<usize>,
+        http: DynHttpClient,
+    ) -> Result<DynModel<Embedding>, ConnectError> {
+        match self {
+            Self::OpenAi(provider) => Ok(provider
+                .clone()
+                .connect(http)
+                .embedding(model, ndims)
+                .erase()),
+            Self::Gemini(provider) => Ok(provider
+                .clone()
+                .connect(http)
+                .embedding(model, ndims)
+                .erase()),
+            Self::Anthropic(_) => Err(ConnectError::Unsupported {
+                vendor: self.vendor().to_owned(),
+                operation: "embeddings",
+            }),
+        }
+    }
+
+    /// The models this provider serves, on `http`, every page followed.
+    ///
+    /// This is a listing over the wire, not this crate's model catalog: it
+    /// answers what the provider says it serves, which a host displays without
+    /// knowing any vendor's naming.
+    ///
+    /// # Errors
+    ///
+    /// The provider's own failure, such as a rejected credential or a server
+    /// with no `/models` endpoint.
+    pub async fn list_models(&self, http: DynHttpClient) -> Result<ModelList, ProviderError> {
+        match self {
+            Self::OpenAi(provider) => provider.clone().connect(http).list_models().await,
+            Self::Anthropic(provider) => provider.clone().connect(http).list_models().await,
+            Self::Gemini(provider) => provider.clone().connect(http).list_models().await,
+        }
+    }
 }
 
 /// What [`Catalog::connect`] connects to: a catalog entry, or a
@@ -1046,14 +1101,23 @@ pub enum ConnectError {
         /// What was given.
         reference: String,
     },
-    /// The provider is one only the catalog knows; its companion crate
-    /// serves its models.
+    /// The provider is one only the catalog knows; its module serves its
+    /// models, because it authenticates or transports in a way the registry's
+    /// serializable configurations cannot express.
     #[error("the registry cannot connect to `{vendor}`: its models are served by {served_by}")]
     CatalogOnly {
         /// The provider's vendor name.
         vendor: String,
         /// Where its models are served from.
         served_by: &'static str,
+    },
+    /// The provider serves no such operation in this build.
+    #[error("`{vendor}` serves no {operation} in this build")]
+    Unsupported {
+        /// The provider's vendor name.
+        vendor: String,
+        /// The operation asked for, as `embeddings` or `completions`.
+        operation: &'static str,
     },
     /// The reference names a vendor this build does not know. Its
     /// suggestions are close references the catalog lists.
@@ -1111,6 +1175,23 @@ impl Catalog {
         self.connect_with(model, ConnectOptions::new())
     }
 
+    /// The embedding model `model` selects, with the key from the environment.
+    ///
+    /// ```no_run
+    /// use rig::catalog::Catalog;
+    /// let model = Catalog::builtin().connect_embedding("openai/text-embedding-3-large", None)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[cfg(feature = "reqwest")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "reqwest")))]
+    pub fn connect_embedding<'a>(
+        &self,
+        model: impl Into<ModelSelector<'a>>,
+        ndims: Option<usize>,
+    ) -> Result<DynModel<Embedding>, ConnectError> {
+        self.connect_embedding_with(model, ndims, ConnectOptions::new())
+    }
+
     /// The completion model `model` selects, connected as `options` say.
     ///
     /// A reference is read as [`Self::resolve`] reads it, and the model id
@@ -1143,10 +1224,47 @@ impl Catalog {
         model: impl Into<ModelSelector<'a>>,
         options: ConnectOptions,
     ) -> Result<DynModel<Completion>, ConnectError> {
+        let connected = self.resolve_connection(model, options)?;
+        Ok(connected
+            .config
+            .completion_model(&connected.model, connected.http, connected.facts))
+    }
+
+    /// The embedding model `model` selects, connected as
+    /// [`Self::connect_with`] connects a completion model.
+    ///
+    /// `ndims` sets the vector width for a provider that sizes embeddings per
+    /// request; `None` takes the provider's own default, which many models fix
+    /// by their name.
+    ///
+    /// # Errors
+    ///
+    /// Every error [`Self::connect_with`] reports, and
+    /// [`ConnectError::Unsupported`] for a provider with no embedding wire in
+    /// this build (a Messages-format provider, such as Anthropic's own API).
+    pub fn connect_embedding_with<'a>(
+        &self,
+        model: impl Into<ModelSelector<'a>>,
+        ndims: Option<usize>,
+        options: ConnectOptions,
+    ) -> Result<DynModel<Embedding>, ConnectError> {
+        let connected = self.resolve_connection(model, options)?;
+        connected
+            .config
+            .embedding_model(&connected.model, ndims, connected.http)
+    }
+
+    /// One selection's configuration, model id, facts and HTTP client: what
+    /// every `connect_*` needs before it builds a wire.
+    fn resolve_connection<'a>(
+        &self,
+        model: impl Into<ModelSelector<'a>>,
+        options: ConnectOptions,
+    ) -> Result<Connection, ConnectError> {
         let (provider, model, facts) = match model.into() {
             ModelSelector::Spec(spec) => (
                 spec.provider,
-                spec.id.as_str(),
+                spec.id.clone(),
                 ModelFacts::new(spec.clone()).with_catalog(self),
             ),
             ModelSelector::Reference(text) => {
@@ -1166,7 +1284,7 @@ impl Catalog {
                 };
                 (
                     provider,
-                    reference.model,
+                    reference.model.to_owned(),
                     self.facts(provider, reference.model),
                 )
             }
@@ -1196,8 +1314,22 @@ impl Catalog {
             Some(http) => http,
             None => shared_http()?,
         };
-        Ok(config.completion_model(model, http, facts))
+        Ok(Connection {
+            config,
+            model,
+            facts,
+            http,
+        })
     }
+}
+
+/// What a [`Catalog`] resolved for one `connect_*` call, before it picks a
+/// wire.
+struct Connection {
+    config: ProviderConfig,
+    model: String,
+    facts: ModelFacts,
+    http: DynHttpClient,
 }
 
 /// The shared reqwest client.
