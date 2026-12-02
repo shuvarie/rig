@@ -21,7 +21,7 @@ dependencies = [
 
 [[package]]
 name = "agent"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "agent_autonomous"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -41,7 +41,7 @@ dependencies = [
 
 [[package]]
 name = "agent_evaluator_optimizer"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -52,7 +52,7 @@ dependencies = [
 
 [[package]]
 name = "agent_no_tokio"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -61,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "agent_orchestrator"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "agent_parallelization"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -85,7 +85,7 @@ dependencies = [
 
 [[package]]
 name = "agent_prompt_chaining"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -94,7 +94,7 @@ dependencies = [
 
 [[package]]
 name = "agent_routing"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -103,7 +103,7 @@ dependencies = [
 
 [[package]]
 name = "agent_run_stepping"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -115,7 +115,7 @@ dependencies = [
 
 [[package]]
 name = "agent_stream_chat"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "agent_tool_call_streaming"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -138,7 +138,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_agent_tool"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -152,7 +152,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_approval_policy"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -164,7 +164,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_context"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_default_max_turns"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -185,7 +185,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_durable_approval"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -197,7 +197,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_echochambers"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "reqwest",
@@ -210,7 +210,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_human_in_the_loop"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -222,7 +222,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_loaders"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -231,7 +231,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_memory"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -241,7 +241,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_retry_hook"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -250,7 +250,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_tools"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "agent_with_tools_otel"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "opentelemetry",
@@ -1134,7 +1134,7 @@ dependencies = [
 
 [[package]]
 name = "calculator_chatbot"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -1207,7 +1207,7 @@ dependencies = [
 
 [[package]]
 name = "candle_local"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -1217,7 +1217,7 @@ dependencies = [
 
 [[package]]
 name = "candle_pose"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -1228,7 +1228,7 @@ dependencies = [
 
 [[package]]
 name = "candle_wasm_chat"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "riglite",
  "serde_json",
@@ -1293,7 +1293,7 @@ dependencies = [
 
 [[package]]
 name = "chain"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -1366,7 +1366,7 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "cohere_image_embeddings"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -1410,7 +1410,7 @@ dependencies = [
 
 [[package]]
 name = "complex_agentic_loop_claude"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -1566,7 +1566,7 @@ dependencies = [
 
 [[package]]
 name = "custom_integrations"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "futures",
  "riglite",
@@ -1576,7 +1576,7 @@ dependencies = [
 
 [[package]]
 name = "custom_vector_store"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "redis",
@@ -1706,7 +1706,7 @@ checksum = "a4ae5f15dda3c708c0ade84bfee31ccab44a3da4f88015ed22f63732abe300c8"
 
 [[package]]
 name = "debate"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -1924,7 +1924,7 @@ dependencies = [
 
 [[package]]
 name = "enum_dispatch"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2023,7 +2023,7 @@ dependencies = [
 
 [[package]]
 name = "extractor"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2147,7 +2147,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "force_tool_first_turn"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2283,7 +2283,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_deep_research"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -2293,7 +2293,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_default_api_recovery"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -2307,7 +2307,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_extractor_with_rag"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2320,7 +2320,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_nanobanana_image_generation"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2329,7 +2329,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_stream_kill_token_count"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -2341,7 +2341,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_text_to_speech"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2350,7 +2350,7 @@ dependencies = [
 
 [[package]]
 name = "gemini_video_understanding"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -2965,7 +2965,7 @@ dependencies = [
 
 [[package]]
 name = "http_middleware"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3587,7 +3587,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "litellm"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -3675,7 +3675,7 @@ checksum = "670fdfda89751bc4a84ac13eaa63e205cf0fd22b4c9a5fbfa085b63c1f1d3a30"
 
 [[package]]
 name = "manual_tool_calls"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -3823,7 +3823,7 @@ dependencies = [
 
 [[package]]
 name = "multi_agent"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -3834,7 +3834,7 @@ dependencies = [
 
 [[package]]
 name = "multi_extract"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -3846,7 +3846,7 @@ dependencies = [
 
 [[package]]
 name = "multi_turn_agent"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -4068,7 +4068,7 @@ dependencies = [
 
 [[package]]
 name = "openai_agent_completions_api_otel"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "opentelemetry",
@@ -4083,7 +4083,7 @@ dependencies = [
 
 [[package]]
 name = "openai_streaming_per_call_usage"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "futures",
@@ -4327,7 +4327,7 @@ dependencies = [
 
 [[package]]
 name = "pdf_agent"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -4815,7 +4815,7 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rag"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -4827,7 +4827,7 @@ dependencies = [
 
 [[package]]
 name = "rag_dynamic_tools"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -5026,7 +5026,7 @@ dependencies = [
 
 [[package]]
 name = "reasoning_loop"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -5148,7 +5148,7 @@ checksum = "dc897dd8d9e8bd1ed8cdad82b5966c3e0ecae09fb1907d58efaa013543185d0a"
 
 [[package]]
 name = "request_hook"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -5242,7 +5242,7 @@ dependencies = [
 
 [[package]]
 name = "reqwest_middleware"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "reqwest-middleware",
@@ -5268,7 +5268,7 @@ checksum = "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4"
 
 [[package]]
 name = "riglite"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "assert_fs",
@@ -5410,7 +5410,7 @@ dependencies = [
 
 [[package]]
 name = "rmcp_example"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -5658,7 +5658,7 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "sentiment_classifier"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -6520,7 +6520,7 @@ dependencies = [
 
 [[package]]
 name = "tool_result_outcomes"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -6671,7 +6671,7 @@ dependencies = [
 
 [[package]]
 name = "transcription"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -6718,7 +6718,7 @@ checksum = "40ce102ab67701b8526c123c1bab5cbe42d7040ccfd0f64af1a385808d2f43de"
 
 [[package]]
 name = "typesafeai_chat"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -6728,7 +6728,7 @@ dependencies = [
 
 [[package]]
 name = "typesafeai_triage"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -6906,7 +6906,7 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "vector_search"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
@@ -6916,7 +6916,7 @@ dependencies = [
 
 [[package]]
 name = "vector_search_cohere"
-version = "0.46.0"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "riglite",
