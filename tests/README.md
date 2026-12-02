@@ -9,8 +9,9 @@ root (`tests/integration.rs`, or `tests/integration/main.rs` when the suites
 sit beside it) declares one module per suite. A suite's tests are named after
 its module (`kernel_only::...`), so select one with
 `cargo nextest run -p <package> -E 'test(/^<suite>::/)'` or a `cargo test
---test integration <suite>::` name filter. rig-core's `websocket_off_runtime`
-stays a binary of its own: it asserts the calling thread has no tokio runtime.
+--test integration <suite>::` name filter. `websocket_off_runtime` and
+`off_runtime_ownership` stay binaries of their own: they assert the calling
+thread has no tokio runtime.
 Tests that start a nested Cargo build are `#[ignore]`d.
 
 Provider suites:
@@ -20,7 +21,7 @@ Provider suites:
 - The facade's `core` suite (`tests/core/`) contains provider-agnostic core
   behavior tests and the guards that scan the source tree, which need the
   repository root.
-- The facade's `integrations` suite (`tests/integration/integrations.rs`) holds the root Bedrock integrations. Vector stores are contracts in `rig-core`; their backends are not part of this tree.
+- The facade's `integrations` suite (`tests/integration/integrations.rs`) holds the root Bedrock integrations. Vector stores are traits in the library; their backends are not part of this tree.
 
 Recorded provider replies live in `tests/fixtures/cassettes/<provider>/`. They
 are read, never written: the wire tests decode them with
@@ -68,10 +69,10 @@ actually ran the intended tests; a successful command running zero tests is not
 verification.
 
 ```bash
-cargo nextest run --locked --profile local -p rig-core --lib <test-name-filter>
-cargo test --locked -p rig-core --lib <test-name-filter>
+cargo nextest run --locked --profile local -p rig --lib <test-name-filter>
+cargo test --locked -p rig --lib <test-name-filter>
 cargo test --locked -p rig --test integration <provider>::<test-name-filter>
-cargo clippy --locked -p rig-core --all-features --tests -- -D warnings
+cargo clippy --locked -p rig --all-features --tests -- -D warnings
 ```
 
 The Clippy command is useful for core test changes involving lint-sensitive
@@ -101,7 +102,7 @@ and its default features. Consequently, a core unit-test run with
 feature-disabled library check, select core alone without test targets:
 
 ```bash
-cargo check --locked -p rig-core --no-default-features --lib
+cargo check --locked -p rig --no-default-features --lib
 ```
 
 When the change needs WASM coverage and the target is installed, add
@@ -109,6 +110,13 @@ When the change needs WASM coverage and the target is installed, add
 coverage distinct in the report.
 
 ## Cassette Provider Tests
+
+> [!NOTE]
+> The cassette engine that recorded these was deleted in Phase 4. What remains
+> is `tests/fixtures/cassettes/<provider>/`, read only by the wire tests that
+> decode it. Every `cargo xtask cassette` command and every `crates/rig-cassette`
+> path below is historical: there is nothing to run and nothing to find there.
+> The sections stay until the documentation pass rewrites them.
 
 Cassette tests replay committed HTTP interactions by default and do not require
 provider API keys. Fixtures live under `crates/rig-cassette/fixtures/cassettes/<provider>/...`.

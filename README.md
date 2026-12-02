@@ -121,8 +121,8 @@ says how to contribute. Rig is MIT licensed.
 
 > [!WARNING]
 > Rig is pre-1.0. Releases contain breaking changes; each release's
-> [changelog](CHANGELOG.md) and [migration notes](MIGRATING.md) say what
-> changed and how to move.
+> commit history says what changed, and a breaking change says so in its
+> subject (`feat!:`). This fork keeps no changelog file.
 
 <p align="center">
 <br>

@@ -1,13 +1,17 @@
 # Direct checks. The upstream workflow asked `cargo xtask verify` which checks
-# to select from a diff; this fork's surface is a library plus its examples, so
-# every lane below is one Cargo command and none needs a planner.
+# to select from a diff; this fork's surface is one library, so every lane below
+# is one command and none needs a planner.
 #
+# This is the only workflow. It runs on every pull request and on a push to
+# main, which is what the deleted release workflow used to gate.
 name: CI
 
 on:
   pull_request:
     branches: ["**"]
   merge_group:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -42,7 +46,6 @@ jobs:
       - uses: ./.github/actions/rust-setup
         with:
           components: clippy
-          protoc: "true"
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
@@ -56,7 +59,6 @@ jobs:
       - uses: ./.github/actions/rust-setup
         with:
           nextest: "true"
-          protoc: "true"
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
@@ -68,8 +70,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/rust-setup
-        with:
-          protoc: "true"
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
@@ -83,7 +83,6 @@ jobs:
       - uses: ./.github/actions/rust-setup
         with:
           components: rust-docs
-          protoc: "true"
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
@@ -91,9 +90,12 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
-  # Each package checked on its own for the browser target: cargo unifies
-  # features across packages built together, which hides a manifest that forgot
-  # a feature.
+  # The browser target with no default features, which is the only way it
+  # builds: the default set is the bundled reqwest transport, and reqwest's
+  # tokio `net` support cannot compile for `wasm32-unknown-unknown`. A browser
+  # consumer supplies its own `HttpClientExt`, which is what the seam is for.
+  # This lane exists to keep `--no-default-features` honest; the default set is
+  # checked on the native target by `clippy`.
   wasm:
     name: wasm
     runs-on: ubuntu-latest
@@ -105,6 +107,30 @@ jobs:
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
-      - run: cargo check -p rig-core --target wasm32-unknown-unknown
-      - run: cargo check -p rig-agent --target wasm32-unknown-unknown
-      - run: cargo check -p rig --target wasm32-unknown-unknown
+      - run: cargo check -p rig --target wasm32-unknown-unknown --no-default-features
+
+  # The tarball a consumer gets. `--no-verify` skips the build, which the jobs
+  # above already did, and checks that the manifest packages at all.
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/rust-setup
+      - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
+      - run: cargo package --no-verify --allow-dirty
+
+  # The two repository rules a compiler cannot check.
+  budget:
+    name: budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/rust-setup
+      - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
+      - run: scripts/check-dep-budget.sh
+      - run: scripts/check-test-layout.sh

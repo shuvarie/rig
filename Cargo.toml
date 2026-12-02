@@ -39,10 +39,14 @@ autoexamples = false
 # test target discovered nowhere runs in no CI job.
 include = [
     "/src/**",
+    # `build.rs` generates the gRPC code and the proto3 JSON descriptor set the
+    # `gemini-grpc` feature compiles against. Without both, a packaged crate
+    # cannot build that feature, and cargo silently drops the build script
+    # from the tarball's manifest.
+    "/build.rs",
+    "/proto/**",
     "/README.md",
     "/LICENSE",
-    "/CHANGELOG.md",
-    "/MIGRATING.md",
     # Referenced by README.md, which registries render from the tarball. The
     # other five img/ files are referenced by nothing and stay out.
     "/img/rig-rebranded-logo-white.svg",
@@ -51,49 +55,32 @@ include = [
     "/img/ryzome-bg.png",
 ]
 
-# docs.rs builds with a current nightly, on which `surrealdb`'s `diskann`
-# dependency does not compile, so every feature but `surrealdb` is documented.
-# Keep the list covering every other feature in the manifest.
+# Every feature in the manifest except the one that downloads model binaries at
+# build time, which a docs.rs builder has no network budget for.
 [package.metadata.docs.rs]
 features = [
-    "agent",
     "audio",
     "bedrock",
     "candle",
-    "derive",
     "epub",
     "fastembed",
     "fastembed-hf-hub",
-    "fastembed-ort-download-binaries",
     "gemini-grpc",
-    "helixdb",
     "image",
-    "lancedb",
-    "memory",
-    "milvus",
-    "mongodb",
     "native-tls",
-    "neo4j",
     "pdf",
-    "postgres",
-    "qdrant",
     "reqwest",
     "reqwest-middleware",
     "reqwest-middleware-native-tls",
     "reqwest-middleware-rustls",
     "rmcp",
     "rustls",
-    "s3vectors",
-    "scylladb",
     "socks",
-    "sqlite",
     "test-utils",
     "typesafeai",
-    "vectorize",
     "vertexai",
     "websocket",
-    "websocket-native-tls",
-    "websocket-rustls",
+    "websocket-backend",
 ]
 rustdoc-args = ["--cfg", "docsrs"]
 
@@ -171,17 +158,14 @@ rust-version = "1.97.1"
 # raised floors, forcing downstream users to `cargo update` a dozen crates
 # just to take a point release (#2195). Raise a floor when rig starts using
 # an API the old floor lacks, and say so in the changelog.
-# `scripts/check-dependency-floors.py` (CI: `stable / dependency floors`)
-# downgrades every direct dependency to its floor and builds the workspace,
-# so a floor that has silently rotted fails there rather than downstream.
+# `scripts/check-dependency-floors.py` downgrades every direct dependency to
+# its floor and builds the workspace, so a floor that has silently rotted fails
+# there rather than downstream. It is a manual check: it rewrites the whole
+# lockfile, which is minutes of work, so CI does not run it.
 #
-# The `rig` facade is the workspace-root package; examples depend on it via
+# The library is the workspace-root package; examples depend on it via
 # `rig.workspace = true` (add per-example features at the use site).
 rig = { path = ".", version = "0.46.0" }
-rig-agent = { path = "crates/rig-agent", version = "0.46.0" }
-rig-reqwest = { path = "crates/rig-reqwest", version = "0.46.0" }
-rig-rmcp = { path = "crates/rig-rmcp", version = "0.46.0" }
-rig-core = { path = "crates/rig-core", version = "0.46.0" }
 anyhow = "1"
 assert_fs = "1"
 async-stream = "0.3"
@@ -279,10 +263,6 @@ wasm-bindgen-futures = "0.4"
 wasm-bindgen = "0.2"
 web-time = "1"
 webpki-root-certs = "1"
-
-[workspace.metadata.cargo-autoinherit]
-# Skip cargo-autoinherit for these packages
-exclude-members = ["crates/rig-core", "crates/rig-derive"]
 
 [lints]
 workspace = true

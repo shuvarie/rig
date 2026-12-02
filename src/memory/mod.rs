@@ -1,21 +1,31 @@
 //! Conversations over time, over the crate's [`Conversation`](rig::conversation::Conversation):
-//! - [`recent`]: which newest messages a request sends.
-//! - [`CompactionPolicy`], [`apply_summary`], [`undo_summary`]: compacting a long conversation.
-//! - [`load`], [`save`], [`Session`], [`Writer`]: saving and resuming, in the one format
-//!   [`FORMAT`]. Reading is strict: a session of another format, or that does not read whole,
-//!   is refused and nothing is written.
-//!   [`load_async`] and [`save_async`] keep a conversation
-//!   in any [`AsyncStore`], such as a database or IndexedDB.
-//! - [`history`], [`as_of`]: how a conversation got where it is.
-//! - [`rewrite`] (what it promises is on it): rewriting a saved session.
-//! - [`SessionMeta`], [`read_conversation`]: what a session list shows, read without folding
-//!   every log.
-//! - [`Store`], [`MemoryStore`]: where a session is kept, plus [`Files`] and
-//!   [`PluginFiles`] for named files on their own. Every [`Store`] is an
-//!   [`AsyncStore`], its calls done when made. A log write appends only if the log is as long as
-//!   the writer read it, the store checking and writing in one step, so of two saves that read
-//!   one log the second is refused ([`SessionError::Changed`]) and writes nothing to it.
-//!   `conformance` (feature `test-utils`) checks a store against the contract.
+//! - [`recent`](crate::memory::recent): which newest messages a request sends.
+//! - [`CompactionPolicy`](crate::memory::CompactionPolicy),
+//!   [`apply_summary`](crate::memory::apply_summary),
+//!   [`undo_summary`](crate::memory::undo_summary): compacting a long conversation.
+//! - [`load`](crate::memory::load), [`save`](crate::memory::save),
+//!   [`Session`](crate::memory::Session), [`Writer`](crate::memory::Writer): saving and
+//!   resuming, in the one format [`FORMAT`](crate::memory::FORMAT). Reading is strict: a
+//!   session of another format, or that does not read whole, is refused and nothing is
+//!   written. [`load_async`](crate::memory::load_async) and
+//!   [`save_async`](crate::memory::save_async) keep a conversation in any
+//!   [`AsyncStore`](crate::memory::AsyncStore), such as a database or IndexedDB.
+//! - [`history`](crate::memory::history), [`as_of`](crate::memory::as_of): how a conversation
+//!   got where it is.
+//! - [`rewrite`](crate::memory::rewrite) (what it promises is on it): rewriting a saved
+//!   session.
+//! - [`SessionMeta`](crate::memory::SessionMeta),
+//!   [`read_conversation`](crate::memory::read_conversation): what a session list shows, read
+//!   without folding every log.
+//! - [`Store`](crate::memory::Store), [`MemoryStore`](crate::memory::MemoryStore): where a
+//!   session is kept, plus [`Files`](crate::memory::Files) and
+//!   [`PluginFiles`](crate::memory::PluginFiles) for named files on their own. Every
+//!   [`Store`](crate::memory::Store) is an [`AsyncStore`](crate::memory::AsyncStore), its
+//!   calls done when made. A log write appends only if the log is as long as the writer read
+//!   it, the store checking and writing in one step, so of two saves that read one log the
+//!   second is refused ([`SessionError::Changed`](crate::memory::SessionError::Changed)) and
+//!   writes nothing to it. `conformance` (feature `test-utils`) checks a store against the
+//!   contract.
 //!
 //! ```
 //! use rig::message::Message;

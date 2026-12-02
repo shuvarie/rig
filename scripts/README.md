@@ -1,6 +1,17 @@
 # scripts
 
-- `check-dependency-floors.py` — downgrades every direct dependency to its declared floor and checks the workspace still builds.
-- `release-notes.sh [PREVIOUS_TAG] [OUT_DIR]` — collects the commit log, merged PR notes and public API diffs since the previous tag into one directory for the release editorial pass.
-- `release-notes-prompt.md` — the editorial pass that writes `CHANGELOG.md` and `MIGRATING.md` on the release PR, from the output of `release-notes.sh`.
-- `version-switch.sh OLD NEW --work DIR [--expected FILE] [--lock FILE] [--seed-target DIR]` — run on the release PR with the previous release tag as OLD and the release candidate as NEW (git refs or installed `rig` launchers). Switches one used home from OLD to NEW and back with a fake model (`version-switch-model.py`), checks that the session resumes, settings stay, a second start does not rebuild and both versions can run on one home at once, reports each switch's build time, crates compiled, lock changes and disk, and exits non-zero on a failure. `--lock` runs each agent build under `flock`; `--seed-target` starts from a copy of an earlier run's `target/` for a quick rerun. `version-switch-expected.txt` lists the checks known to fail for the current pair. Not run in CI: six `rig build`s (five rebuild the agent on a cold home, a few minutes each) and crates.io access.
+The checks CI runs, and one manual check it cannot afford.
+
+- `check-dep-budget.sh` — the dependency budget. Fails when the default closure
+  exceeds its crate budget, when a database, object store, TUI, terminal or
+  Bevy dependency reaches the closure or is declared outside a feature, when a
+  cloud SDK is declared without `optional = true`, or when a feature that pulls
+  a dependency has no measured ceiling or exceeds it. CI: `budget`.
+- `check-test-layout.sh` — test modules are sibling files, never inline blocks.
+  Fails on an inline `#[cfg(test)] mod ... { }` under `src/`, or on a test
+  module declaration whose file does not exist. CI: `budget`.
+- `check-dependency-floors.py` — downgrades every direct dependency to its
+  declared floor and checks the workspace still builds. Not run in CI: it
+  rewrites the whole lockfile in a temporary copy and rebuilds, which is minutes
+  of work. Run it before changing a floor in the manifest. Its own tests are
+  `test_dependency_floors.py` (`python3 scripts/test_dependency_floors.py`).

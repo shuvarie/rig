@@ -13,9 +13,9 @@ Additionally, please ensure that if you are submitting a bug ticket (ie, somethi
 
 Contributions are always encouraged and welcome. Pull request descriptions should include information about its implementation, especially if it makes changes to existing abstractions.
 
-Commit messages should follow the [Conventional Commit](https://conventionalcommits.org/en/v1.0.0) format (prefixing with `feat`, `fix`, etc.) as this integrates into our auto-releases via a [release-plz](https://github.com/MarcoIeni/release-plz) Github action.
+Commit messages should follow the [Conventional Commit](https://conventionalcommits.org/en/v1.0.0) format (prefixing with `feat`, `fix`, etc., and `!` for a breaking change), so the history reads as a record of what changed and why.
 
-Do not edit `CHANGELOG.md`, `crates/*/CHANGELOG.md` or `MIGRATING.md` in a pull request; CI fails the PR if you do. Put changelog bullets and migration notes in the PR description under `## Changelog` and `## Migration` (the PR template has both); the release PR regenerates both files from them.
+Put the changelog bullets and migration notes a change deserves in the PR description under `## Changelog` and `## Migration` (the PR template has both). This fork keeps no `CHANGELOG.md` or `MIGRATING.md`; see `AGENTS.md`.
 
 It is also highly suggested to comment on issues you're interested in working on. By doing so, it allows others to see that something is being worked on and therefore avoids frustrating situations, such as multiple contributors opening a PR for the same issue. In such a case, any duplicate PRs will be closed unless it is clear that the original contributor is unable to continue the work.
 
@@ -49,9 +49,7 @@ This will be reviewed on a case by case basis, but generally unjustifiable break
 
 ## Project Structure
 
-Rig is a monorepo: the root `rig` facade, `crates/rig-core`, and companion `crates/rig-*` crates (see `AGENTS.md` for the full layout). `rig-core` avoids adding many dependencies and only contains simple provider integrations on top of the base abstractions; side crates add first-party behavior with heavier dependencies (for example, `rig-bedrock` depends on the AWS SDK).
-
-If you are unsure whether a side-crate should live in the main repo, spin up a personal repo containing your crate and create an issue making the case for integrating and maintaining it here.
+Rig is one package: `rig`, at the repository root, with everything under `src/` (see `AGENTS.md` for the layout). The default dependency closure is small and budgeted; a provider that needs a heavy SDK goes behind its own feature, and `scripts/check-dep-budget.sh` measures what that costs.
 
 ## Developing
 

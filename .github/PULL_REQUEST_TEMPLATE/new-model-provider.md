@@ -17,11 +17,11 @@ Fixes # (issue)
 
 ## Changelog
 
-<!-- One bullet per user-visible change, `- *(scope)* [**breaking**] what changed and why`; copied into CHANGELOG.md. "None" if nothing is user-visible. -->
+<!-- One bullet per user-visible change, `- *(scope)* [**breaking**] what changed and why`. "None" if nothing is user-visible. -->
 
 ## Migration
 
-<!-- Breaking or silent-behavior changes only: old form, new form, smallest example; raw material for MIGRATING.md. "None" otherwise. -->
+<!-- Breaking or silent-behavior changes only: old form, new form, smallest example. "None" otherwise. -->
 
 ## Testing
 
@@ -35,7 +35,6 @@ List the local checks you actually ran; CI status is reported separately (see [D
 - [ ] I have updated READMEs and Rust docs affected by this change
 - [ ] I have added tests that prove my fix is effective or that my feature works
 - [ ] I've reviewed the provider API documentation and implemented the types of response accurately
-- [ ] I did not edit `CHANGELOG.md` or `MIGRATING.md` (they are generated at release)
 
 ## Notes
 

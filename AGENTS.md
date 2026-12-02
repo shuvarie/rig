@@ -40,20 +40,18 @@ signatures, module paths, and feature flags.
 
 ## Repository Shape
 
-- Root facade crate: `rig` (re-exports the core crate, exposes companion crates behind feature flags)
-- Core crate: `crates/rig-core`
-- Companion provider, vector-store, memory, and integration crates: `crates/rig-*`
-- Derive macros: `crates/rig-derive`
+- One package: `rig`, at the repository root, with all of `src/` and no `crates/`
+- SDK providers live in `src/providers/`, each behind its feature
 - Workspace example packages: `examples/*`; per-crate examples: `crates/<crate>/examples/`
-- Integration tests: one binary per package, `integration`, with one module per suite (`tests/integration/main.rs`); rig-core also keeps `websocket_off_runtime`, which needs its own process
+- Integration tests: one binary, `integration`, with one module per suite (`tests/integration/main.rs`); `websocket_off_runtime` and `off_runtime_ownership` stay binaries of their own, because they assert the calling thread has no runtime
 - Recorded provider replies: `tests/fixtures/cassettes/<provider>/`. Fixtures are read only, by the wire tests that decode them; there is no recording engine in this tree.
-- Live-only provider test modules stay in the facade: `tests/providers/<provider>/`, declared in `tests/integration/main.rs`
+- Live-only provider test modules: `tests/providers/<provider>/`, declared in `tests/integration/main.rs`
 - External-service integration tests: `tests/integrations/`
 
 Check the root manifest and facade source before documenting or changing
 exposed features, integrations, or module paths. When adding or exposing a
-companion crate, update the root dependency, feature, facade re-export,
-examples, README, and crate docs as applicable.
+provider or feature, update the manifest, the module docs, the examples and the
+README as applicable, and check the dependency budget (`scripts/check-dep-budget.sh`).
 
 ## WASM Compatibility
 
@@ -76,11 +74,15 @@ types do.
 - Do not document integrations, features, model constants, or crate paths without checking the code and manifests.
 - Keep root README, crate READMEs, and crate-level Rust docs consistent when changing public-facing behavior.
 
-## Release Documents Are Generated
+## No Release Documents
 
-- Never edit `CHANGELOG.md`, `crates/*/CHANGELOG.md`, `MIGRATING.md`, or `docs/migrations/`. CI rejects the PR.
-- Put changelog bullets and migration notes in the PR description under `## Changelog` and `## Migration`, following the PR template. When the user asks to "update the changelog" or "add a migration note", that is what it means. The repository squash-merges, so those sections become the merge commit body.
-- These files are regenerated on the release PR by `scripts/release-notes.sh` and the editorial pass in `scripts/release-notes-prompt.md`. Only touch them when the user explicitly says the branch is a release PR.
+- This fork has no `CHANGELOG.md`, `MIGRATING.md` or `docs/migrations/`: the
+  multi-crate release process that generated them is gone, and nothing
+  regenerates them. Do not create them unless the user asks for a release
+  process.
+- Write the changelog bullets and migration notes a change deserves in the PR
+  description under `## Changelog` and `## Migration`, following the PR
+  template. A breaking change also gets a `!` in its commit subject.
 
 ## Provider Changes
 

@@ -5,18 +5,14 @@ nextest-version = { required = "0.9.130" }
 [profile.default]
 slow-timeout = { period = "60s", terminate-after = 3 }
 
-# The suites that start a nested Cargo build (the compile guards run their
-# ignored tests explicitly) or trybuild cases get longer.
+# The suites that start a nested Cargo build get longer, because their
+# fixtures compile a workspace of their own. Named by test path: a filter that
+# matches nothing is silently inert, so these are the two that exist.
 [[profile.default.overrides]]
-filter = '''
-    (binary_id(rig-derive::integration) & test(/^ui::/))
-    | (kind(test) & test(/(^|::)(middleware_features|agent_run_stepper|macro_hygiene|dependency_rename)::/))
-'''
+filter = 'kind(test) & test(/(core::agent_run_stepper|middleware_features)::/)'
 slow-timeout = { period = "120s", terminate-after = 10 }
 
-# The inner loop: skips the trybuild cases. The nested-Cargo guards are ignored
-# tests, so no run reaches them but `--run-ignored`.
+# The inner loop: no retries, stop at the first failure.
 [profile.local]
 retries = 0
 fail-fast = true
-default-filter = 'not (binary_id(rig-derive::integration) & test(=ui::ui_cases))'

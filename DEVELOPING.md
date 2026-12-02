@@ -30,8 +30,14 @@ cargo nextest run --workspace
 ```
 
 The remaining lanes are `cargo test --workspace --doc`, `cargo doc --workspace
---no-deps` with `RUSTDOCFLAGS=-D warnings`, and per-package `cargo check
---target wasm32-unknown-unknown` for `rig-core`, `rig-agent` and `rig`.
+--no-deps` with `RUSTDOCFLAGS=-D warnings`, `cargo check --target
+wasm32-unknown-unknown` with and without default features, `cargo package
+--no-verify --allow-dirty`, and the two repository rules no compiler can check:
+
+```sh
+scripts/check-dep-budget.sh
+scripts/check-test-layout.sh
+```
 
 ## Choosing a focused check
 
@@ -91,15 +97,17 @@ failed job's ID. A truncated log is not evidence that later errors are absent.
 
 The repository toolchain (`rust-toolchain.toml`), nextest (0.9.130 or newer, for
 the profile inheritance in `.config/nextest.toml` and the thread count it gives
-tests), Clippy, rustfmt, protoc, and Docker for the storage suites.
+tests), Clippy and rustfmt. Docker is not needed: this fork has no service
+suites, and `protoc` is vendored, so `build.rs` sets `PROTOC` itself.
 
 ## Hosted CI
 
-`ci.yaml` runs on every pull request, merge group and manual dispatch: `fmt`,
-`clippy`, `test`, `doctest`, `doc` and `wasm`, each a single Cargo command.
-`cd.yaml` runs the same workflow on every push to `main` and then release-plz.
-Tokens are read-only except release-plz. No job receives provider secrets: live
-provider tests are `#[ignore]`.
+`ci.yaml` is the only workflow. It runs on every pull request, merge group and
+manual dispatch, and on a push to `main`. Its jobs are `fmt`, `clippy`, `test`,
+`doctest`, `doc`, `wasm`, `package` and `budget`, each one or two direct
+commands. There is no release job: this fork publishes nothing. Every token is
+read-only, and no job receives provider secrets, since live provider tests are
+`#[ignore]`.
 
 Each package links its integration tests into one binary, `integration`, with one
 module per suite (see [tests/README.md](tests/README.md)). Recorded provider
@@ -107,9 +115,9 @@ replies live in `tests/fixtures/cassettes/` and are read only.
 
 ## Refreshing the model catalog
 
-The catalog is the data file `crates/rig-core/src/catalog/models.json`; the
-schema is `crates/rig-core/TYPED_OPTIONS.md` section 4. The `cargo xtask catalog
-sync` tool that regenerated it from models.dev was removed with the rest of
-`xtask`; it is recoverable from the `fork-point` tag (`xtask/src/catalog.rs`)
-while this fork still carries the multi-crate tooling. Until it returns, edit
-the JSON directly and review the result as data.
+The catalog is the data file `src/catalog/models.json`, whose entries are
+deserialized into the spec types in `src/catalog/spec.rs`. The `cargo xtask
+catalog sync` tool that regenerated it from models.dev was removed with the
+rest of `xtask`; it is recoverable from the `fork-point` tag
+(`xtask/src/catalog.rs`). Until it returns, edit the JSON directly and review
+the result as data.

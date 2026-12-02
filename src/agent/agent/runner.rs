@@ -114,8 +114,7 @@ impl AgentRunner {
     ///
     /// Clones share one request. The run honors it at the next step boundary,
     /// never inside a commit, and then ends with
-    /// [`PromptError::Interrupted`](crate::agent::run::response::PromptError::Interrupted)
-    /// carrying the checkpoint the stop produced.
+    /// [`PromptError::Interrupted`] carrying the checkpoint the stop produced.
     pub fn cancel_handle(&self) -> crate::agent::agent::cancel::CancelHandle {
         self.cancel.clone()
     }
