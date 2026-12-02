@@ -352,6 +352,13 @@ pub struct AgentRun {
     /// stored verbatim and excluded from provider requests. The driver
     /// reconstructs hook state from them on resume.
     entries: Vec<Aside>,
+    /// Messages a host steered that have not reached a turn boundary yet, in
+    /// the order they were queued.
+    ///
+    /// A run saved before steering existed has none, which is the same state,
+    /// so this does not change [`RUN_FORMAT`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    steers: Vec<Message>,
     state: RunState,
 }
 
@@ -415,6 +422,7 @@ impl AgentRun {
             previous_model: None,
             turn_tools: None,
             entries: Vec::new(),
+            steers: Vec::new(),
             state: RunState::READY,
         }
     }
@@ -467,6 +475,71 @@ impl AgentRun {
     /// The most recently appended record of `kind`, if present.
     pub fn last_entry_of(&self, kind: &str) -> Option<&Aside> {
         self.entries.iter().rev().find(|entry| entry.kind == kind)
+    }
+
+    /// Queue a host message for the next turn boundary.
+    ///
+    /// The message is committed to history at the first boundary that can
+    /// take a user message, which is never in the middle of a turn: a turn
+    /// waiting on tools, or on an answer, finishes first. Queued messages are
+    /// part of the run's state, so a checkpoint or a saved run carries them.
+    ///
+    /// [`can_steer`](Self::can_steer) says whether the pending step is such a
+    /// boundary; a driver that does its own hook work reads
+    /// [`steers`](Self::steers) and decides before calling
+    /// [`next_step`](Self::next_step), which commits whatever is queued.
+    pub fn steer(&mut self, message: impl Into<Message>) {
+        self.steers.push(message.into());
+    }
+
+    /// The messages a host queued that have not landed, in queue order.
+    pub fn steers(&self) -> &[Message] {
+        &self.steers
+    }
+
+    /// Whether the next step is a boundary a queued message can land at.
+    ///
+    /// True when the run is about to make a model call in an ongoing
+    /// conversation, and when the turn just accepted asked for nothing and did
+    /// not fail, so the message supersedes its answer instead of following it.
+    /// False while a tool batch is open and while an attempt is being re-issued:
+    /// a user message there would break the pairing a provider requires.
+    pub fn can_steer(&self) -> bool {
+        match &self.state {
+            // The run's first call is not a boundary: its prompt is the run's
+            // first message, and `on_run_start` rewrites that one.
+            RunState::PreparingRequest { .. } => self.current_turn > 0,
+            RunState::AwaitingAdvance(turn) => {
+                !turn.has_tool_calls
+                    && turn_failure(&turn.items, turn.head.stop.as_ref(), self.last_finish())
+                        .is_none()
+            }
+            _ => false,
+        }
+    }
+
+    /// The queued messages, leaving the queue empty.
+    pub(crate) fn take_steers(&mut self) -> Vec<Message> {
+        std::mem::take(&mut self.steers)
+    }
+
+    /// Commit every queued message ahead of the next model call.
+    fn commit_steers(&mut self) {
+        let steers = self.take_steers();
+        if steers.is_empty() {
+            return;
+        }
+        self.history.commit(steers);
+        // A steered message starts the answer budget again, as a fresh user
+        // message does.
+        self.output_retries = 0;
+    }
+
+    /// The finish reason recorded for the most recent completion call.
+    fn last_finish(&self) -> Option<&crate::completion::FinishReason> {
+        self.completion_calls
+            .last()
+            .and_then(|call| call.finish_reason.as_ref())
     }
 
     /// Record the tool definitions advertised to the model for `turn` (the
@@ -957,7 +1030,15 @@ impl AgentRun {
                             prompt: Message::clone(prompt),
                         });
                     }
+                    // A steered message is sent ahead of this call, so the
+                    // call is the turn that answers it. The run's first call
+                    // is not a boundary: its prompt is the run's first
+                    // message, and `on_run_start` rewrites that one.
+                    let starting = self.current_turn == 0;
                     self.current_turn += 1;
+                    if !starting {
+                        self.commit_steers();
+                    }
                 }
                 let step = self.call_model_step()?;
                 self.state = RunState::AwaitingModel { recorded: false };
@@ -975,15 +1056,23 @@ impl AgentRun {
                 // alone is not an answer. A failed turn's calls never run, and
                 // the turn stays in the run's messages for display, as pi
                 // keeps it.
-                let finish = self
-                    .completion_calls
-                    .last()
-                    .and_then(|call| call.finish_reason.as_ref());
+                let finish = self.last_finish();
                 if let Some(message) = turn_failure(&items, head.stop.as_ref(), finish) {
                     if has_tool_calls {
                         self.history.commit(assistant_turn(head, items));
                     }
                     return Err(ProviderError::Response(message).into());
+                }
+
+                // A steer that reached this boundary supersedes a turn that
+                // asked for nothing: the answer stays in history, and the
+                // model is asked again with the host's message after it. A
+                // turn that called tools lands its steer after the batch.
+                if !has_tool_calls && !self.steers.is_empty() {
+                    self.history.commit(assistant_turn(head, items));
+                    self.state = RunState::READY;
+                    self.commit_steers();
+                    return self.next_step();
                 }
 
                 // The first output-tool call is the answer, not executable work;

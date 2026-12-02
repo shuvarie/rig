@@ -88,9 +88,12 @@ pub use hook::{
     SettledOutcome, StepEventKind, TextDelta, ToolCallDelta,
 };
 pub use hook::{DispatchAction, DispatchEvent, OutcomeAction, OutcomeEvent};
+pub use hook::{SteerAction, SteerEvent};
 pub use runner::AgentRunner;
+pub use steer::SteerHandle;
 pub use streaming::{
     RUN_EVENTS_CAPACITY, RunEvents, StreamToStdoutError, StreamingResult, stream_to_stdout,
 };
 pub use typed::{TypedOutput, TypedPromptResponse, TypedRun};
 pub mod cancel;
+pub mod steer;

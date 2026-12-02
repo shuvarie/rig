@@ -265,6 +265,12 @@ where
 
         'outer: loop {
             flush_entries!();
+            // A message the host queued joins the run's own here, before any
+            // exit: a run that stops at this boundary still carries it in the
+            // checkpoint, and it lands on resume rather than being lost.
+            for message in runner.steer.take() {
+                run.steer(message);
+            }
             // A cancel is honored here and nowhere else: every commit the
             // previous step made has landed, so the history the stop reports is
             // one a provider accepts. The phase says as much to a host watching.
@@ -274,6 +280,32 @@ where
                 fail!(run.interrupt(reason).into_error(), break 'outer);
             }
             cancel.set_phase(RunPhase::Running);
+            if run.can_steer() {
+                let turn = run.turn() + 1;
+                for message in run.take_steers() {
+                    let action = if runner.config.hooks.observes(StepEventKind::Steer) {
+                        runner
+                            .config
+                            .hooks
+                            .on_steer(&hook_ctx, crate::agent::agent::hook::SteerEvent {
+                                message: &message,
+                                turn,
+                            })
+                            .await
+                    } else {
+                        crate::agent::agent::hook::SteerAction::Accept
+                    };
+                    match action {
+                        crate::agent::agent::hook::SteerAction::Accept => run.steer(message),
+                        crate::agent::agent::hook::SteerAction::Rewrite(rewritten) => {
+                            run.steer(rewritten)
+                        }
+                        crate::agent::agent::hook::SteerAction::Drop => {
+                            tracing::debug!("a hook dropped a steered message");
+                        }
+                    }
+                }
+            }
             // A failed step is not projected: a failed turn may have committed
             // calls it never answers, and the error carries that history.
             let step = match run.next_step() {
@@ -1680,6 +1712,8 @@ impl TurnSource for UnaryTurnSource {
 
 #[cfg(test)]
 mod journal_tests;
+#[cfg(test)]
+mod steer_tests;
 #[cfg(test)]
 mod tests;
 

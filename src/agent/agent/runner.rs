@@ -65,6 +65,8 @@ pub struct AgentRunner<O = ()> {
     pub(crate) error_usage: Option<Arc<Mutex<Usage>>>,
     /// The host's stop button, shared with the run it stops.
     pub(crate) cancel: crate::agent::agent::cancel::CancelHandle,
+    /// The host's steering queue, shared with the run it steers.
+    pub(crate) steer: crate::agent::agent::steer::SteerHandle,
     /// The host's record of the tool effects its runs committed, when it keeps
     /// one.
     pub(crate) journal: Option<std::sync::Arc<dyn crate::checkpoint::ToolJournal>>,
@@ -102,6 +104,7 @@ impl AgentRunner {
             concurrency: 1,
             error_usage: None,
             cancel: crate::agent::agent::cancel::CancelHandle::new(),
+            steer: crate::agent::agent::steer::SteerHandle::new(),
             journal: None,
             output: (),
         }
@@ -115,6 +118,54 @@ impl AgentRunner {
     /// carrying the checkpoint the stop produced.
     pub fn cancel_handle(&self) -> crate::agent::agent::cancel::CancelHandle {
         self.cancel.clone()
+    }
+
+    /// The handle a host keeps to steer this run while it works.
+    ///
+    /// A message put in it is committed to the run's history at the next turn
+    /// boundary, so the next model call answers with it in view, in the same
+    /// run. `run` and `stream` consume the runner, so this is how a host steers
+    /// one that is already going; [`steer`](Self::steer) queues one before it
+    /// starts.
+    ///
+    /// ```
+    /// use rig::agent::Agent;
+    ///
+    /// # fn example(agent: &Agent) {
+    /// let runner = agent.prompt("Explain ownership.");
+    /// let steer = runner.steer_handle();
+    /// steer.steer("Shorter, please.");
+    /// # let _ = runner.run();
+    /// # }
+    /// ```
+    pub fn steer_handle(&self) -> crate::agent::agent::steer::SteerHandle {
+        self.steer.clone()
+    }
+
+    /// Queue a host message for the run's next turn boundary.
+    ///
+    /// The message reaches the model on the next model call of this run, not
+    /// the current one, and never in the middle of a turn: the tools a turn
+    /// called still run. A message queued before the run starts is sent after
+    /// its first model call, superseding that answer: the prompt is the run's
+    /// first message, and
+    /// [`on_run_start`](super::AgentHook::on_run_start) is what rewrites it.
+    #[must_use = "the message applies to the returned value"]
+    pub fn steer(self, message: impl Into<crate::completion::Message>) -> Self {
+        self.steer.steer(message);
+        self
+    }
+
+    /// Steer through a handle the host already holds, replacing the queue the
+    /// run was built with.
+    ///
+    /// A hook that steers its own run, and a host whose queue outlives any one
+    /// run, mint the handle before the runner exists; this is how the run adopts
+    /// it. Messages already queued in `steer` are kept.
+    #[must_use = "the setting applies to the returned value"]
+    pub fn with_steer(mut self, steer: crate::agent::agent::steer::SteerHandle) -> Self {
+        self.steer = steer;
+        self
     }
 
     /// Run with `spec` in place of the agent's for this run.
@@ -537,6 +588,7 @@ impl<O> AgentRunner<O> {
             concurrency,
             error_usage,
             cancel,
+            steer,
             journal,
             output: replaced,
         } = self;
@@ -549,6 +601,7 @@ impl<O> AgentRunner<O> {
             concurrency,
             error_usage,
             cancel,
+            steer,
             journal,
             output,
         };

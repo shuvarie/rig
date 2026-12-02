@@ -534,6 +534,46 @@ impl RunStartAction {
     }
 }
 
+/// A host's steered message about to land at a turn boundary.
+///
+/// It is offered before the message is committed, so [`SteerAction`] decides
+/// what the model sees.
+#[derive(Clone, Copy)]
+pub struct SteerEvent<'a> {
+    /// The message as queued, after any earlier hook's rewrite.
+    pub message: &'a Message,
+    /// The one-based index of the model call the message will precede.
+    pub turn: usize,
+}
+
+/// Action for the [`SteerEvent`] of a message arriving at a turn boundary.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SteerAction {
+    /// Commit the message as sent.
+    Accept,
+    /// Commit this message instead, and pass it to later hooks.
+    Rewrite(Message),
+    /// Commit nothing: the message never reaches the run.
+    Drop,
+}
+
+impl SteerAction {
+    /// Commits the message as sent.
+    pub fn accept() -> Self {
+        Self::Accept
+    }
+
+    /// Replaces the message; later hooks in a [`HookStack`] see the rewrite.
+    pub fn rewrite(message: impl Into<Message>) -> Self {
+        Self::Rewrite(message.into())
+    }
+
+    /// Refuses the message.
+    pub fn drop_message() -> Self {
+        Self::Drop
+    }
+}
+
 /// Terminal run event carrying a final response or error. No retry, model call,
 /// or tool execution follows automatically.
 #[derive(Clone, Copy)]
@@ -575,6 +615,8 @@ pub enum StepEventKind {
     ReasoningDelta,
     /// `on_tool_call_delta`.
     ToolCallDelta,
+    /// `on_steer`.
+    Steer,
     /// `on_dispatch`/`on_outcome` for a completion effect. Every dispatched
     /// completion gets one outcome; only an accepted turn's can be replaced.
     CompletionDispatch,
@@ -1017,8 +1059,7 @@ pub trait AgentHook: WasmCompatSend + WasmCompatSync {
         None
     }
 
-    /// Runs once before the run's first model call, seeing the initial prompt.
-    ///
+    /// Runs once before the run's first model call, seeing the initial prompt.    ///
     /// The hook may rewrite the prompt or stop the run before any provider
     /// call. In a [`HookStack`], rewrites chain in registration order and the
     /// first stop wins; see [`RunStart`]. The default action starts the run
@@ -1087,6 +1128,21 @@ pub trait AgentHook: WasmCompatSend + WasmCompatSync {
         _event: PreparedRequest<'_>,
     ) -> impl Future<Output = ()> + WasmCompatSend {
         async {}
+    }
+
+    /// Decides whether a steered message reaches the run, and what it says.
+    ///
+    /// A message a host queued ([`SteerHandle`](crate::agent::steer::SteerHandle))
+    /// reaches this hook at the turn boundary that can take it, before it is
+    /// committed to history, so a rewrite is what the model sees and the
+    /// conversation records. In a [`HookStack`], rewrites chain in registration
+    /// order and the first drop wins. The default accepts the message as sent.
+    fn on_steer(
+        &self,
+        _ctx: &HookContext,
+        _event: SteerEvent<'_>,
+    ) -> impl Future<Output = SteerAction> + WasmCompatSend {
+        async { SteerAction::Accept }
     }
 
     /// Observes or rejects the content produced at the end of a model turn.
@@ -1256,6 +1312,7 @@ macro_rules! for_each_boxed_hook_event {
             ToolCallDelta,
             ObservationAction
         );
+        $m!(steer, on_steer, SteerEvent, SteerAction);
     };
 }
 
@@ -1459,6 +1516,22 @@ impl AgentHook for HookStack {
             }
         }
         rewritten.map_or(RunStartAction::Continue, RunStartAction::Rewrite)
+    }
+
+    async fn on_steer(&self, ctx: &HookContext, event: SteerEvent<'_>) -> SteerAction {
+        let mut rewritten: Option<Message> = None;
+        for hook in &self.hooks {
+            let current = SteerEvent {
+                message: rewritten.as_ref().unwrap_or(event.message),
+                ..event
+            };
+            match hook.steer(ctx, current).await {
+                SteerAction::Accept => {}
+                SteerAction::Rewrite(message) => rewritten = Some(message),
+                SteerAction::Drop => return SteerAction::Drop,
+            }
+        }
+        rewritten.map_or(SteerAction::Accept, SteerAction::Rewrite)
     }
 
     async fn on_run_settled(&self, ctx: &HookContext, event: RunSettled<'_>) {
