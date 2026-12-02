@@ -1,5 +1,6 @@
+# <p align="center">Riglite</p>
+
 <p align="center">
-<h1>Riglite</h1>
 <a href="https://docs.rs/riglite/latest/riglite/"><img src="https://img.shields.io/badge/docs-API Reference-dca282.svg" /></a> &nbsp;
 <a href="LICENSE"><img src="https://img.shields.io/crates/l/riglite.svg?color=dca282" /></a>
 &nbsp;
