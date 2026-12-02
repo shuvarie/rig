@@ -36,7 +36,7 @@ use super::{
     telemetry::{build_chat_span, new_execute_tool_span},
 };
 use crate::agent::run::{
-    AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, ToolAnswer,
+    AgentRun, AgentRunStep, ExecCall, ModelTurn, ModelTurnOutcome, PendingToolCall, ToolAnswer,
     UnhandledInvalidToolCall,
     response::{CompletionCall, PromptResponse, finalize_output_tool_choice},
     streamed::{StreamedResolution, StreamedTurnAssembler, StreamedTurnEvent},
@@ -521,27 +521,29 @@ where
         let call_count = calls.len();
 
         // A malformed call carries the invalid-call context its hook is
-        // offered before the call is answered.
-        let prepared: Vec<_> = calls
-            .into_iter()
-            .map(|call| {
-                let call = match call {
-                    PendingToolCall::Execute(call) => Ok(call),
-                    PendingToolCall::Malformed(call) => {
-                        let context = run.malformed_context(&call, is_streaming);
-                        Err((call, context))
-                    }
-                };
-                (call, chain_tool_span(new_execute_tool_span()))
-            })
-            .collect();
+        // offered before the call is answered, and an executable call the
+        // journal already holds needs no dispatch at all.
+        let mut prepared = Vec::with_capacity(call_count);
+        for call in calls {
+            let replay = match &call {
+                PendingToolCall::Execute(call) => journalled(runner, call).await?,
+                PendingToolCall::Malformed(_) => None,
+            };
+            let call = match call {
+                PendingToolCall::Execute(call) => Ok(call),
+                PendingToolCall::Malformed(call) => {
+                    let context = run.malformed_context(&call, is_streaming);
+                    Err((call, context))
+                }
+            };
+            prepared.push((call, chain_tool_span(new_execute_tool_span()), replay));
+        }
 
         // Answers are collected in call order and nothing is committed until
         // the whole batch settles. After the first termination or fail-closed
         // error no new tool starts, started ones are drained, and the lowest
         // call-index error wins.
-        let mut collected: Vec<Option<(ToolAnswer, Option<ToolCall>)>> =
-            (0..call_count).map(|_| None).collect();
+        let mut collected: Vec<Option<SettledCall>> = (0..call_count).map(|_| None).collect();
         let mut first_error: Option<(usize, ToolExit)> = None;
 
         {
@@ -553,7 +555,7 @@ where
             // detached.
             let terminating = Arc::new(std::sync::atomic::AtomicBool::new(false));
             let unordered = stream::iter(prepared.into_iter().enumerate())
-                .map(|(index, (call, span))| {
+                .map(|(index, (call, span, replay))| {
                     let tool_snapshot = &tool_snapshot;
                     let terminating = terminating.clone();
                     async move {
@@ -562,18 +564,57 @@ where
                             return (index, None);
                         }
                         let outcome = match call {
-                            Ok(call) => {
-                                run_single_tool(runner, hook_ctx, tool_snapshot, call.tool_call())
+                            Ok(call) => match replay {
+                                // Answered from the journal: no hook fires and
+                                // no body runs, so the call is not reported as
+                                // executed.
+                                Some(effect) => Ok(SettledCall {
+                                    answer: call.replay(effect.result),
+                                    ran: None,
+                                    recorded: None,
+                                }),
+                                None => {
+                                    let model_call = call.tool_call().clone();
+                                    run_single_tool(
+                                        runner,
+                                        hook_ctx,
+                                        tool_snapshot,
+                                        call.tool_call(),
+                                    )
                                     .await
-                                    .map(|outcome| (call.answer(outcome.result), outcome.executed))
-                            }
+                                    .map(|outcome| {
+                                        // Only a call whose body ran is an
+                                        // effect to protect, and its recorded
+                                        // result is the one `answer` commits.
+                                        let recorded = (runner.journal.is_some()
+                                            && outcome.executed.is_some())
+                                        .then(|| {
+                                            let result = crate::tool::feedback::recorded_result(
+                                                model_call.id.clone(),
+                                                model_call.function.name.clone(),
+                                                &outcome.result,
+                                            );
+                                            (model_call, result)
+                                        });
+                                        SettledCall {
+                                            recorded,
+                                            answer: call.answer(outcome.result),
+                                            ran: outcome.executed,
+                                        }
+                                    })
+                                }
+                            },
                             Err((call, context)) => {
                                 let action = runner
                                     .config
                                     .hooks
                                     .on_invalid_tool_call(hook_ctx, &context)
                                     .await;
-                                Ok((call.answer(action), None))
+                                Ok(SettledCall {
+                                    answer: call.answer(action),
+                                    ran: None,
+                                    recorded: None,
+                                })
                             }
                         };
                         (index, Some(outcome))
@@ -589,7 +630,7 @@ where
                 match result {
                     Ok(answered) => {
                         // An answer that ends the run fails the batch when applied.
-                        if answered.0.ends_run() {
+                        if answered.answer.ends_run() {
                             terminating.store(true, std::sync::atomic::Ordering::SeqCst);
                         }
                         if let Some(slot) = collected.get_mut(index) {
@@ -613,18 +654,32 @@ where
         // one after the lowest error is never applied.
         let mut answers = Vec::with_capacity(call_count);
         let mut ran = Vec::with_capacity(call_count);
+        let mut effects = Vec::with_capacity(call_count);
         for (index, slot) in collected.into_iter().enumerate() {
-            let Some((answer, executed)) = slot else {
+            let Some(settled) = slot else {
                 continue;
             };
-            if answer.ends_run() && first_error.as_ref().is_some_and(|(i, _)| *i < index) {
+            if settled.answer.ends_run() && first_error.as_ref().is_some_and(|(i, _)| *i < index) {
                 continue;
             }
-            ran.push((answer.index, executed));
-            answers.push(answer);
+            if let Some((call, result)) = settled.recorded {
+                effects.push(crate::checkpoint::ToolEffect {
+                    key: crate::checkpoint::ToolEffectKey {
+                        turn: settled.answer.turn,
+                        call: call.id.clone(),
+                    },
+                    call,
+                    result,
+                });
+            }
+            ran.push((settled.answer.index, settled.ran));
+            answers.push(settled.answer);
         }
-        if let Err(err) = run.answer_all(answers) {
-            first_error = Some((0, ToolExit::Fail(err)));
+        match run.answer_all(answers) {
+            // Recorded once the results are in history, so an entry never
+            // claims a call the run did not commit.
+            Ok(()) => record_effects(runner, effects).await?,
+            Err(err) => first_error = Some((0, ToolExit::Fail(err))),
         }
 
         // On termination return only the deterministic error.
@@ -650,6 +705,85 @@ where
         }
         Ok(executed)
     })
+}
+
+/// One settled call of a batch: the answer the run applies, the call whose body
+/// ran, and the call and result the journal records.
+struct SettledCall {
+    answer: ToolAnswer,
+    /// The call as executed, with any hook patch applied, when its body ran.
+    ran: Option<ToolCall>,
+    /// The model's call and the committed result, when the run has a journal to
+    /// record them in.
+    recorded: Option<(ToolCall, crate::message::ToolResult)>,
+}
+
+/// The effect the run's journal holds for `call`, when it holds one for that
+/// exact call.
+///
+/// A key holding a call that differs in name or arguments is a miss: it is a
+/// different effect that must run, and it replaces the entry when it settles.
+fn journalled<'a>(
+    runner: &'a AgentRunner,
+    call: &'a ExecCall,
+) -> WasmBoxedFuture<'a, Result<Option<crate::checkpoint::ToolEffect>, PromptError>> {
+    Box::pin(async move {
+        let Some(journal) = runner.journal.as_ref() else {
+            return Ok(None);
+        };
+        let tool_call = call.tool_call();
+        let key = crate::checkpoint::ToolEffectKey {
+            turn: call.turn(),
+            call: tool_call.id.clone(),
+        };
+        let held = journal.lookup(&key).await.map_err(|err| {
+            journal_error(
+                format!("the tool journal could not be read for `{}`", tool_call.id),
+                err,
+            )
+        })?;
+        match held {
+            Some(effect) if effect.call == *tool_call => Ok(Some(effect)),
+            Some(effect) => {
+                tracing::warn!(
+                    call_id = %tool_call.id,
+                    tool_name = tool_call.function.name.as_str(),
+                    journalled_name = effect.call.function.name.as_str(),
+                    "a journalled call id was reused for a different call; running it"
+                );
+                Ok(None)
+            }
+            None => Ok(None),
+        }
+    })
+}
+
+/// Record the effects of one settled batch, in call order.
+fn record_effects(
+    runner: &AgentRunner,
+    effects: Vec<crate::checkpoint::ToolEffect>,
+) -> WasmBoxedFuture<'_, Result<(), PromptError>> {
+    Box::pin(async move {
+        let Some(journal) = runner.journal.as_ref() else {
+            return Ok(());
+        };
+        for effect in effects {
+            let call = effect.call.id.to_string();
+            journal.record(effect).await.map_err(|err| {
+                journal_error(format!("the tool journal could not record `{call}`"), err)
+            })?;
+        }
+        Ok(())
+    })
+}
+
+/// The error a run fails with when its journal does. Losing durability is
+/// never silently traded for re-running a side effect.
+fn journal_error(context: String, err: crate::checkpoint::ToolJournalError) -> PromptError {
+    PromptError::Report(crate::error::ErrorReport::new(
+        ErrorKind::Internal,
+        format!("{context}: {err}"),
+    ))
 }
 
 /// [`TurnSource`] for the streaming surface: each turn opens a provider stream,
@@ -1544,6 +1678,8 @@ impl TurnSource for UnaryTurnSource {
     }
 }
 
+#[cfg(test)]
+mod journal_tests;
 #[cfg(test)]
 mod tests;
 

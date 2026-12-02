@@ -65,6 +65,9 @@ pub struct AgentRunner<O = ()> {
     pub(crate) error_usage: Option<Arc<Mutex<Usage>>>,
     /// The host's stop button, shared with the run it stops.
     pub(crate) cancel: crate::agent::agent::cancel::CancelHandle,
+    /// The host's record of the tool effects its runs committed, when it keeps
+    /// one.
+    pub(crate) journal: Option<std::sync::Arc<dyn crate::checkpoint::ToolJournal>>,
     pub(crate) output: O,
 }
 
@@ -99,6 +102,7 @@ impl AgentRunner {
             concurrency: 1,
             error_usage: None,
             cancel: crate::agent::agent::cancel::CancelHandle::new(),
+            journal: None,
             output: (),
         }
     }
@@ -147,6 +151,38 @@ impl AgentRunner {
     #[must_use = "the run applies to the returned value"]
     pub fn with_cancel(mut self, cancel: crate::agent::agent::cancel::CancelHandle) -> Self {
         self.cancel = cancel;
+        self
+    }
+
+    /// Answer a tool call `journal` holds instead of dispatching it again.
+    ///
+    /// A batch a checkpoint resumes presents the calls it was interrupted on
+    /// again; with a journal, a call the run already carried out is answered
+    /// with the result it committed, so its side effect happens once. The
+    /// journal instance is the scope, so a host journaling per session attaches
+    /// that session's journal.
+    ///
+    /// A call whose body did not run in the interrupted attempt has no entry
+    /// and runs normally. A journal that cannot be read or written fails the
+    /// run rather than re-running an effect it cannot check.
+    ///
+    /// ```
+    /// use rig::checkpoint::MemoryToolJournal;
+    /// use rig::agent::Agent;
+    ///
+    /// # fn example(agent: &Agent, checkpoint: rig::checkpoint::Checkpoint) {
+    /// let runner = agent
+    ///     .resume_checkpoint(checkpoint)
+    ///     .with_tool_journal(std::sync::Arc::new(MemoryToolJournal::new()));
+    /// # let _ = runner;
+    /// # }
+    /// ```
+    #[must_use = "the setting applies to the returned value"]
+    pub fn with_tool_journal(
+        mut self,
+        journal: std::sync::Arc<dyn crate::checkpoint::ToolJournal>,
+    ) -> Self {
+        self.journal = Some(journal);
         self
     }
 
@@ -501,6 +537,7 @@ impl<O> AgentRunner<O> {
             concurrency,
             error_usage,
             cancel,
+            journal,
             output: replaced,
         } = self;
         let runner = AgentRunner {
@@ -512,6 +549,7 @@ impl<O> AgentRunner<O> {
             concurrency,
             error_usage,
             cancel,
+            journal,
             output,
         };
         (runner, replaced)

@@ -27,6 +27,11 @@ pub struct ExecCall {
 }
 
 impl ExecCall {
+    /// The model turn whose batch issued the call.
+    pub fn turn(&self) -> usize {
+        self.turn
+    }
+
     /// The provider's call id.
     pub fn id(&self) -> &CallId {
         &self.tool_call.id
@@ -55,6 +60,17 @@ impl ExecCall {
             index: self.index,
             call: self.tool_call.id,
             kind: AnswerKind::Executed(result),
+        }
+    }
+
+    /// Answer this call with a result the run already committed for it, so the
+    /// call is not dispatched again ([`ToolJournal`](crate::checkpoint::ToolJournal)).
+    pub(crate) fn replay(self, result: crate::message::ToolResult) -> ToolAnswer {
+        ToolAnswer {
+            turn: self.turn,
+            index: self.index,
+            call: self.tool_call.id,
+            kind: AnswerKind::Replayed(result),
         }
     }
 }
@@ -88,6 +104,11 @@ pub struct MalformedCall {
 }
 
 impl MalformedCall {
+    /// The model turn whose batch issued the call.
+    pub fn turn(&self) -> usize {
+        self.turn
+    }
+
     /// The provider's call id.
     pub fn id(&self) -> &CallId {
         &self.tool_call.id
@@ -174,5 +195,8 @@ impl ToolAnswer {
 #[derive(Debug)]
 pub(crate) enum AnswerKind {
     Executed(ToolResult),
+    /// The result the run already committed for this call, replayed instead of
+    /// dispatching it.
+    Replayed(crate::message::ToolResult),
     Malformed(Option<InvalidToolCallAction>),
 }

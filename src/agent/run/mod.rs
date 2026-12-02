@@ -1529,6 +1529,11 @@ impl AgentRun {
                 {
                     tool_result_output(call, tool_call.function.name.clone(), &result)
                 }
+                (Some(ToolSlot::Execute(tool_call)), AnswerKind::Replayed(result))
+                    if tool_call.id == call && result.call == call =>
+                {
+                    UserContent::ToolResult(result)
+                }
                 (Some(ToolSlot::Malformed(tool_call)), AnswerKind::Malformed(action))
                     if tool_call.id == call =>
                 {

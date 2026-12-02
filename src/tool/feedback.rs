@@ -17,12 +17,19 @@ use crate::tool::{ToolResult, Touches};
 /// Shape a tool's result as the tool result the model reads, without
 /// reparsing text. Anything but a success is an error result.
 pub fn tool_result_output(call: CallId, name: ToolName, result: &ToolResult) -> UserContent {
-    UserContent::ToolResult(message::ToolResult {
+    UserContent::ToolResult(recorded_result(call, name, result))
+}
+
+/// The recorded form of a tool's result: what the run commits for a call, and
+/// what a [`ToolJournal`](crate::checkpoint::ToolJournal) keeps so a replay
+/// commits the same thing.
+pub fn recorded_result(call: CallId, name: ToolName, result: &ToolResult) -> message::ToolResult {
+    message::ToolResult {
         call,
         name,
         content: result.output().clone().into_content(),
         is_error: !result.is_success(),
-    })
+    }
 }
 
 /// Constructs the error result of a call that never ran, its text verbatim,

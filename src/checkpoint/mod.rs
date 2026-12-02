@@ -1,4 +1,5 @@
-//! A run saved where it stopped, and the request that continues it.
+//! A run saved where it stopped, the request that continues it, and a record of
+//! the tool effects it committed.
 //!
 //! [`Checkpoint`] is a serializable point in a run: the [`AgentRun`] state
 //! machine, why it stopped, and the part of the reply that had arrived when it
@@ -6,6 +7,9 @@
 //! repaired so no call is left open and a [`ResumePlan`] naming the one request
 //! that continues it: answer the calls the run is waiting on, continue the
 //! partial reply, or send the prompt again.
+//!
+//! A [`ToolJournal`] answers a call the interrupted attempt already carried out,
+//! so resuming a batch does not repeat its side effects.
 //!
 //! ```
 //! use rig::agent::AgentRun;
@@ -18,10 +22,14 @@
 //! ```
 
 mod interrupt;
+mod journal;
 mod saved;
 mod store;
 
 pub use interrupt::{InterruptedRun, ResumePlan};
+pub use journal::{
+    MemoryToolJournal, ToolEffect, ToolEffectKey, ToolJournal, ToolJournalError, ToolLookup,
+};
 pub use saved::{CHECKPOINT_FORMAT, Checkpoint, PartialReply};
 pub use store::{CheckpointError, CheckpointStore, MemoryCheckpoints};
 
