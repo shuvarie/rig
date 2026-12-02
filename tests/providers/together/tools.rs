@@ -1,6 +1,6 @@
 //! Together tools smoke test.
 
-use rig::providers::together;
+use riglite::providers::together;
 
 use crate::support::{
     Adder, Subtract, TOOLS_PREAMBLE, TOOLS_PROMPT, assert_mentions_expected_number,
@@ -10,11 +10,12 @@ use crate::support::{
 #[ignore = "requires TOGETHER_API_KEY"]
 async fn tools_smoke() {
     let provider = together::from_env().expect("config should build from env");
-    let agent = rig::AgentBuilder::new(provider.completion(together::MIXTRAL_8X7B_INSTRUCT_V0_1))
-        .preamble(TOOLS_PREAMBLE)
-        .tool(Adder)
-        .tool(Subtract)
-        .build();
+    let agent =
+        riglite::AgentBuilder::new(provider.completion(together::MIXTRAL_8X7B_INSTRUCT_V0_1))
+            .preamble(TOOLS_PREAMBLE)
+            .tool(Adder)
+            .tool(Subtract)
+            .build();
 
     let response = agent
         .prompt(TOOLS_PROMPT)

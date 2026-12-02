@@ -1,7 +1,7 @@
 //! Redacted credentials for serializable provider configuration.
 //!
 //! ```
-//! use rig::wire::Secret;
+//! use riglite::wire::Secret;
 //!
 //! let secret = Secret::from("api-key");
 //! assert_eq!(format!("{secret:?}"), "[redacted]");

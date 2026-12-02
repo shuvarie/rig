@@ -13,18 +13,18 @@ use std::time::Duration;
 
 use anyhow::{Result, bail};
 use futures::StreamExt;
-use rig::completion::{CompletionRequest, CompletionResponse};
-use rig::message::{AssistantContent, SourceLocation};
-use rig::providers::gemini::Gemini;
-use rig::providers::gemini::extension::{
+use riglite::completion::{CompletionRequest, CompletionResponse};
+use riglite::message::{AssistantContent, SourceLocation};
+use riglite::providers::gemini::Gemini;
+use riglite::providers::gemini::extension::{
     DeepResearchConfig, GeminiExt, GeminiOptions, InteractionStatus, InteractionsOptions,
     ThinkingSummaries, Visualization,
 };
-use rig::providers::gemini::interactions_api::streaming::StreamCursor;
-use rig::providers::gemini::interactions_api::{
+use riglite::providers::gemini::interactions_api::streaming::StreamCursor;
+use riglite::providers::gemini::interactions_api::{
     DEEP_RESEARCH_MAX_PREVIEW_04_2026, DEEP_RESEARCH_PREVIEW_04_2026,
 };
-use rig::streaming::{Item, StreamEvent};
+use riglite::streaming::{Item, StreamEvent};
 
 const PROMPT: &str = "Research the history of Google TPUs.";
 const POLL_INTERVAL: Duration = Duration::from_secs(10);

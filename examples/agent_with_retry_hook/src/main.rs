@@ -13,10 +13,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anyhow::Result;
-use rig::agent::{AgentHook, HookContext, ModelTurnAction, ModelTurnFinished};
-use rig::message::AssistantContent;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::agent::{AgentHook, HookContext, ModelTurnAction, ModelTurnFinished};
+use riglite::message::AssistantContent;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 static NEXT_RETRY_HOOK_ID: AtomicUsize = AtomicUsize::new(1);
 

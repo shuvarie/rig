@@ -1,7 +1,7 @@
 //! AWS Bedrock image prompt smoke test inspired by Anthropic image tests.
 
 use base64::{Engine, prelude::BASE64_STANDARD};
-use rig::message::{ImageMediaType, Message, UserContent};
+use riglite::message::{ImageMediaType, Message, UserContent};
 use tokio::fs;
 
 use super::{

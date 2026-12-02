@@ -2,7 +2,7 @@
 #![allow(clippy::panic, clippy::indexing_slicing, clippy::unwrap_used)]
 
 use futures::{StreamExt, channel::oneshot, executor::block_on};
-use rig::{
+use riglite::{
     completion::{CompletionResponse, Usage},
     effect::{
         Answered, EffectId, EffectKind, FamilyDescriptor, HandlerDescriptor, HandlerKey, family,
@@ -32,7 +32,7 @@ struct Seen {
 }
 struct Observer(Arc<Mutex<Seen>>);
 impl Observe for Observer {
-    fn origin(&mut self, _origin: &rig::message::Origin) {}
+    fn origin(&mut self, _origin: &riglite::message::Origin) {}
     fn outcome(&mut self, outcome: Result<Answered, ErrorReport>) {
         self.0
             .lock()
@@ -92,7 +92,7 @@ impl Serve for Answer {
         }
         if self.streaming {
             Reply::written(
-                rig::message::Origin::new("proof", "proof", "proof"),
+                riglite::message::Origin::new("proof", "proof", "proof"),
                 |mut out| async move {
                     out.text("original").await.unwrap();
                     out.finish(Finish::default()).await.unwrap();
@@ -157,7 +157,7 @@ impl Serve for ImageAnswer {
                     ..Image::default()
                 })],
                 Usage::default(),
-                rig::message::Origin::new("test.api", "proof", ""),
+                riglite::message::Origin::new("test.api", "proof", ""),
                 serde_json::json!({}),
             )
             .into(),
@@ -255,7 +255,7 @@ fn a_layer_does_not_repoll_an_exhausted_non_fused_stream() {
             .into_stream();
         assert_eq!(
             stream.next().await.unwrap().unwrap_err().message,
-            rig::serve::stream_truncated().message
+            riglite::serve::stream_truncated().message
         );
         assert!(stream.next().await.is_none());
     });

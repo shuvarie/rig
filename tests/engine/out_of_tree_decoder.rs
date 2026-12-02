@@ -9,13 +9,13 @@
 #![allow(clippy::expect_used, clippy::panic)]
 
 use futures::stream;
-use rig::completion::{CompletionRequest, FinishReason, ReplayTarget, Usage};
-use rig::driver::{Exchange, Model, Opened, Opening, Transport};
-use rig::error::{EncodeError, ProviderError};
-use rig::message::{Api, AssistantContent};
-use rig::operation::{Block, CallFragment, Completion, Finish};
-use rig::wire::document::{Reassemble, Serves};
-use rig::wire::{Decoder, Descriptor, Flow, Mode, Out, Wire, WireEvent};
+use riglite::completion::{CompletionRequest, FinishReason, ReplayTarget, Usage};
+use riglite::driver::{Exchange, Model, Opened, Opening, Transport};
+use riglite::error::{EncodeError, ProviderError};
+use riglite::message::{Api, AssistantContent};
+use riglite::operation::{Block, CallFragment, Completion, Finish};
+use riglite::wire::document::{Reassemble, Serves};
+use riglite::wire::{Decoder, Descriptor, Flow, Mode, Out, Wire, WireEvent};
 use serde_json::{Map, Value, json};
 
 /// One frame of a made-up vendor's reply.
@@ -96,17 +96,17 @@ impl ReplayTarget for Vendor {
         ""
     }
 
-    fn accepts(&self, _model: &str) -> rig::completion::Accepts {
-        rig::completion::Accepts::ALL
+    fn accepts(&self, _model: &str) -> riglite::completion::Accepts {
+        riglite::completion::Accepts::ALL
     }
 
     /// The vendor takes no option, so each set one is refused.
     fn map_options(
         &self,
         _request: &CompletionRequest,
-        fields: rig::completion::options::OptionFields<'_>,
-    ) -> rig::completion::options::OptionMap {
-        use rig::completion::options::{Mapping, OptionFields, OptionMap};
+        fields: riglite::completion::options::OptionFields<'_>,
+    ) -> riglite::completion::options::OptionMap {
+        use riglite::completion::options::{Mapping, OptionFields, OptionMap};
         let OptionFields {
             reasoning,
             cache,

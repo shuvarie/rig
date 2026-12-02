@@ -1,8 +1,8 @@
 //! Conversion of agents into dynamically named tools.
 //!
 //! ```
-//! use rig::agent::{Agent, tool::DynamicTool};
-//! use rig::message::EmptyToolName;
+//! use riglite::agent::{Agent, tool::DynamicTool};
+//! use riglite::message::EmptyToolName;
 //! fn delegate(agent: Agent) -> Result<DynamicTool, EmptyToolName> {
 //!     agent.into_tool()
 //! }

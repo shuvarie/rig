@@ -12,8 +12,8 @@
 //! so resuming a batch does not repeat its side effects.
 //!
 //! ```
-//! use rig::agent::AgentRun;
-//! use rig::checkpoint::ResumePlan;
+//! use riglite::agent::AgentRun;
+//! use riglite::checkpoint::ResumePlan;
 //!
 //! let checkpoint = AgentRun::new("hello").interrupt("the host stopped").checkpoint().clone();
 //! let resumed = checkpoint.interrupted();

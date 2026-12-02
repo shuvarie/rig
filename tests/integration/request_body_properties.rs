@@ -13,13 +13,13 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use rig::catalog::{Catalog, ModelSpec, ReasoningSupport, Sampling};
-use rig::completion::{
+use riglite::catalog::{Catalog, ModelSpec, ReasoningSupport, Sampling};
+use riglite::completion::{
     CompletionRequest, Effort, GenerationOptions, Message, OnUnsupported, ToolDefinition,
 };
-use rig::message::{DocumentSourceKind, Image, ImageMediaType, ToolName, UserContent};
-use rig::operation::Completion;
-use rig::wire::{Body, Encoded, Mode, Operation, Wire};
+use riglite::message::{DocumentSourceKind, Image, ImageMediaType, ToolName, UserContent};
+use riglite::operation::Completion;
+use riglite::wire::{Body, Encoded, Mode, Operation, Wire};
 use serde_json::{Value, json};
 
 /// The credential every wire is built with, so a header or URL carrying it
@@ -135,10 +135,10 @@ const ROUTED: [&str; 4] = ["openai", "copilot", "opencode", "opencode-go"];
 
 /// Every completion wire and dialect this build has.
 fn encoders() -> Vec<Encoder> {
-    use rig::providers::anthropic::wire as anthropic;
-    use rig::providers::openai::responses_api::wire::Responses;
-    use rig::providers::openai::wire as openai;
-    use rig::providers::{cohere, gemini, ollama};
+    use riglite::providers::anthropic::wire as anthropic;
+    use riglite::providers::openai::responses_api::wire::Responses;
+    use riglite::providers::openai::wire as openai;
+    use riglite::providers::{cohere, gemini, ollama};
 
     fn openai_route(dialect: &openai::Dialect, path: &'static str) -> Option<Route> {
         let config = openai::OpenAIConfig::with_key(dialect, KEY);
@@ -266,8 +266,8 @@ fn companions(out: &mut Vec<Encoder>) {
     out.push(encoder(
         "bedrock|converse",
         None,
-        |model: &str| rig::providers::bedrock::completion::Converse::new(model),
-        |payload: &rig::providers::bedrock::completion::ConverseRequest| {
+        |model: &str| riglite::providers::bedrock::completion::Converse::new(model),
+        |payload: &riglite::providers::bedrock::completion::ConverseRequest| {
             data(
                 serde_json::to_value(&payload.body)
                     .map(|body| json!({ "model": payload.model, "body": body })),
@@ -278,15 +278,15 @@ fn companions(out: &mut Vec<Encoder>) {
     out.push(encoder(
         "vertex|generate",
         None,
-        |model: &str| rig::providers::vertexai::completion::GenerateContent::new(model),
+        |model: &str| riglite::providers::vertexai::completion::GenerateContent::new(model),
         |payload| data(serde_json::to_value(payload)),
     ));
     #[cfg(feature = "gemini-grpc")]
     out.push(encoder(
         "grpc|generate",
         None,
-        |model: &str| rig::providers::gemini_grpc::completion::GenerateContent::new(model),
-        |payload| data(rig::providers::gemini_grpc::rest::to_rest(payload)),
+        |model: &str| riglite::providers::gemini_grpc::completion::GenerateContent::new(model),
+        |payload| data(riglite::providers::gemini_grpc::rest::to_rest(payload)),
     ));
 }
 

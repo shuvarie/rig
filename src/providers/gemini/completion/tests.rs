@@ -649,7 +649,7 @@ async fn unary_and_streamed_twins_report_one_genai_operation() {
     let spans = capture
         .spans()
         .into_iter()
-        .filter(|span| span.target == "rig::completions")
+        .filter(|span| span.target == "riglite::completions")
         .map(|span| {
             (
                 span.name,
@@ -705,7 +705,7 @@ async fn a_long_stream_records_its_response_metadata_once() {
     let spans = capture.spans();
     let [span] = spans
         .iter()
-        .filter(|span| span.target == "rig::completions")
+        .filter(|span| span.target == "riglite::completions")
         .collect::<Vec<_>>()[..]
     else {
         panic!("one completion span: {spans:?}");

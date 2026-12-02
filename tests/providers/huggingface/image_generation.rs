@@ -1,9 +1,9 @@
 //! Hugging Face image generation smoke test.
 
-use rig::providers::huggingface;
+use riglite::providers::huggingface;
 
 use crate::support::{IMAGE_PROMPT, assert_nonempty_bytes};
-use rig::image_generation::ImageGenerationRequestBuilder;
+use riglite::image_generation::ImageGenerationRequestBuilder;
 
 #[tokio::test]
 #[ignore = "requires HUGGINGFACE_API_KEY"]

@@ -1,12 +1,12 @@
 //! The scripted mock wire's history suite: it proves the harness drives a
 //! wire end to end, with provider items carried in the scripted request.
 
-use rig::completion::{CompletionRequest, CompletionResponse, FinishReason, Usage};
-use rig::error::EncodeError;
-use rig::message::{AssistantContent, Message, Opaque, Origin, Reasoning, Text};
-use rig::test_utils::history_suite::{Ending, HistoryFixture, Shape, decode};
-use rig::test_utils::{MockFrame, MockScript, MockStreamEvent, mock_final};
-use rig::wire::{Mode, Wire};
+use riglite::completion::{CompletionRequest, CompletionResponse, FinishReason, Usage};
+use riglite::error::EncodeError;
+use riglite::message::{AssistantContent, Message, Opaque, Origin, Reasoning, Text};
+use riglite::test_utils::history_suite::{Ending, HistoryFixture, Shape, decode};
+use riglite::test_utils::{MockFrame, MockScript, MockStreamEvent, mock_final};
+use riglite::wire::{Mode, Wire};
 use serde_json::{Value, json};
 
 pub struct MockHistory;
@@ -178,7 +178,7 @@ impl HistoryFixture for MockHistory {
     }
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "mock",
     fixture: MockHistory,
 }

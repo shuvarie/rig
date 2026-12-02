@@ -9,8 +9,8 @@
 //!
 //! Needs `OPENAI_API_KEY`. Run with `cargo run -p rmcp_example`.
 
-use rig::providers::rmcp::{McpClientHandler, McpConnection};
-use rig::{
+use riglite::providers::rmcp::{McpClientHandler, McpConnection};
+use riglite::{
     prelude::*,
     providers::openai::{self, OpenAI},
     tool::{DynamicTool, server::ToolServer},

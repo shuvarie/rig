@@ -7,8 +7,8 @@
 //! tool loop; provider-hosted tools execute on Gemini.
 //!
 //! ```no_run
-//! use rig::providers::gemini::cached_content::{CacheExpiry, NewCachedContent};
-//! use rig::providers::gemini::completion::GEMINI_2_5_FLASH;
+//! use riglite::providers::gemini::cached_content::{CacheExpiry, NewCachedContent};
+//! use riglite::providers::gemini::completion::GEMINI_2_5_FLASH;
 //! use std::time::Duration;
 //!
 //! let corpus = NewCachedContent::new(GEMINI_2_5_FLASH)
@@ -342,7 +342,7 @@ impl Operation for ContextCache {
 /// [`ContextCache`].
 ///
 /// Built by [`Gemini::cached_contents`](super::Gemini::cached_contents); the
-/// calls are the inherent methods of a [`Model`](rig::Model) over it.
+/// calls are the inherent methods of a [`Model`](riglite::Model) over it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CachedContents {
     /// The provider this wire speaks to.

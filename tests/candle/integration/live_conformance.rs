@@ -2,16 +2,16 @@
 
 use std::{path::PathBuf, sync::OnceLock, time::Duration};
 
-use rig::Model;
-use rig::agent::test_utils::{
+use riglite::Model;
+use riglite::agent::test_utils::{
     buffered_streaming_text_parity, cancellation_and_max_turns, complex_tool_arguments,
     hook_rewrites_and_request_patch, invalid_tool_recovery, optional_argument, parallel_tools,
     sequential_tools, streaming_structured_after_tool, streaming_tool, structured_after_tool,
     structured_extraction, tool_output_serialization, zero_argument_tool,
 };
-use rig::completion::CompletionRequest;
-use rig::providers::candle::extension::{CandleExt, CandleExtras};
-use rig::providers::candle::{CandleModel, Generation, ModelArtifacts, ModelData};
+use riglite::completion::CompletionRequest;
+use riglite::providers::candle::extension::{CandleExt, CandleExtras};
+use riglite::providers::candle::{CandleModel, Generation, ModelArtifacts, ModelData};
 
 static MODEL: OnceLock<Result<CandleModel, String>> = OnceLock::new();
 
@@ -54,7 +54,7 @@ fn model() -> Result<Model<Generation, CandleModel>, Box<dyn std::error::Error +
         .map_err(Into::into)
 }
 
-fn print_report(report: &rig::agent::test_utils::ScenarioReport) {
+fn print_report(report: &riglite::agent::test_utils::ScenarioReport) {
     let seconds = report.duration.as_secs_f64();
     let throughput = if seconds > 0.0 {
         report.generated_tokens as f64 / seconds
@@ -238,7 +238,7 @@ async fn pinned_qwen3_model_contract() -> Result<(), Box<dyn std::error::Error +
 
     let choices = tokio::time::timeout(
         Duration::from_secs(900),
-        rig::agent::test_utils::tool_choice_modes(model()?, |request| request),
+        riglite::agent::test_utils::tool_choice_modes(model()?, |request| request),
     )
     .await??;
     print_report(&choices);

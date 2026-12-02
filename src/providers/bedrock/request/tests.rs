@@ -41,7 +41,7 @@ fn encoded(wire: &Converse, request: CompletionRequest, mode: Mode) -> Value {
 /// it calls.
 fn sent_on(wire: &Converse, history: Vec<Message>) -> Value {
     let mut request = CompletionRequest::new("next");
-    request.tools = rig::test_utils::history_suite::tools_of(&history);
+    request.tools = riglite::test_utils::history_suite::tools_of(&history);
     request.chat_history = history.into_iter().map(Into::into).collect();
     encoded(wire, request, Mode::Unary)
 }
@@ -305,7 +305,7 @@ fn a_message_checkpoint_after_reasoning_is_reported_not_skipped() {
             let mut request = CompletionRequest::from(history.clone())
                 .cache(CacheRetention::Short)
                 .on_unsupported(policy);
-            request.tools = rig::test_utils::history_suite::tools_of(&history);
+            request.tools = riglite::test_utils::history_suite::tools_of(&history);
             request
         };
         let prepared =

@@ -7,7 +7,7 @@ use redis::{
     aio::MultiplexedConnection,
     vector_sets::{VAddOptions, VSimOptions, VectorAddInput, VectorSimilaritySearchInput},
 };
-use rig::{
+use riglite::{
     operation::Embedding,
     prelude::*,
     providers::openai::{self, OpenAI},

@@ -3,8 +3,8 @@
 //! Run it to see the model answer from the supplied in-memory facts.
 
 use anyhow::Result;
-use rig::agent::AgentBuilder;
-use rig::providers::cohere::{COMMAND_A_03_2025, Cohere};
+use riglite::agent::AgentBuilder;
+use riglite::providers::cohere::{COMMAND_A_03_2025, Cohere};
 
 const CONTEXT_DOCS: [&str; 3] = [
     "Definition of a *flurbo*: A flurbo is a green alien that lives on cold planets.",

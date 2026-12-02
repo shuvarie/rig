@@ -6,13 +6,13 @@
 //! streaming call, before the stream is consumed. Requires `ANTHROPIC_API_KEY`.
 
 use anyhow::{Context, Result};
-use rig::http_client::{
+use riglite::http_client::{
     DynHttpClient, Exchange, HeaderMap, HeaderValue, HttpMiddleware, ReqwestClient,
 };
-use rig::prelude::*;
-use rig::providers::anthropic;
-use rig::providers::anthropic::wire::AnthropicConfig;
-use rig::wasm_compat::WasmBoxedFuture;
+use riglite::prelude::*;
+use riglite::providers::anthropic;
+use riglite::providers::anthropic::wire::AnthropicConfig;
+use riglite::wasm_compat::WasmBoxedFuture;
 
 /// Adds a beta header to every outgoing request and prints the wire traffic
 /// the semantic layer never shows: the serialized body and the response's
@@ -24,7 +24,7 @@ impl HttpMiddleware for WireLogger {
         &'a self,
         _exchange: Exchange<'a>,
         headers: &'a mut HeaderMap,
-    ) -> WasmBoxedFuture<'a, rig::http_client::Result<()>> {
+    ) -> WasmBoxedFuture<'a, riglite::http_client::Result<()>> {
         Box::pin(async move {
             headers.insert(
                 "anthropic-beta",
@@ -39,7 +39,7 @@ impl HttpMiddleware for WireLogger {
         exchange: Exchange<'a>,
         _headers: &'a HeaderMap,
         body: bytes::Bytes,
-    ) -> WasmBoxedFuture<'a, rig::http_client::Result<bytes::Bytes>> {
+    ) -> WasmBoxedFuture<'a, riglite::http_client::Result<bytes::Bytes>> {
         Box::pin(async move {
             let Exchange { method, uri, .. } = exchange;
             println!("→ {method} {uri} ({} byte payload)", body.len());
@@ -52,7 +52,7 @@ impl HttpMiddleware for WireLogger {
         _exchange: Exchange<'a>,
         status: http::StatusCode,
         headers: &'a HeaderMap,
-    ) -> WasmBoxedFuture<'a, rig::http_client::Result<()>> {
+    ) -> WasmBoxedFuture<'a, riglite::http_client::Result<()>> {
         Box::pin(async move {
             // Runs before any of the (possibly streaming) body is consumed.
             let request_id = headers

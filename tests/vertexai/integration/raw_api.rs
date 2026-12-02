@@ -1,10 +1,10 @@
 use google_cloud_aiplatform_v1::model::GenerateContentResponse;
-use rig::Model;
-use rig::completion::{CompletionRequest, CompletionResponse};
-use rig::driver::{Exchange, Opened, Opening, Transport};
-use rig::error::ProviderError;
-use rig::message::AssistantContent;
-use rig::providers::vertexai::completion::{GEMINI_2_5_FLASH, GenerateContent, rest_chunk};
+use riglite::Model;
+use riglite::completion::{CompletionRequest, CompletionResponse};
+use riglite::driver::{Exchange, Opened, Opening, Transport};
+use riglite::error::ProviderError;
+use riglite::message::AssistantContent;
+use riglite::providers::vertexai::completion::{GEMINI_2_5_FLASH, GenerateContent, rest_chunk};
 
 /// Answers with one stored reply instead of calling Vertex AI.
 #[derive(Clone)]
@@ -15,7 +15,7 @@ impl Transport<GenerateContent> for Stored {
         &self,
         _payload: google_cloud_aiplatform_v1::model::GenerateContentRequest,
         _exchange: Exchange,
-    ) -> Opening<rig::providers::gemini::streaming::GenerateContentChunk> {
+    ) -> Opening<riglite::providers::gemini::streaming::GenerateContentChunk> {
         Opening::ready(Opened::new(futures::stream::iter([rest_chunk(&self.0)])))
     }
 }

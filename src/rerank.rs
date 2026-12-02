@@ -1,12 +1,12 @@
 //! Provider-agnostic reranking abstractions.
 //!
 //! Reranking models reorder a list of documents by relevance to a query.
-//! A [`Model`](rig::driver::Model) over a rerank wire calls one, and
+//! A [`Model`](riglite::driver::Model) over a rerank wire calls one, and
 //! [`RerankResponse`] carries both the scored results and token usage.
 //!
 //! ```no_run
-//! use rig::DynModel;
-//! use rig::operation::{Rerank, RerankRequest};
+//! use riglite::DynModel;
+//! use riglite::operation::{Rerank, RerankRequest};
 //!
 //! # async fn example(model: &DynModel<Rerank>) -> Result<(), Box<dyn std::error::Error>> {
 //! let request = RerankRequest {

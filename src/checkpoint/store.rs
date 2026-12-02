@@ -28,8 +28,8 @@ pub enum CheckpointError {
 /// natively, and on browser wasm neither they nor the store need be.
 ///
 /// ```
-/// use rig::agent::AgentRun;
-/// use rig::checkpoint::{Checkpoint, CheckpointStore, MemoryCheckpoints};
+/// use riglite::agent::AgentRun;
+/// use riglite::checkpoint::{Checkpoint, CheckpointStore, MemoryCheckpoints};
 ///
 /// # async fn run() -> Result<(), Box<dyn std::error::Error>> {
 /// let store = MemoryCheckpoints::new();

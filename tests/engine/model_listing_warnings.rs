@@ -12,7 +12,7 @@
 //! while the capture is live — a silenced callsite would make them pass while
 //! covering nothing. `common::tracing_capture` proves liveness on every call
 //! rather than leaving it to this binary's isolation; see
-//! `rig::test_utils::scoped_tracing_subscriber_guard` for why that is not
+//! `riglite::test_utils::scoped_tracing_subscriber_guard` for why that is not
 //! something the isolation guard alone can promise.
 
 #![allow(clippy::expect_used)]
@@ -20,8 +20,8 @@
 #[path = "../common/tracing_capture.rs"]
 mod tracing_capture;
 
-use rig::providers::anthropic;
-use rig::test_utils::{MockHttpResponse, SequencedHttpClient};
+use riglite::providers::anthropic;
+use riglite::test_utils::{MockHttpResponse, SequencedHttpClient};
 
 const CEILING_WARNING: &str = "hit its page ceiling";
 const REPEATED_CURSOR_WARNING: &str = "repeated its pagination cursor";

@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use rig::tool::{Tool, ToolContext};
+use riglite::tool::{Tool, ToolContext};
 use serde::Deserialize;
 use serde_json::json;
 

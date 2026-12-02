@@ -206,7 +206,7 @@ fn retrieved_tool_schemas_use_canonical_name() {
 
     impl Tool for RetrievedTool {
         const NAME: &'static str = "retrieved";
-        type Error = rig::tool::ToolExecutionError;
+        type Error = riglite::tool::ToolExecutionError;
         type Args = serde_json::Value;
         type Output = String;
 
@@ -361,7 +361,7 @@ async fn json_shaped_string_output_stays_literal_text_through_dispatch() {
 
     impl Tool for JsonShapedStringTool {
         const NAME: &'static str = "json_shaped_string";
-        type Error = rig::tool::ToolExecutionError;
+        type Error = riglite::tool::ToolExecutionError;
         type Args = serde_json::Value;
         type Output = String;
 

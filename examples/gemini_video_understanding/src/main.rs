@@ -3,10 +3,10 @@
 //! Run it to see a single prompt combine text instructions with a video URL input.
 
 use anyhow::Result;
-use rig::message::{Message, UserContent, Video};
-use rig::prelude::*;
-use rig::providers::gemini::extension::{CandidateCount, GeminiOptions};
-use rig::providers::gemini::{self, Gemini};
+use riglite::message::{Message, UserContent, Video};
+use riglite::prelude::*;
+use riglite::providers::gemini::extension::{CandidateCount, GeminiOptions};
+use riglite::providers::gemini::{self, Gemini};
 use serde_json::json;
 
 const MODEL: &str = gemini::completion::GEMINI_2_5_PRO_EXP_03_25;
@@ -17,7 +17,7 @@ fn build_video_prompt() -> Result<Message> {
         content: vec![
             UserContent::text("Summarize the video."),
             UserContent::Video(Video {
-                data: rig::message::DocumentSourceKind::Url(VIDEO_URL.to_string()),
+                data: riglite::message::DocumentSourceKind::Url(VIDEO_URL.to_string()),
                 media_type: None,
                 additional_params: Some(json!({ "video_metadata": { "fps": 0.2 } })),
             }),

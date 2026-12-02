@@ -8,9 +8,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use rig::catalog::Catalog;
-use rig::completion::{ExtensionOptions, ProviderExtension};
-use rig::providers;
+use riglite::catalog::Catalog;
+use riglite::completion::{ExtensionOptions, ProviderExtension};
+use riglite::providers;
 
 /// `P`'s key. It compiles only when `P`'s options name `P` back
 /// ([`ExtensionOptions::Ext`]), so every marker listed here, which the
@@ -126,25 +126,25 @@ fn extension_keys() -> Vec<(&'static str, &'static str, &'static str)> {
     #[cfg(feature = "bedrock")]
     keys.push((
         "src/providers/bedrock",
-        key::<rig::providers::bedrock::extension::BedrockExt>(),
+        key::<riglite::providers::bedrock::extension::BedrockExt>(),
         "aws_bedrock",
     ));
     #[cfg(feature = "candle")]
     keys.push((
         "src/providers/candle",
-        key::<rig::providers::candle::extension::CandleExt>(),
+        key::<riglite::providers::candle::extension::CandleExt>(),
         "candle",
     ));
     #[cfg(feature = "gemini-grpc")]
     keys.push((
         "src/providers/gemini_grpc",
-        key::<rig::providers::gemini_grpc::extension::GeminiGrpcExt>(),
+        key::<riglite::providers::gemini_grpc::extension::GeminiGrpcExt>(),
         "gemini-grpc",
     ));
     #[cfg(feature = "vertexai")]
     keys.push((
         "src/providers/vertexai",
-        key::<rig::providers::vertexai::extension::VertexExt>(),
+        key::<riglite::providers::vertexai::extension::VertexExt>(),
         "vertexai",
     ));
     keys

@@ -6,15 +6,15 @@
 
 #![allow(clippy::expect_used)]
 
-use rig::completion::CompletionRequest;
-use rig::error::EncodeError;
-use rig::message::{CallId, Reasoning, ToolCall, ToolFunction, ToolName};
-use rig::providers::candle::{
+use riglite::completion::CompletionRequest;
+use riglite::error::EncodeError;
+use riglite::message::{CallId, Reasoning, ToolCall, ToolFunction, ToolName};
+use riglite::providers::candle::{
     CandleCompletionResponse, CandleFrame, ConversationProtocol,
     FinishReason as CandleFinishReason, Generation, GenerationEvent,
 };
-use rig::test_utils::history_suite::{Ending, HistoryFixture, Rng, Shape, replies};
-use rig::wire::{Mode, Wire};
+use riglite::test_utils::history_suite::{Ending, HistoryFixture, Rng, Shape, replies};
+use riglite::wire::{Mode, Wire};
 use serde_json::Value;
 
 struct CandleHistory;
@@ -160,7 +160,7 @@ impl HistoryFixture for CandleHistory {
     }
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "candle",
     fixture: CandleHistory,
 }

@@ -1,7 +1,7 @@
 //! Migrated from `examples/transcription.rs`.
 
-use rig::providers::huggingface;
-use rig::transcription::TranscriptionRequestBuilder;
+use riglite::providers::huggingface;
+use riglite::transcription::TranscriptionRequestBuilder;
 
 use crate::support::{AUDIO_FIXTURE_PATH, assert_nonempty_response};
 

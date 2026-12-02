@@ -2,7 +2,7 @@
 //! Requires `COHERE_API_KEY` and the `derive` feature.
 //! Run it to see a semantic query retrieve the closest matching document.
 
-use rig::{
+use riglite::{
     Embed,
     embeddings::EmbeddingsBuilder,
     providers::cohere::{self, Cohere},
@@ -25,8 +25,8 @@ struct WordDefinition {
 impl Embed for WordDefinition {
     fn embed(
         &self,
-        embedder: &mut rig::embeddings::TextEmbedder,
-    ) -> Result<(), rig::embeddings::embed::EmbedError> {
+        embedder: &mut riglite::embeddings::TextEmbedder,
+    ) -> Result<(), riglite::embeddings::embed::EmbedError> {
         Embed::embed(&self.definitions, embedder)?;
         Ok(())
     }

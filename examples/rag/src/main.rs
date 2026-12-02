@@ -1,10 +1,10 @@
 //! Answers from documents found by vector search. Uses OpenAI
 //! (`OPENAI_API_KEY`), or with the argument `ollama` a local Ollama server.
 
-use rig::prelude::*;
-use rig::providers::ollama::Ollama;
-use rig::providers::openai::{self, OpenAI};
-use rig::{
+use riglite::prelude::*;
+use riglite::providers::ollama::Ollama;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::{
     Embed, embeddings::EmbeddingsBuilder, vector_store::in_memory_store::InMemoryVectorStore,
 };
 use serde::Serialize;
@@ -23,8 +23,8 @@ struct WordDefinition {
 impl Embed for WordDefinition {
     fn embed(
         &self,
-        embedder: &mut rig::embeddings::TextEmbedder,
-    ) -> Result<(), rig::embeddings::embed::EmbedError> {
+        embedder: &mut riglite::embeddings::TextEmbedder,
+    ) -> Result<(), riglite::embeddings::embed::EmbedError> {
         Embed::embed(&self.definitions, embedder)?;
         Ok(())
     }

@@ -6,7 +6,7 @@
 //! [`ToolExecutionError`] messages are model-visible.
 //!
 //! ```
-//! use rig::agent::tool::ToolOutput;
+//! use riglite::agent::tool::ToolOutput;
 //! let output = ToolOutput::text("Search complete.");
 //! assert_eq!(output.as_content().len(), 1);
 //! ```

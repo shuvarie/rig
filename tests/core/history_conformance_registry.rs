@@ -1,5 +1,5 @@
 //! Workspace registry for the history conformance suite: every wire in
-//! [`HISTORY_WIRES`](rig::test_utils::history_suite::HISTORY_WIRES)
+//! [`HISTORY_WIRES`](riglite::test_utils::history_suite::HISTORY_WIRES)
 //! must expand `history_conformance_suite!`, or CI fails. Suites compiled
 //! into this binary are linked through
 //! [`SUITE_WIRES`](super::history_conformance::SUITE_WIRES); the ones that
@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use rig::test_utils::history_suite::{HISTORY_WIRES, TESTS};
+use riglite::test_utils::history_suite::{HISTORY_WIRES, TESTS};
 
 use super::history_conformance;
 
@@ -144,7 +144,7 @@ fn every_named_finding_test_exists() {
 /// `anthropic_<dialect>`, and `anthropic` for Anthropic itself.
 #[test]
 fn every_messages_dialect_has_a_history_suite() {
-    let missing: Vec<String> = rig::providers::anthropic::wire::all()
+    let missing: Vec<String> = riglite::providers::anthropic::wire::all()
         .map(|dialect| match dialect.name {
             "anthropic" => "anthropic".to_owned(),
             name => format!("anthropic_{name}"),

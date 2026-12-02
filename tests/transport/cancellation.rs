@@ -3,8 +3,8 @@
 
 use bytes::Bytes;
 use futures::FutureExt;
-use rig::http_client::reqwest_client::ReqwestClient;
-use rig::http_client::{HttpClientExt, NoBody, Request};
+use riglite::http_client::reqwest_client::ReqwestClient;
+use riglite::http_client::{HttpClientExt, NoBody, Request};
 use std::{
     io::{Read, Write},
     net::TcpListener,
@@ -13,8 +13,11 @@ use std::{
 };
 
 fn block_on<F: std::future::Future>(future: F) -> F::Output {
-    futures::executor::block_on(rig::wasm_compat::timeout(Duration::from_secs(10), future))
-        .expect("operation reached its deadline")
+    futures::executor::block_on(riglite::wasm_compat::timeout(
+        Duration::from_secs(10),
+        future,
+    ))
+    .expect("operation reached its deadline")
 }
 
 /// Hold the response open until the client releases it. The server deadline
@@ -123,7 +126,7 @@ fn the_supplied_timeout_releases_a_pending_request() {
         .err()
         .expect("request times out");
     match error {
-        rig::http_client::Error::Transient(error) => assert!(
+        riglite::http_client::Error::Transient(error) => assert!(
             error
                 .downcast_ref::<reqwest::Error>()
                 .is_some_and(reqwest::Error::is_timeout),
@@ -220,7 +223,7 @@ fn a_host_runtime_allows_body_drop_from_a_foreign_executor() {
     );
     let request = Request::builder().uri(url).body(NoBody).expect("request");
     let response = runtime
-        .block_on(rig::wasm_compat::timeout(
+        .block_on(riglite::wasm_compat::timeout(
             Duration::from_secs(10),
             client.send::<_, Bytes>(request),
         ))
@@ -249,7 +252,7 @@ fn host_runtime_shutdown_releases_io_and_late_body_polling_returns_an_error() {
     );
     let request = Request::builder().uri(url).body(NoBody).expect("request");
     let response = runtime
-        .block_on(rig::wasm_compat::timeout(
+        .block_on(riglite::wasm_compat::timeout(
             Duration::from_secs(10),
             client.send::<_, Bytes>(request),
         ))

@@ -3,9 +3,9 @@
 //! Run it to see one agent produce a value that the next agent transforms.
 
 use anyhow::Result;
-use rig::operation::Completion;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::operation::Completion;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 const INPUT_PROMPT: &str = "Please generate a single whole integer that is 0 or 1";
 const RNG_PREAMBLE: &str =
@@ -13,11 +13,11 @@ const RNG_PREAMBLE: &str =
 const ADDER_PREAMBLE: &str =
     "Add 1000 to the number you receive, unless it is 0. Return only the final number.";
 
-fn build_rng_agent(model: impl Into<DynModel<Completion>>) -> rig::agent::Agent {
+fn build_rng_agent(model: impl Into<DynModel<Completion>>) -> riglite::agent::Agent {
     AgentBuilder::new(model).preamble(RNG_PREAMBLE).build()
 }
 
-fn build_adder_agent(model: impl Into<DynModel<Completion>>) -> rig::agent::Agent {
+fn build_adder_agent(model: impl Into<DynModel<Completion>>) -> riglite::agent::Agent {
     AgentBuilder::new(model).preamble(ADDER_PREAMBLE).build()
 }
 

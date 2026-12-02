@@ -1,9 +1,9 @@
 //! Audio transcription requests, normalized responses, and model interfaces.
 //!
 //! ```no_run
-//! use rig::DynModel;
-//! use rig::operation::Transcription;
-//! use rig::transcription::TranscriptionRequestBuilder;
+//! use riglite::DynModel;
+//! use riglite::operation::Transcription;
+//! use riglite::transcription::TranscriptionRequestBuilder;
 //!
 //! # async fn example(model: DynModel<Transcription>) -> Result<(), Box<dyn std::error::Error>> {
 //! let request = TranscriptionRequestBuilder::from_file("audio.wav")?.build();

@@ -1,6 +1,6 @@
 //! Moonshot agent completion smoke test.
 
-use rig::providers::moonshot;
+use riglite::providers::moonshot;
 
 use crate::support::{BASIC_PREAMBLE, BASIC_PROMPT, assert_nonempty_response};
 
@@ -8,7 +8,7 @@ use crate::support::{BASIC_PREAMBLE, BASIC_PROMPT, assert_nonempty_response};
 #[ignore = "requires MOONSHOT_API_KEY"]
 async fn completion_smoke() {
     let client = moonshot::from_env().expect("MOONSHOT_API_KEY should be set");
-    let agent = rig::AgentBuilder::new(client.completion(moonshot::KIMI_K3))
+    let agent = riglite::AgentBuilder::new(client.completion(moonshot::KIMI_K3))
         .preamble(BASIC_PREAMBLE)
         .temperature(0.5)
         .max_tokens(1024)

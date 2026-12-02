@@ -7,9 +7,9 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use rig::agent::run::RunEvent;
-use rig::message::AssistantContent;
-use rig::streaming::{PartKind, StreamEvent, parse_partial_arguments};
+use riglite::agent::run::RunEvent;
+use riglite::message::AssistantContent;
+use riglite::streaming::{PartKind, StreamEvent, parse_partial_arguments};
 use serde_json::Value;
 
 /// One tool call as it streamed.

@@ -1,13 +1,13 @@
 //! Candle's typed request options and reply extras: the sampler settings
 //! with no portable [`GenerationOptions`] form, over the model's
-//! [`GenerationConfig`](rig::providers::candle::GenerationConfig) defaults, and the local
+//! [`GenerationConfig`](riglite::providers::candle::GenerationConfig) defaults, and the local
 //! generation record each reply carries.
 //!
-//! [`GenerationOptions`]: rig::completion::GenerationOptions
+//! [`GenerationOptions`]: riglite::completion::GenerationOptions
 //!
 //! ```
-//! use rig::providers::candle::extension::{CandleOptions};
-//! use rig::completion::CompletionRequest;
+//! use riglite::providers::candle::extension::{CandleOptions};
+//! use riglite::completion::CompletionRequest;
 //!
 //! let options = CandleOptions::default().top_k(40).repeat_penalty(1.2);
 //! let request = CompletionRequest::new("hi").provider_option(options);
@@ -80,7 +80,7 @@ pub struct CandleShared {
 }
 
 /// The local generation record of a reply, the fields of
-/// [`CandleCompletionResponse`](rig::providers::candle::CandleCompletionResponse). A field
+/// [`CandleCompletionResponse`](riglite::providers::candle::CandleCompletionResponse). A field
 /// the record does not carry is `None`.
 #[non_exhaustive]
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]

@@ -1,8 +1,8 @@
 //! MiniMax speech and voice-cloning smoke tests.
 
-use rig::audio_generation::AudioGenerationRequestBuilder;
-use rig::providers::minimax;
-use rig::providers::minimax::voice_clone::{CloneAudio, VoiceClone};
+use riglite::audio_generation::AudioGenerationRequestBuilder;
+use riglite::providers::minimax;
+use riglite::providers::minimax::voice_clone::{CloneAudio, VoiceClone};
 
 use crate::support::{AUDIO_TEXT, assert_nonempty_bytes};
 

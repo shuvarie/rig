@@ -12,7 +12,7 @@
 //! test still reports green while covering nothing.
 //!
 //! [`captured_logs`] packages the defence described on
-//! `rig::test_utils::scoped_tracing_subscriber_guard`, so the safe
+//! `riglite::test_utils::scoped_tracing_subscriber_guard`, so the safe
 //! sequence is the one you get by default rather than one each caller
 //! reassembles.
 
@@ -60,9 +60,9 @@ where
     );
 
     // Scoped-subscriber tests must not run concurrently.
-    let _isolation = rig::test_utils::scoped_tracing_subscriber_guard().await;
+    let _isolation = riglite::test_utils::scoped_tracing_subscriber_guard().await;
 
-    let capture = rig::test_utils::TraceCapture::default();
+    let capture = riglite::test_utils::TraceCapture::default();
     let _default = tracing::subscriber::set_default(capture.subscriber());
     let drain = || {
         let logs = capture.warnings().join("\n");

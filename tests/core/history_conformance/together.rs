@@ -1,6 +1,6 @@
 //! Together AI: text and a tool call.
 
-use rig::providers::openai::wire::TOGETHER;
+use riglite::providers::openai::wire::TOGETHER;
 use serde_json::{Value, json};
 
 use super::chat::{ChatHistory, call, call_deltas};
@@ -29,7 +29,7 @@ pub const FIXTURE: ChatHistory = ChatHistory {
     has_items: true,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "together",
     fixture: FIXTURE,
 }

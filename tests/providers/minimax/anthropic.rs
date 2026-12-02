@@ -1,6 +1,6 @@
 //! MiniMax Anthropic-compatible completion smoke test.
 
-use rig::providers::minimax;
+use riglite::providers::minimax;
 
 use crate::support::assert_completion_smoke;
 

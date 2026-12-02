@@ -8,8 +8,8 @@
 //! without it the API rejects the request.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::anthropic::extension::{AnthropicOptions, InferenceGeo};
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::anthropic::extension::{AnthropicOptions, InferenceGeo};
 //!
 //! let options = AnthropicOptions::default()
 //!     .metadata_user_id("user-7")

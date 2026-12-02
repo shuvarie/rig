@@ -5,7 +5,7 @@
 //! the late `response.done` filter, accumulator replay, and what a session does
 //! after a fatal event. None of that involves a socket, so none of it is tested
 //! through one — the session takes a
-//! [`WebSocketConnection`](rig::ws_client::WebSocketConnection) and the
+//! [`WebSocketConnection`](riglite::ws_client::WebSocketConnection) and the
 //! script supplies the frames. The real backend is exercised end-to-end in
 //! `rig-tungstenite`'s own suite.
 
@@ -15,8 +15,8 @@
 #[path = "../common/websocket_script.rs"]
 mod websocket_script;
 
-use rig::completion::CompletionRequest;
-use rig::completion::{AssistantContent, FinishReason};
+use riglite::completion::CompletionRequest;
+use riglite::completion::{AssistantContent, FinishReason};
 use serde_json::json;
 use std::time::Duration;
 use websocket_script::{Script, session, session_with_timeout, test_client};
@@ -24,7 +24,7 @@ use websocket_script::{Script, session, session_with_timeout, test_client};
 /// The terminal body every turn ends on unless a test needs another shape.
 /// The provider's own terminal response object, read back off `raw`: the
 /// session's `completion` folds it, and the document survives verbatim.
-fn raw_response(response: rig::completion::CompletionResponse) -> serde_json::Value {
+fn raw_response(response: riglite::completion::CompletionResponse) -> serde_json::Value {
     response.raw
 }
 
@@ -74,8 +74,8 @@ fn assert_response_create(payload: &str) {
 #[tokio::test]
 async fn websocket_serializes_input_and_output_cap_last() -> anyhow::Result<()> {
     use anyhow::Context;
-    use rig::completion::{GenerationOptions, OnUnsupported};
-    use rig::providers::openai::responses_api::websocket::ResponsesWebSocketCreateOptions;
+    use riglite::completion::{GenerationOptions, OnUnsupported};
+    use riglite::providers::openai::responses_api::websocket::ResponsesWebSocketCreateOptions;
 
     for generate in [None, Some(false)] {
         for cap in [None, Some(73)] {
@@ -132,7 +132,7 @@ async fn websocket_serializes_input_and_output_cap_last() -> anyhow::Result<()> 
 #[tokio::test]
 async fn explicit_warmup_handles_empty_and_conflicting_raw_parameters() -> anyhow::Result<()> {
     use anyhow::Context;
-    use rig::providers::openai::responses_api::websocket::ResponsesWebSocketCreateOptions;
+    use riglite::providers::openai::responses_api::websocket::ResponsesWebSocketCreateOptions;
 
     for raw in [None, Some(json!(null)), Some(json!({"generate": true}))] {
         let script = Script::turn([]);
@@ -171,7 +171,7 @@ async fn event_timeout_rejects_reuse_and_allows_close() {
         .await
         .expect_err("next_event should time out");
     assert!(
-        matches!(error, rig::error::ProviderError::Stalled(_)) && error.is_retryable(),
+        matches!(error, riglite::error::ProviderError::Stalled(_)) && error.is_retryable(),
         "expected a retryable stall, got {error}"
     );
 
@@ -210,7 +210,7 @@ async fn pings_do_not_hold_off_the_event_timeout() {
         .expect("pings must not hold the wait open")
         .expect_err("next_event should time out");
     assert!(
-        matches!(error, rig::error::ProviderError::Stalled(after) if after == timeout),
+        matches!(error, riglite::error::ProviderError::Stalled(after) if after == timeout),
         "expected a stall, got {error}"
     );
 }
@@ -500,9 +500,9 @@ fn ws_messages_from_sse_frames<'a>(
 /// skipped, usage and finish reason taken from the terminal.
 #[tokio::test]
 async fn websocket_conformance_replays_sse_fixture_frames() {
-    let fixture = rig::test_utils::streaming_conformance::fixtures::openai_responses::fixture();
+    let fixture = riglite::test_utils::streaming_conformance::fixtures::openai_responses::fixture();
     // The shared fixture scripts byte frames; re-wrap them as ws messages.
-    let byte_frame = |frame: &rig::test_utils::streaming_conformance::WireInput| {
+    let byte_frame = |frame: &riglite::test_utils::streaming_conformance::WireInput| {
         frame
             .as_bytes()
             .cloned()

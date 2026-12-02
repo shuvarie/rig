@@ -8,15 +8,15 @@
 
 #![allow(clippy::expect_used)]
 
-use rig::completion::{CompletionRequest, FinishReason};
-use rig::driver::{Exchange, Model, Opened, Opening, Transport};
-use rig::error::ProviderError;
-use rig::message::{CallId, ToolCall, ToolFunction, ToolName};
-use rig::providers::candle::{
+use riglite::completion::{CompletionRequest, FinishReason};
+use riglite::driver::{Exchange, Model, Opened, Opening, Transport};
+use riglite::error::ProviderError;
+use riglite::message::{CallId, ToolCall, ToolFunction, ToolName};
+use riglite::providers::candle::{
     CandleCompletionResponse, CandleFrame, ConversationProtocol,
     FinishReason as CandleFinishReason, Generation, GenerationEvent,
 };
-use rig::test_utils::streaming_conformance::{
+use riglite::test_utils::streaming_conformance::{
     ProviderWireFixture, WireDriver, event_frame, fixtures::drain,
 };
 
@@ -29,7 +29,7 @@ struct Scripted(std::sync::Arc<std::sync::Mutex<Vec<Result<CandleEvent, Provider
 impl Transport<Generation> for Scripted {
     fn send(
         &self,
-        _request: rig::providers::candle::CandleRequest,
+        _request: riglite::providers::candle::CandleRequest,
         _exchange: Exchange,
     ) -> Opening<CandleFrame> {
         let events = match self.0.lock() {
@@ -137,7 +137,7 @@ fn fixture() -> ProviderWireFixture {
     }
 }
 
-rig::streaming_conformance_suite! {
+riglite::streaming_conformance_suite! {
     provider: "candle",
     fixture: fixture(),
     // Typed local wire: no malformed/unknown/defective shapes exist,
@@ -159,7 +159,7 @@ const SUITE_FAMILIES: &[&str] = &[WIRE_FAMILY];
 fn suite_families_are_registered_wire_families() {
     for family in SUITE_FAMILIES {
         assert!(
-            rig::test_utils::streaming_conformance::WIRE_FAMILIES.contains(family),
+            riglite::test_utils::streaming_conformance::WIRE_FAMILIES.contains(family),
             "suite names wire family {family:?}, absent from WIRE_FAMILIES"
         );
     }

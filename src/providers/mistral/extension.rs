@@ -2,8 +2,8 @@
 //! (<https://docs.mistral.ai/api/endpoint/chat>).
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::mistral::extension::{MistralOptions, PromptMode};
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::mistral::extension::{MistralOptions, PromptMode};
 //!
 //! let options = MistralOptions::new().prompt_mode(PromptMode::Reasoning).safe_prompt(true);
 //! let request = CompletionRequest::new("hi").provider_option(options);

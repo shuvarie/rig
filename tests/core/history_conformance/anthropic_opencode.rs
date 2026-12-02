@@ -1,7 +1,7 @@
 //! The OpenCode Zen dialect of the Messages wire's history suite, on the
 //! Claude models it relays.
 
-use rig::providers::anthropic::wire::OPENCODE;
+use riglite::providers::anthropic::wire::OPENCODE;
 
 use super::anthropic::MessagesHistory;
 
@@ -14,7 +14,7 @@ pub const OPENCODE_MESSAGES_HISTORY: MessagesHistory = MessagesHistory {
     hosted: false,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "anthropic_opencode",
     fixture: OPENCODE_MESSAGES_HISTORY,
 }

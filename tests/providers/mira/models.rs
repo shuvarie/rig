@@ -1,6 +1,6 @@
 //! Migrated from `examples/agent_with_mira.rs`.
 
-use rig::providers::mira;
+use riglite::providers::mira;
 
 #[tokio::test]
 #[ignore = "requires MIRA_API_KEY"]

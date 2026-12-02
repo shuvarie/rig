@@ -2,9 +2,9 @@
 //! its owner to take.
 //!
 //! ```
-//! use rig::effect::{EffectId, EffectKind, Answered, tool_key};
-//! use rig::serve::{DispatchContext, RecordBuffer, Recorder};
-//! use rig::tool::ToolResult;
+//! use riglite::effect::{EffectId, EffectKind, Answered, tool_key};
+//! use riglite::serve::{DispatchContext, RecordBuffer, Recorder};
+//! use riglite::tool::ToolResult;
 //!
 //! let buffer = RecordBuffer::new();
 //! let id = EffectId::from_raw(1);

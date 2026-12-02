@@ -1,16 +1,16 @@
 //! Live Bedrock Anthropic adaptive-thinking regression tests.
 
 use futures::StreamExt;
-use rig::agent::agent::AgentBuilder;
-use rig::completion::AssistantContent;
-use rig::streaming::StreamEvent;
+use riglite::agent::agent::AgentBuilder;
+use riglite::completion::AssistantContent;
+use riglite::streaming::StreamEvent;
 use serde_json::json;
 
 use super::{
     anthropic_adaptive_model, anthropic_signature_only_model, client,
     support::{ALPHA_SIGNAL_OUTPUT, AlphaSignal, assert_contains_all_case_insensitive},
 };
-use rig::completion::CompletionRequest;
+use riglite::completion::CompletionRequest;
 
 fn adaptive_thinking_params() -> serde_json::Value {
     json!({
@@ -27,7 +27,7 @@ async fn adaptive_thinking_prompt_caching_tool_roundtrip_regression() {
     // The second request carries the checkpoint after the reasoning turn,
     // which the default policy would refuse on a model not known to take it.
     let agent = AgentBuilder::new(model)
-        .cache(rig::completion::CacheRetention::Short)
+        .cache(riglite::completion::CacheRetention::Short)
         .preamble(
             "You must call tools when the user asks for their result. \
              After a tool result is available, answer with the exact result.",
@@ -63,7 +63,7 @@ async fn streaming_emits_signature_only_adaptive_reasoning_regression() {
     let mut signature_only_chunks = 0;
 
     while let Some(item) = stream.next().await {
-        if let rig::streaming::Item::Event(StreamEvent::End {
+        if let riglite::streaming::Item::Event(StreamEvent::End {
             content: content @ AssistantContent::Reasoning(_),
             ..
         }) = item.expect("adaptive-thinking Bedrock stream item should succeed")

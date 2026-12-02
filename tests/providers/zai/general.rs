@@ -1,6 +1,6 @@
 //! Z.AI general OpenAI-compatible completion smoke test.
 
-use rig::providers::zai;
+use riglite::providers::zai;
 
 use crate::support::assert_completion_smoke;
 use crate::zai::general_client;

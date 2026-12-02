@@ -23,8 +23,8 @@ pub fn estimate(history: &[Arc<Message>]) -> u64 {
 /// no tool result is left referring to a call that is gone.
 ///
 /// ```
-/// use rig::completion::Message;
-/// use rig::context::{Budget, TrimPlan, estimate};
+/// use riglite::completion::Message;
+/// use riglite::context::{Budget, TrimPlan, estimate};
 ///
 /// let history: Vec<_> = (0..40)
 ///     .map(|n| std::sync::Arc::new(Message::user(format!("message {n}"))))

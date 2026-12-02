@@ -10,13 +10,13 @@
 //! unknown-variant signal is the sub-frame `part.data` oneof decoding to
 //! `None`.
 
-use rig::completion::{CompletionRequest, FinishReason};
-use rig::driver::{Exchange, Model, Opened, Opening, Transport};
-use rig::error::ProviderError;
-use rig::providers::gemini::streaming::GenerateContentChunk;
-use rig::providers::gemini_grpc::completion::{GenerateContent, rest_chunk};
-use rig::providers::gemini_grpc::proto;
-use rig::test_utils::streaming_conformance::{
+use riglite::completion::{CompletionRequest, FinishReason};
+use riglite::driver::{Exchange, Model, Opened, Opening, Transport};
+use riglite::error::ProviderError;
+use riglite::providers::gemini::streaming::GenerateContentChunk;
+use riglite::providers::gemini_grpc::completion::{GenerateContent, rest_chunk};
+use riglite::providers::gemini_grpc::proto;
+use riglite::test_utils::streaming_conformance::{
     InterleavedReasoningFixture, ProviderWireFixture, WireDriver, WireInput, event_frame,
     fixtures::drain,
 };
@@ -193,7 +193,7 @@ fn fixture() -> ProviderWireFixture {
     }
 }
 
-rig::streaming_conformance_suite! {
+riglite::streaming_conformance_suite! {
     provider: "gemini_grpc",
     fixture: fixture(),
     manifest: [zero_usage_terminal, interleaved_reasoning],
@@ -213,7 +213,7 @@ const SUITE_FAMILIES: &[&str] = &[WIRE_FAMILY];
 fn suite_families_are_registered_wire_families() {
     for family in SUITE_FAMILIES {
         assert!(
-            rig::test_utils::streaming_conformance::WIRE_FAMILIES.contains(family),
+            riglite::test_utils::streaming_conformance::WIRE_FAMILIES.contains(family),
             "suite names wire family {family:?}, absent from WIRE_FAMILIES"
         );
     }

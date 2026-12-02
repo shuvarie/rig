@@ -3,10 +3,10 @@
 //! Run it to see the model use arithmetic tools instead of answering from scratch.
 
 use anyhow::Result;
-use rig::message::{EmptyToolName, ToolName};
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
-use rig::tool::{DynamicTool, ToolOutput};
+use riglite::message::{EmptyToolName, ToolName};
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::tool::{DynamicTool, ToolOutput};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -33,7 +33,7 @@ fn runtime_tools() -> Result<Vec<DynamicTool>, EmptyToolName> {
             |args| {
                 Box::pin(async move {
                     let args: OperationArgs = serde_json::from_value(args).map_err(|error| {
-                        rig::tool::ToolExecutionError::invalid_args(error.to_string())
+                        riglite::tool::ToolExecutionError::invalid_args(error.to_string())
                             .with_source(error)
                     })?;
                     Ok(ToolOutput::json(json!(args.x + args.y)))
@@ -47,7 +47,7 @@ fn runtime_tools() -> Result<Vec<DynamicTool>, EmptyToolName> {
             |args| {
                 Box::pin(async move {
                     let args: OperationArgs = serde_json::from_value(args).map_err(|error| {
-                        rig::tool::ToolExecutionError::invalid_args(error.to_string())
+                        riglite::tool::ToolExecutionError::invalid_args(error.to_string())
                             .with_source(error)
                     })?;
                     Ok(ToolOutput::json(json!(args.x - args.y)))

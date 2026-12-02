@@ -1,9 +1,9 @@
 //! Hyperbolic audio generation smoke test.
 
-use rig::providers::hyperbolic;
+use riglite::providers::hyperbolic;
 
 use crate::support::{AUDIO_TEXT, assert_nonempty_bytes};
-use rig::audio_generation::AudioGenerationRequestBuilder;
+use riglite::audio_generation::AudioGenerationRequestBuilder;
 
 #[tokio::test]
 #[ignore = "requires HYPERBOLIC_API_KEY"]

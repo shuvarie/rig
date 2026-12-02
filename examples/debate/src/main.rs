@@ -1,6 +1,6 @@
 use anyhow::Result;
-use rig::prelude::*;
-use rig::{
+use riglite::prelude::*;
+use riglite::{
     agent::Agent,
     message::Message,
     providers::{

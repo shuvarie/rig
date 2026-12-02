@@ -1,7 +1,7 @@
 //! Who owns the Tokio runtime a Vertex AI client needs, and for how long.
 //!
 //! Two facts about the real `google-cloud-auth` credential chain drive the
-//! contract documented on [`rig::providers::vertexai::VertexAi::from_env`]:
+//! contract documented on [`riglite::providers::vertexai::VertexAi::from_env`]:
 //!
 //! 1. Building credentials *spawns*. Every Application Default Credentials
 //!    branch wraps its token provider in the auth crate's token cache, and
@@ -20,7 +20,7 @@
     clippy::unwrap_used
 )]
 
-use rig::providers::vertexai::VertexAi;
+use riglite::providers::vertexai::VertexAi;
 
 /// Fact (1), against the real credential chain: constructing metadata-service
 /// credentials — the branch ADC falls back to, and the one Rig's `from_env`
@@ -36,7 +36,7 @@ fn building_adc_credentials_requires_a_runtime_context() {
         .unwrap_err();
     assert!(matches!(
         rig_error,
-        rig::providers::vertexai::client::VertexAiClientError::RuntimeRequired
+        riglite::providers::vertexai::client::VertexAiClientError::RuntimeRequired
     ));
     let outside = std::panic::catch_unwind(|| {
         google_cloud_auth::credentials::mds::Builder::default().build()

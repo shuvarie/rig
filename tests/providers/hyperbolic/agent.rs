@@ -1,6 +1,6 @@
 //! Hyperbolic agent completion smoke test.
 
-use rig::providers::hyperbolic;
+use riglite::providers::hyperbolic;
 
 use crate::support::assert_completion_smoke;
 

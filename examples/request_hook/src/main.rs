@@ -10,14 +10,14 @@
 //! Requires `OPENAI_API_KEY`.
 
 use anyhow::Result;
-use rig::agent::{
+use riglite::agent::{
     AgentHook, CompletionCallAction, CompletionCallEvent, HookContext, OutcomeAction, OutcomeEvent,
     RequestPatch,
 };
-use rig::completion::{Document, Message};
-use rig::message::UserContent;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::completion::{Document, Message};
+use riglite::message::UserContent;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 // ---------------------------------------------------------------------------
 // Hook 1: LoggingHook — observe-only. Reads run-scoped identity from the context.

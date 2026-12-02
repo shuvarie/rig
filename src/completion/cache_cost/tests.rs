@@ -1,7 +1,6 @@
 //! Offline tests of `CacheCost`'s arithmetic. Pricing is definitory: it
 //! takes counters and caller-supplied rates and observes no provider, so a
-//! cassette would add nothing. Every long-run recording prices through this
-//! type live (`rig_test_support::cache_longrun`).
+//! cassette would add nothing.
 
 use super::*;
 

@@ -7,7 +7,7 @@
 //! same run and the same conversation.
 //!
 //! ```
-//! use rig::agent::Agent;
+//! use riglite::agent::Agent;
 //!
 //! # fn example(agent: &Agent) {
 //! let runner = agent.prompt("Explain ownership.");

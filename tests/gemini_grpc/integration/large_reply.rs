@@ -3,10 +3,12 @@
 
 use std::convert::Infallible;
 
-use rig::completion::CompletionRequest;
-use rig::providers::gemini::GeminiConfig;
-use rig::providers::gemini_grpc::GeminiGrpc;
-use rig::providers::gemini_grpc::proto::{self, GenerateContentRequest, GenerateContentResponse};
+use riglite::completion::CompletionRequest;
+use riglite::providers::gemini::GeminiConfig;
+use riglite::providers::gemini_grpc::GeminiGrpc;
+use riglite::providers::gemini_grpc::proto::{
+    self, GenerateContentRequest, GenerateContentResponse,
+};
 use tonic::codegen::{BoxFuture, Service, http};
 use tonic::transport::server::TcpIncoming;
 use tonic::transport::{Endpoint, Server};

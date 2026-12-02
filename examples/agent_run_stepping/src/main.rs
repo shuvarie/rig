@@ -3,7 +3,7 @@
 //! Part 1 steps the [`AgentRun`] state machine by hand to inspect each model call
 //! and run tools under its own policy. The machine serializes between steps, so a
 //! run can pause with tool calls pending and resume later. Part 2 attaches an
-//! [`AgentHook`] through [`rig::agent::AgentRunner`] with
+//! [`AgentHook`] through [`riglite::agent::AgentRunner`] with
 //! `agent.prompt(prompt).add_hook(h).run().await`, which observes the same events
 //! without driving the loop.
 //!
@@ -12,11 +12,15 @@
 use std::collections::BTreeSet;
 
 use anyhow::Result;
-use rig::agent::{AgentHook, DispatchAction, DispatchEvent, HookContext, InvalidToolCallAction};
-use rig::completion::CompletionRequest;
-use rig::providers::openai::{self, OpenAI};
-use rig::run::{AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, TurnPolicy};
-use rig::tool::{Tool, ToolSet};
+use riglite::agent::{
+    AgentHook, DispatchAction, DispatchEvent, HookContext, InvalidToolCallAction,
+};
+use riglite::completion::CompletionRequest;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::run::{
+    AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, TurnPolicy,
+};
+use riglite::tool::{Tool, ToolSet};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -55,7 +59,7 @@ impl Tool for Add {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(args.x + args.y)
@@ -83,7 +87,7 @@ impl AgentHook for ToolLoggerHook {
 async fn main() -> Result<()> {
     let openai = OpenAI::from_env()?;
     let model = openai.completion(openai::GPT_4O).erase();
-    let agent = rig::agent::AgentBuilder::new(model.clone())
+    let agent = riglite::agent::AgentBuilder::new(model.clone())
         .preamble("You are a calculator. Always use the provided tools to compute results.")
         .tool(Add)
         .build();
@@ -152,7 +156,7 @@ async fn main() -> Result<()> {
                         PendingToolCall::Execute(call) => {
                             let args = call.arguments().to_string();
                             println!("→ executing {}({args})", call.name());
-                            let mut context = rig::tool::ToolContext::new();
+                            let mut context = riglite::tool::ToolContext::new();
                             let result = local_tools.execute(call.name(), args, &mut context).await;
                             run_resumed.answer(call.answer(result))?;
                         }

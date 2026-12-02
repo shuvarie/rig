@@ -13,9 +13,9 @@
 #![cfg(not(target_family = "wasm"))]
 #![allow(clippy::expect_used, clippy::indexing_slicing)]
 
-use rig::http_client::multipart::{MultipartForm, Part};
-use rig::http_client::reqwest_client::ReqwestClient;
-use rig::http_client::{HttpClientExt, Request};
+use riglite::http_client::multipart::{MultipartForm, Part};
+use riglite::http_client::reqwest_client::ReqwestClient;
+use riglite::http_client::{HttpClientExt, Request};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::sync::mpsc;

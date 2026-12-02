@@ -3,9 +3,9 @@
 use std::path::PathBuf;
 
 use futures::StreamExt;
-use rig::completion::CompletionRequest;
-use rig::providers::candle::{CandleCompletionResponse, CandleModel, ModelData};
-use rig::streaming::{Item, StreamEvent};
+use riglite::completion::CompletionRequest;
+use riglite::providers::candle::{CandleCompletionResponse, CandleModel, ModelData};
+use riglite::streaming::{Item, StreamEvent};
 
 #[tokio::test(flavor = "current_thread")]
 #[ignore = "requires RIG_CANDLE_MODEL_DIR with local Llama 3 safetensors or SmolLM2 GGUF artifacts"]
@@ -24,7 +24,7 @@ async fn loads_and_generates_with_a_real_local_model()
         },
     };
     let builder = if directory.join("model.gguf").is_file() {
-        CandleModel::builder_from_artifacts(rig::providers::candle::ModelArtifacts::Gguf(data))
+        CandleModel::builder_from_artifacts(riglite::providers::candle::ModelArtifacts::Gguf(data))
     } else {
         CandleModel::builder(data)
     };
@@ -83,7 +83,7 @@ async fn loads_and_generates_with_a_real_local_model()
         .choice
         .iter()
         .filter_map(|content| match content {
-            rig::completion::AssistantContent::Text(text) => Some(text.text.clone()),
+            riglite::completion::AssistantContent::Text(text) => Some(text.text.clone()),
             _ => None,
         })
         .collect();

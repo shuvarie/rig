@@ -9,7 +9,7 @@ use crate::memory::OUTPUT_MARGIN;
 /// one tool result.
 ///
 /// ```
-/// use rig::context::Budget;
+/// use riglite::context::Budget;
 ///
 /// let budget = Budget::new(8_000).reserved(2_000);
 /// assert_eq!(budget.allowed(), 6_000);

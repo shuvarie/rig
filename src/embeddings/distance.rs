@@ -1,10 +1,10 @@
 //! Similarity and distance of embedding vectors.
 //!
-//! [`Embedding`](rig::embeddings::Embedding) reductions use fixed chunks and
+//! [`Embedding`](riglite::embeddings::Embedding) reductions use fixed chunks and
 //! left-to-right summation for reproducible ordering.
 //!
 //! ```
-//! use rig::embeddings::{Embedding, distance::VectorDistance};
+//! use riglite::embeddings::{Embedding, distance::VectorDistance};
 //!
 //! let vector = Embedding { document: String::new(), vec: vec![1.0, 0.0] };
 //! assert_eq!(vector.cosine_similarity(&vector, true), 1.0);

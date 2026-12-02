@@ -469,7 +469,7 @@ async fn assert_stream_usage_recorded_on_chat_spans(
         .expect("outer span should be captured");
     let chat_spans = span_snapshot
         .iter()
-        .filter(|span| span.target == "rig::agent_chat")
+        .filter(|span| span.target == "riglite::agent_chat")
         .collect::<Vec<_>>();
 
     assert_eq!(chat_spans.len(), expected_usages.len());
@@ -587,7 +587,7 @@ async fn capture_stream_message_telemetry(
     let span = spans
         .spans()
         .into_iter()
-        .find(|span| span.target == "rig::agent_chat")
+        .find(|span| span.target == "riglite::agent_chat")
         .expect("the agent chat span should be captured");
     (span, recorded_model.requests())
 }
@@ -789,7 +789,7 @@ async fn streaming_rejected_message_telemetry_does_not_record_output() {
     let chat_span = spans
         .spans()
         .into_iter()
-        .find(|span| span.target == "rig::agent_chat")
+        .find(|span| span.target == "riglite::agent_chat")
         .expect("the agent chat span should be captured");
     assert!(
         chat_span.record_count("gen_ai.input.messages") > 0,
@@ -3081,7 +3081,7 @@ async fn a_blocking_run_belongs_to_the_span_it_was_started_in() {
     assert!(snapshot.iter().all(|span| span.name != "invoke_agent"));
     let chat_spans: Vec<_> = snapshot
         .iter()
-        .filter(|span| span.name == "chat" && span.target == "rig::agent_chat")
+        .filter(|span| span.name == "chat" && span.target == "riglite::agent_chat")
         .collect();
     assert_eq!(chat_spans.len(), 1, "one model turn: {snapshot:?}");
     assert_eq!(chat_spans[0].parent, Some(outer_id));

@@ -2,8 +2,8 @@
 //! (<https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md>).
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::llamacpp::extension::{LlamaCppOptions};
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::llamacpp::extension::{LlamaCppOptions};
 //!
 //! let options = LlamaCppOptions::new().top_k(40).min_p(0.05);
 //! let request = CompletionRequest::new("hi").provider_option(options);

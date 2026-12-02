@@ -6,10 +6,10 @@
 //! downloads and ONNX Runtime binary downloads.
 //!
 //! ```no_run
-//! use rig::Model;
-//! use rig::providers::fastembed::{Fastembed, FastembedModel, text_embeddings};
+//! use riglite::Model;
+//! use riglite::providers::fastembed::{Fastembed, FastembedModel, text_embeddings};
 //!
-//! # fn run() -> Result<(), rig::providers::fastembed::FastembedError> {
+//! # fn run() -> Result<(), riglite::providers::fastembed::FastembedError> {
 //! let model = Fastembed::load(&FastembedModel::AllMiniLML6V2Q)?.embedding(&FastembedModel::AllMiniLML6V2Q, None)?;
 //! # let _ = model;
 //! # Ok(())
@@ -17,7 +17,7 @@
 //! ```
 //!
 //! `rig-fastembed` is native-only and does not target `wasm32-unknown-unknown`.
-//! The root `rig` facade re-exports this crate as `rig::fastembed` when one of
+//! The root `rig` facade re-exports this crate as `riglite::fastembed` when one of
 //! its Fastembed features is enabled.
 
 use std::sync::Arc;

@@ -2,7 +2,7 @@
 //! a whole reply and a stream of chunks.
 //!
 //! ```
-//! use rig::providers::openai::OpenAI;
+//! use riglite::providers::openai::OpenAI;
 //! let wire = OpenAI::new("key").chat("gpt-5.2");
 //! ```
 
@@ -57,7 +57,7 @@ pub struct Chat {
 
 /// The error for media in a form Chat Completions cannot carry, which the
 /// adapter replaces before a request is encoded
-/// ([`ReplayTarget::encodes`](rig::completion::ReplayTarget::encodes)).
+/// ([`ReplayTarget::encodes`](riglite::completion::ReplayTarget::encodes)).
 fn unsendable(what: &str) -> EncodeError {
     EncodeError::request(format!("Chat Completions cannot carry {what} in this form"))
 }

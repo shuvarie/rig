@@ -2,13 +2,13 @@
 //! by the agent's id, plus the session's own ([`SESSION`]). Each line is a
 //! [`Stamp`] and one record: a `header` first, then `state` (a saved value
 //! by key; the latest wins, `null` removes it), `retired`, or one
-//! [`Change`](rig::conversation::Change) of the agent's conversation
+//! [`Change`](riglite::conversation::Change) of the agent's conversation
 //! (`push`, `splice`, `halt`, `aside`, `reset`) with who made it (`by`).
 //! The header's `lineage` is the log's own
-//! [`Lineage`](rig::conversation::Lineage), chosen when it was
+//! [`Lineage`](riglite::conversation::Lineage), chosen when it was
 //! started, so a conversation saved to it can be told from one that only
 //! has as many changes. Its `rewrites` say who rewrote the log in place
-//! ([`rewrite`](rig::memory::rewrite)) and when; each rewrite gives the log a
+//! ([`rewrite`](riglite::memory::rewrite)) and when; each rewrite gives the log a
 //! fresh lineage.
 //!
 //! A record keeps when each entry was made: a new entry was made when its
@@ -17,7 +17,7 @@
 //!
 //! ```json
 //! {"seq":0,"n":0,"t":1791779409181,"type":"header","format":"rig-session/4","log":"cd9a…","lineage":8125…}
-//! {"seq":1,"n":1,"t":1791779409181,"type":"state","key":"rig_ecs::agent::ToolAccess","value":"All"}
+//! {"seq":1,"n":1,"t":1791779409181,"type":"state","key":"my_host.ui.Layout","value":"All"}
 //! {"seq":2,"n":2,"t":1791779409182,"type":"push","entries":[{"message":{…},"id":0}]}
 //! ```
 
@@ -37,15 +37,15 @@ pub const FORMAT: &str = "rig-session/4";
 pub const SESSION: &str = "session";
 
 /// Where a record is in a session: its place among the session's records
-/// in the order they were made (`n`, what [`as_of`](rig::memory::as_of) cuts
+/// in the order they were made (`n`, what [`as_of`](riglite::memory::as_of) cuts
 /// by), its place in its log (`seq`, dense from
 /// the header's 0), and when it was written (`t`, milliseconds since the
 /// Unix epoch).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Stamp {
     /// Its place among the session's records: it increases along every
-    /// log, and across the logs one [`Writer`](rig::memory::Writer) or
-    /// [`Session::save`](rig::memory::Session::save) wrote.
+    /// log, and across the logs one [`Writer`](riglite::memory::Writer) or
+    /// [`Session::save`](riglite::memory::Session::save) wrote.
     pub n: u64,
     /// Its place in its log.
     pub seq: u64,
@@ -173,7 +173,7 @@ pub(crate) struct Header {
     pub rewrites: Vec<LogRewrite>,
 }
 
-/// A rewrite of a log in place ([`rewrite`](rig::memory::rewrite)): when, and by
+/// A rewrite of a log in place ([`rewrite`](riglite::memory::rewrite)): when, and by
 /// whom, such as the plugin that redacted it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LogRewrite {

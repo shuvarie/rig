@@ -2,10 +2,10 @@ use std::io::Write;
 
 use anyhow::Context;
 use futures::StreamExt;
-use rig::completion::CompletionRequest;
-use rig::providers::candle::extension::CandleExt;
-use rig::providers::candle::{CandleModel, ModelData};
-use rig::streaming::{Item, StreamEvent};
+use riglite::completion::CompletionRequest;
+use riglite::providers::candle::extension::CandleExt;
+use riglite::providers::candle::{CandleModel, ModelData};
+use riglite::streaming::{Item, StreamEvent};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

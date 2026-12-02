@@ -3,9 +3,9 @@
 //! Run it to see the model identify the example that uses `FileLoader::with_glob`.
 
 use anyhow::Result;
-use rig::agent::AgentBuilder;
-use rig::loaders::FileLoader;
-use rig::providers::openai::{self, OpenAI};
+use riglite::agent::AgentBuilder;
+use riglite::loaders::FileLoader;
+use riglite::providers::openai::{self, OpenAI};
 
 const LOADERS_GLOB: &str = "examples/*.rs";
 const LOADERS_PROMPT: &str = "Which example builds an agent from files loaded via FileLoader::with_glob(\"examples/*.rs\")? Answer with just the file name.";

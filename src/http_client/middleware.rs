@@ -2,7 +2,7 @@
 //! Attach hooks with [`with_middleware`](super::DynHttpClient::with_middleware).
 //!
 //! ```
-//! use rig::http_client::middleware::HttpMiddleware;
+//! use riglite::http_client::middleware::HttpMiddleware;
 //!
 //! struct PassThrough;
 //! impl HttpMiddleware for PassThrough {}

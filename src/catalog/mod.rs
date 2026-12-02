@@ -12,7 +12,7 @@
 //!
 //! ```no_run
 //! use std::path::Path;
-//! use rig::catalog::Catalog;
+//! use riglite::catalog::Catalog;
 //!
 //! fn catalog(cache: &Path, config: &Path) -> Result<Catalog, Box<dyn std::error::Error>> {
 //!     let mut catalog = Catalog::builtin().clone();
@@ -36,13 +36,13 @@
 //! checks a request's options before anything is sent:
 //!
 //! ```
-//! use rig::catalog::Catalog;
-//! use rig::completion::{Effort, GenerationOptions};
+//! use riglite::catalog::Catalog;
+//! use riglite::completion::{Effort, GenerationOptions};
 //!
 //! let haiku = Catalog::builtin().resolve("anthropic/claude-haiku-4-5")?.spec;
 //! let options = GenerationOptions::default().reasoning(Effort::High);
 //! assert!(haiku.validate(&options).is_err(), "Haiku 4.5 takes a budget");
-//! # Ok::<(), rig::catalog::NotFound>(())
+//! # Ok::<(), riglite::catalog::NotFound>(())
 //! ```
 
 mod connector;

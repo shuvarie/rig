@@ -17,14 +17,14 @@
 //! ```
 
 use anyhow::{Result, bail};
-use rig::agent::{
+use riglite::agent::{
     AgentHook, CompletionCallAction, CompletionCallEvent, HookContext, OutcomeAction, OutcomeEvent,
     RequestPatch,
 };
-use rig::message::ToolChoice;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
-use rig::tool::{Tool, ToolContext, ToolErrorKind, ToolExecutionError, ToolResult, tool_name};
+use riglite::message::ToolChoice;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::tool::{Tool, ToolContext, ToolErrorKind, ToolExecutionError, ToolResult, tool_name};
 
 #[derive(Clone, Copy, Debug, serde::Deserialize, serde::Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -53,7 +53,7 @@ struct FailureSite {
     resource: String,
 }
 
-impl rig::tool::ContextValue for FailureSite {
+impl riglite::tool::ContextValue for FailureSite {
     const KEY: &'static str = "example.failure_site";
 }
 
@@ -64,7 +64,7 @@ enum ProbeError {
     #[error("network is unreachable for backup.example.net")]
     NetworkUnreachable,
     #[error("tool context: {0}")]
-    Context(#[from] rig::tool::ToolContextError),
+    Context(#[from] riglite::tool::ToolContextError),
 }
 
 struct SystemProbe;
@@ -161,7 +161,7 @@ impl AgentHook for ForceSystemProbeOnFirstTurn {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct FailureRecord {
-    call_id: rig::message::CallId,
+    call_id: riglite::message::CallId,
     tool_name: String,
     kind: ToolErrorKind,
     code: Option<String>,
@@ -175,7 +175,7 @@ struct FailureLedger(Vec<FailureRecord>);
 struct FailureRecorder;
 
 fn failure_record(
-    call_id: &rig::message::CallId,
+    call_id: &riglite::message::CallId,
     tool_name: &str,
     result: &ToolResult,
     tool_context: &ToolContext,
@@ -240,7 +240,10 @@ fn decide(record: &FailureRecord) -> PolicyDecision {
     }
 }
 
-fn policy_action(ledger: Option<&FailureLedger>, call_id: &rig::message::CallId) -> OutcomeAction {
+fn policy_action(
+    ledger: Option<&FailureLedger>,
+    call_id: &riglite::message::CallId,
+) -> OutcomeAction {
     let decision = ledger
         .and_then(|ledger| {
             ledger
@@ -339,8 +342,8 @@ async fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rig::ErrorKind;
-    use rig::tool::ToolSet;
+    use riglite::ErrorKind;
+    use riglite::tool::ToolSet;
 
     fn stops_run(action: &OutcomeAction) -> bool {
         matches!(action, OutcomeAction::Replace(Err(report)) if report.kind == ErrorKind::Cancelled)
@@ -396,9 +399,9 @@ mod tests {
             structured_failure(Operation::ConnectNetwork).await;
 
         let mut ledger = FailureLedger::default();
-        let fatal_call = rig::message::CallId::from_wire("fatal");
-        let recoverable_call = rig::message::CallId::from_wire("recoverable");
-        let missing_call = rig::message::CallId::from_wire("missing");
+        let fatal_call = riglite::message::CallId::from_wire("fatal");
+        let recoverable_call = riglite::message::CallId::from_wire("recoverable");
+        let missing_call = riglite::message::CallId::from_wire("missing");
         let fatal_record = failure_record(
             &fatal_call,
             SystemProbe::NAME,
@@ -441,7 +444,7 @@ mod tests {
         let (result, _context) = structured_failure(Operation::ReadDisk).await;
         assert!(
             failure_record(
-                &rig::message::CallId::from_wire("other"),
+                &riglite::message::CallId::from_wire("other"),
                 SystemProbe::NAME,
                 &result,
                 &ToolContext::new(),
@@ -450,7 +453,7 @@ mod tests {
         );
 
         let stale = FailureLedger(vec![FailureRecord {
-            call_id: rig::message::CallId::from_wire("stale"),
+            call_id: riglite::message::CallId::from_wire("stale"),
             tool_name: SystemProbe::NAME.to_string(),
             kind: ToolErrorKind::Other,
             code: Some("EIO".to_string()),
@@ -458,7 +461,7 @@ mod tests {
             resource: "/stale".to_string(),
         }]);
         assert!(matches!(
-            policy_action(Some(&stale), &rig::message::CallId::from_wire("fresh")),
+            policy_action(Some(&stale), &riglite::message::CallId::from_wire("fresh")),
             OutcomeAction::Proceed
         ));
     }

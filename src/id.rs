@@ -2,7 +2,7 @@
 //! caller-supplied conversation keys. Do not use generated IDs as secrets.
 //!
 //! ```
-//! let id = rig::id::generate();
+//! let id = riglite::id::generate();
 //! assert_eq!(id.len(), 21);
 //! ```
 

@@ -1,7 +1,13 @@
-//! A saved agent's values read without the host that saved them: the keys
-//! rig saves an agent's model and title and the session's current agent
-//! under, typed reads of any saved value, and which agent of a session is
-//! its main one.
+//! A saved agent's values read without the host that saved them: the keys an
+//! agent's model and title and the session's current agent are saved under,
+//! typed reads of any saved value, and which agent of a session is its main
+//! one.
+//!
+//! The keys below are a **stored format**, frozen at their current spelling
+//! even though the package is `riglite`: they name entries in a session log on
+//! disk, so renaming one would make every saved session unreadable. A rename
+//! there is a data migration and needs a [`FORMAT`](crate::memory::FORMAT)
+//! bump, not a cosmetic change.
 
 use std::collections::BTreeMap;
 
@@ -50,7 +56,7 @@ fn value<T: DeserializeOwned>(
 }
 
 impl Session {
-    /// The session's own saved value under `key` (the [`SESSION`](rig::memory::SESSION)
+    /// The session's own saved value under `key` (the [`SESSION`](riglite::memory::SESSION)
     /// log's), read as a `T`: `None` when it has none, an error when the
     /// value is not a `T`.
     pub fn value<T: DeserializeOwned>(&self, key: &str) -> Option<Result<T, serde_json::Error>> {

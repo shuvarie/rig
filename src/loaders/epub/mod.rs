@@ -1,12 +1,12 @@
 //! EPUB loading with raw or XML-stripped chapter text.
 //!
 //! ```no_run
-//! use rig::loaders::{EpubFileLoader, StripXmlProcessor};
+//! use riglite::loaders::{EpubFileLoader, StripXmlProcessor};
 //!
 //! let documents = EpubFileLoader::<_, StripXmlProcessor>::with_glob("books/*.epub")?
 //!     .read().into_iter().collect::<Result<Vec<_>, _>>()?;
 //! # let _ = documents;
-//! # Ok::<(), rig::loaders::epub::EpubLoaderError>(())
+//! # Ok::<(), riglite::loaders::epub::EpubLoaderError>(())
 //! ```
 
 mod errors;

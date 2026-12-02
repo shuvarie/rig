@@ -1,4 +1,4 @@
-use rig::http_client::reqwest_client::ReqwestMiddlewareClient;
+use riglite::http_client::reqwest_client::ReqwestMiddlewareClient;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let inner = reqwest_middleware::ClientBuilder::new(reqwest::Client::builder().build()?).build();
@@ -7,3 +7,4 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let _wrapped = ReqwestMiddlewareClient::from(inner);
     Ok(())
 }
+

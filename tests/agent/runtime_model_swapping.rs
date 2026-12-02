@@ -10,7 +10,7 @@ use std::{
 };
 
 use futures::{StreamExt, stream};
-use rig::agent::{
+use riglite::agent::{
     Agent, AgentBuilder, ModelRef,
     agent::{
         AgentHook, AgentRunner, CompletionCallAction, HookContext, InvalidToolCallAction,
@@ -23,12 +23,12 @@ use rig::agent::{
     extractor::{Extractor, ExtractorBuilder},
     tool::{Tool, ToolContext, ToolExecutionError},
 };
-use rig::driver::{Exchange, Model, Opened, Opening, Transport};
-use rig::error::ProviderError;
-use rig::operation::Finish;
-use rig::test_utils::{MockFrame, MockScript, MockStreamEvent};
-use rig::wire::{Capabilities, Mode};
-use rig::{
+use riglite::driver::{Exchange, Model, Opened, Opening, Transport};
+use riglite::error::ProviderError;
+use riglite::operation::Finish;
+use riglite::test_utils::{MockFrame, MockScript, MockStreamEvent};
+use riglite::wire::{Capabilities, Mode};
+use riglite::{
     error::ErrorKind,
     message::{AssistantContent, Origin, ToolCall, ToolFunction},
 };
@@ -119,7 +119,7 @@ impl Turn {
             } => vec![AssistantContent::ToolCall(ToolCall::from_wire(
                 id.clone(),
                 ToolFunction::new(
-                    rig::message::ToolName::new(name.clone()).expect("tool name"),
+                    riglite::message::ToolName::new(name.clone()).expect("tool name"),
                     arguments.clone(),
                 ),
             ))],
@@ -385,7 +385,7 @@ async fn downstream_models_keep_typed_low_level_apis_and_share_a_concrete_agent_
 
     let extraction_turn = Turn::Tool {
         id: "submit-call".to_owned(),
-        name: rig::message::ToolName::new("submit")
+        name: riglite::message::ToolName::new("submit")
             .expect("tool name")
             .into(),
         arguments: serde_json::json!({"value": "external model extraction"}),
@@ -611,7 +611,7 @@ async fn retries_reenter_selection_without_leaking_rejected_turn_state() {
     assert!(!beta_request.chat_history.iter().any(|message| {
         matches!(
             &**message,
-            Message::Assistant(rig::message::AssistantMessage { content, .. })
+            Message::Assistant(riglite::message::AssistantMessage { content, .. })
                 if content.iter().any(|item| matches!(
                     item,
                     AssistantContent::Text(text) if text.text == "rejected draft"
@@ -627,7 +627,7 @@ impl AgentHook for RetryInvalidTool {
     async fn on_invalid_tool_call(
         &self,
         _context: &HookContext,
-        _event: &rig::agent::agent::InvalidToolCallContext,
+        _event: &riglite::agent::agent::InvalidToolCallContext,
     ) -> Option<InvalidToolCallAction> {
         Some(InvalidToolCallAction::retry(
             "answer directly instead of calling that tool",
@@ -725,7 +725,7 @@ impl AgentHook for BadSecondTurnPatch {
     async fn on_completion_call(
         &self,
         context: &HookContext,
-        _event: rig::agent::agent::CompletionCallEvent<'_>,
+        _event: riglite::agent::agent::CompletionCallEvent<'_>,
     ) -> CompletionCallAction {
         if context.turn() == 2 {
             CompletionCallAction::patch(

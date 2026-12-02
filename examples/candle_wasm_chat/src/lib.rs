@@ -2,7 +2,7 @@
 
 use std::cell::RefCell;
 
-use rig::{
+use riglite::{
     agent::{Agent, AgentBuilder},
     message::Message,
     providers::candle::extension::CandleOptions,
@@ -185,7 +185,7 @@ mod tests {
                 Message::User { content }
                     if content.iter().any(|item| matches!(
                         item,
-                        rig::message::UserContent::Text(text) if text.text.starts_with("turn-9-")
+                        riglite::message::UserContent::Text(text) if text.text.starts_with("turn-9-")
                     ))
             )
         }));

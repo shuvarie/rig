@@ -6,12 +6,12 @@
 //! ```
 
 use anyhow::{Context, Result};
-use rig::image_generation::ImageGenerationRequestBuilder;
-use rig::message::{DocumentSourceKind, Image, ImageMediaType};
-use rig::providers::gemini::image_generation::{
+use riglite::image_generation::ImageGenerationRequestBuilder;
+use riglite::message::{DocumentSourceKind, Image, ImageMediaType};
+use riglite::providers::gemini::image_generation::{
     GEMINI_3_1_FLASH_IMAGE, ImageOptions, ImagePart, parts_of,
 };
-use rig::providers::gemini::{Gemini, ImageSize};
+use riglite::providers::gemini::{Gemini, ImageSize};
 
 #[tokio::main]
 async fn main() -> Result<()> {

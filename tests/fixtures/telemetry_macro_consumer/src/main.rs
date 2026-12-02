@@ -14,3 +14,4 @@ fn main() {
         gen_ai.agent.name = "assistant",
     );
 }
+

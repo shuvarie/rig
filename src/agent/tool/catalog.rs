@@ -1,7 +1,7 @@
 //! Request-scoped tool advertisements and their pinned registrations.
 //!
 //! ```
-//! use rig::agent::tool::ToolCatalog;
+//! use riglite::agent::tool::ToolCatalog;
 //! fn advertised_names(catalog: &ToolCatalog) -> Vec<&str> {
 //!     catalog.names().collect()
 //! }

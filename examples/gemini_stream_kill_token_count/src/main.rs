@@ -15,14 +15,14 @@ use std::task::{Context, Poll};
 use std::time::Duration;
 
 use futures::{Stream, StreamExt};
-use rig::completion::Usage;
-use rig::completion::{CompletionRequest, Reasoning};
-use rig::error::ErrorReport;
-use rig::error::ProviderError;
-use rig::message::AssistantContent;
-use rig::providers::gemini::Gemini;
-use rig::providers::gemini::extension::GeminiOptions;
-use rig::streaming::{Item, Relayed, StreamEvent, StreamEvents};
+use riglite::completion::Usage;
+use riglite::completion::{CompletionRequest, Reasoning};
+use riglite::error::ErrorReport;
+use riglite::error::ProviderError;
+use riglite::message::AssistantContent;
+use riglite::providers::gemini::Gemini;
+use riglite::providers::gemini::extension::GeminiOptions;
+use riglite::streaming::{Item, Relayed, StreamEvent, StreamEvents};
 
 const MODEL: &str = "gemini-2.5-flash";
 /// Inject the disruption once this many output chars have streamed, so there is

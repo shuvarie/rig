@@ -3,7 +3,7 @@
 //! The `#[derive(Embed)]` macro is gone; these are the impls it generated, so
 //! each case still pins what `to_texts` produces.
 
-use rig::{
+use riglite::{
     Embed,
     embeddings::{self, TextEmbedder, embed::EmbedError},
 };

@@ -1,8 +1,8 @@
 use anyhow::Result;
-use rig::prelude::*;
-use rig::providers::anthropic::{self, Anthropic};
-use rig::providers::openai;
-use rig::{
+use riglite::prelude::*;
+use riglite::providers::anthropic::{self, Anthropic};
+use riglite::providers::openai;
+use riglite::{
     Embed, embeddings::EmbeddingsBuilder, message::Message, tool::builtin::ThinkTool,
     vector_store::in_memory_store::InMemoryVectorStore,
 };
@@ -20,8 +20,8 @@ struct KnowledgeEntry {
 impl Embed for KnowledgeEntry {
     fn embed(
         &self,
-        embedder: &mut rig::embeddings::TextEmbedder,
-    ) -> Result<(), rig::embeddings::embed::EmbedError> {
+        embedder: &mut riglite::embeddings::TextEmbedder,
+    ) -> Result<(), riglite::embeddings::embed::EmbedError> {
         Embed::embed(&self.content, embedder)?;
         Ok(())
     }
@@ -193,7 +193,7 @@ async fn main() -> Result<(), anyhow::Error> {
             Message::User { content } => {
                 println!("\nUser [{}]: {}", i, serde_json::to_string_pretty(content)?)
             }
-            Message::Assistant(rig::message::AssistantMessage { content, .. }) => println!(
+            Message::Assistant(riglite::message::AssistantMessage { content, .. }) => println!(
                 "Assistant [{}]: {}",
                 i,
                 serde_json::to_string_pretty(content)?

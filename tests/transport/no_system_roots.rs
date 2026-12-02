@@ -7,8 +7,8 @@
 #![allow(clippy::expect_used)]
 
 use bytes::Bytes;
-use rig::http_client::reqwest_client::ReqwestClient;
-use rig::http_client::{HttpClientExt, NoBody, Request};
+use riglite::http_client::reqwest_client::ReqwestClient;
+use riglite::http_client::{HttpClientExt, NoBody, Request};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::time::Duration;

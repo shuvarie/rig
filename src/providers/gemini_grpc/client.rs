@@ -2,8 +2,8 @@
 //! channel, with the API key sent as request metadata.
 //!
 //! ```no_run
-//! use rig::providers::gemini::GeminiConfig;
-//! use rig::providers::gemini_grpc::{GeminiGrpc, GeminiGrpcError};
+//! use riglite::providers::gemini::GeminiConfig;
+//! use riglite::providers::gemini_grpc::{GeminiGrpc, GeminiGrpcError};
 //!
 //! # async fn example() -> Result<(), GeminiGrpcError> {
 //! let transport = GeminiGrpc::connect(&GeminiConfig::from_env()?).await?;

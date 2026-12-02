@@ -1,6 +1,6 @@
 //! Xiaomi MiMo OpenAI-compatible completion smoke test.
 
-use rig::providers::xiaomimimo;
+use riglite::providers::xiaomimimo;
 
 use crate::support::assert_completion_smoke;
 

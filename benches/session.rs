@@ -12,9 +12,9 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll, Waker};
 
-use rig::completion::Message;
-use rig::conversation::Conversation;
-use rig::memory::{
+use riglite::completion::Message;
+use riglite::conversation::Conversation;
+use riglite::memory::{
     MemoryStore, Session, SessionError, Store, Writer, estimate_tokens, load, load_async, save,
     save_async,
 };

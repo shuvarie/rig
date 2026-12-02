@@ -10,10 +10,10 @@
 //! 5. repeats until the model returns a final text answer.
 
 use anyhow::{Result, bail};
-use rig::completion::CompletionRequest;
-use rig::message::{AssistantContent, Message, ToolCall, ToolChoice, UserContent};
-use rig::providers::openai::{self, OpenAI};
-use rig::tool::{Tool, ToolOutput, ToolSet};
+use riglite::completion::CompletionRequest;
+use riglite::message::{AssistantContent, Message, ToolCall, ToolChoice, UserContent};
+use riglite::providers::openai::{self, OpenAI};
+use riglite::tool::{Tool, ToolOutput, ToolSet};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -53,7 +53,7 @@ impl Tool for Add {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(args.x + args.y)
@@ -86,7 +86,7 @@ impl Tool for Subtract {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(args.x - args.y)
@@ -180,7 +180,7 @@ async fn main() -> Result<()> {
                 .execute(
                     &tool_call.function.name,
                     args.clone(),
-                    &mut rig::tool::ToolContext::new(),
+                    &mut riglite::tool::ToolContext::new(),
                 )
                 .await;
             let output = result.output().clone();

@@ -4,8 +4,8 @@
 //! Anthropic-format Messages API; each section goes only to its route.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::minimax::extension::MiniMaxOptions;
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::minimax::extension::MiniMaxOptions;
 //!
 //! let options = MiniMaxOptions::new().reasoning_split(true);
 //! let request = CompletionRequest::new("hi").provider_option(options);

@@ -8,8 +8,8 @@ use std::{
 };
 
 use futures::StreamExt;
-use rig::agent::handlers::Handlers;
-use rig::agent::{
+use riglite::agent::handlers::Handlers;
+use riglite::agent::{
     Agent, AgentBuilder,
     agent::{
         AgentHook, CompletionCallAction, CompletionCallEvent, DispatchAction, DispatchEvent,
@@ -20,7 +20,7 @@ use rig::agent::{
     },
     tool::{Tool, ToolContext, ToolExecutionError, ToolSet},
 };
-use rig::{
+use riglite::{
     effect::{EffectFamily, EffectKind, HandlerKey},
     error::ErrorKind,
     test_utils::{MockCompletionModel, MockTurn},
@@ -75,17 +75,17 @@ impl Tool for Slow {
 fn two_tool_calls_then_done() -> MockCompletionModel {
     MockCompletionModel::from_turns([
         MockTurn::from_contents([
-            rig::message::AssistantContent::ToolCall(rig::message::ToolCall::from_wire(
+            riglite::message::AssistantContent::ToolCall(riglite::message::ToolCall::from_wire(
                 "tc-1",
-                rig::message::ToolFunction::new(
-                    rig::message::ToolName::new("slow".to_owned()).expect("tool name"),
+                riglite::message::ToolFunction::new(
+                    riglite::message::ToolName::new("slow".to_owned()).expect("tool name"),
                     json!({"delay_ms": 40, "tag": "first"}),
                 ),
             )),
-            rig::message::AssistantContent::ToolCall(rig::message::ToolCall::from_wire(
+            riglite::message::AssistantContent::ToolCall(riglite::message::ToolCall::from_wire(
                 "tc-2",
-                rig::message::ToolFunction::new(
-                    rig::message::ToolName::new("slow".to_owned()).expect("tool name"),
+                riglite::message::ToolFunction::new(
+                    riglite::message::ToolName::new("slow".to_owned()).expect("tool name"),
                     json!({"delay_ms": 0, "tag": "second"}),
                 ),
             )),
@@ -218,9 +218,9 @@ async fn selecting_an_unregistered_model_label_fails_at_bind_time() {
         fn on_model_select(
             &self,
             _ctx: &HookContext,
-            _event: rig::agent::agent::ModelSelection<'_>,
-        ) -> rig::agent::agent::ModelSelectionAction {
-            rig::agent::agent::ModelSelectionAction::select("nope")
+            _event: riglite::agent::agent::ModelSelection<'_>,
+        ) -> riglite::agent::agent::ModelSelectionAction {
+            riglite::agent::agent::ModelSelectionAction::select("nope")
         }
     }
     let model = MockCompletionModel::text("never");
@@ -228,7 +228,7 @@ async fn selecting_an_unregistered_model_label_fails_at_bind_time() {
         .add_hook(SelectMissing)
         .build();
     let error = within(agent.prompt("go").run()).await.expect_err("unbound");
-    let rig::agent::completion::PromptError::Report(report) = error else {
+    let riglite::agent::completion::PromptError::Report(report) = error else {
         panic!("expected a report, got {error}");
     };
     assert_eq!(report.kind, ErrorKind::HandlerUnavailable);
@@ -236,17 +236,17 @@ async fn selecting_an_unregistered_model_label_fails_at_bind_time() {
     assert_eq!(model.request_count(), 0);
 }
 
-fn streamed_text(text: &str) -> Vec<rig::test_utils::MockStreamEvent> {
+fn streamed_text(text: &str) -> Vec<riglite::test_utils::MockStreamEvent> {
     vec![
-        rig::test_utils::MockStreamEvent::text(text),
-        rig::test_utils::MockStreamEvent::final_response_with_total_tokens(1),
+        riglite::test_utils::MockStreamEvent::text(text),
+        riglite::test_utils::MockStreamEvent::final_response_with_total_tokens(1),
     ]
 }
 
-async fn drain(stream: &mut rig::agent::agent::StreamingResult) -> Option<String> {
+async fn drain(stream: &mut riglite::agent::agent::StreamingResult) -> Option<String> {
     let mut output = None;
     while let Some(item) = within(stream.next()).await {
-        if let rig::agent::agent::RunEvent::Done(response) = item.expect("item") {
+        if let riglite::agent::agent::RunEvent::Done(response) = item.expect("item") {
             output = Some(response.output().to_owned());
         }
     }
@@ -268,7 +268,7 @@ async fn two_streams_polled_alternately_both_complete() {
         if !done_first {
             match within(first.next()).await {
                 Some(item) => {
-                    if let rig::agent::agent::RunEvent::Done(r) = item.expect("item") {
+                    if let riglite::agent::agent::RunEvent::Done(r) = item.expect("item") {
                         out_first = Some(r.output().to_owned());
                     }
                 }
@@ -278,7 +278,7 @@ async fn two_streams_polled_alternately_both_complete() {
         if !done_second {
             match within(second.next()).await {
                 Some(item) => {
-                    if let rig::agent::agent::RunEvent::Done(r) = item.expect("item") {
+                    if let riglite::agent::agent::RunEvent::Done(r) = item.expect("item") {
                         out_second = Some(r.output().to_owned());
                     }
                 }
@@ -323,7 +323,7 @@ impl Tool for Nested {
             .run()
             .await
             .map_err(|err| {
-                ToolExecutionError::new(rig::agent::tool::ToolErrorKind::Other, err.to_string())
+                ToolExecutionError::new(riglite::agent::tool::ToolErrorKind::Other, err.to_string())
             })?;
         Ok(response.output())
     }
@@ -335,11 +335,11 @@ async fn a_nested_agent_call_from_a_tool_is_served_by_the_driving_run() {
     // next turn, the outer run's second turn ends it.
     let tool = Nested::default();
     let agent = AgentBuilder::new(MockCompletionModel::from_turns([
-        MockTurn::from_contents([rig::message::AssistantContent::ToolCall(
-            rig::message::ToolCall::from_wire(
+        MockTurn::from_contents([riglite::message::AssistantContent::ToolCall(
+            riglite::message::ToolCall::from_wire(
                 "tc-1",
-                rig::message::ToolFunction::new(
-                    rig::message::ToolName::new("nested".to_owned()).expect("tool name"),
+                riglite::message::ToolFunction::new(
+                    riglite::message::ToolName::new("nested".to_owned()).expect("tool name"),
                     json!({}),
                 ),
             ),
@@ -470,23 +470,27 @@ fn strings(entries: &[&str]) -> Vec<String> {
 /// A retrieval index that always names the `slow` tool.
 struct AlwaysSlow;
 
-impl rig::vector_store::VectorStoreIndex for AlwaysSlow {
-    type Filter = rig::vector_store::request::Filter<serde_json::Value>;
+impl riglite::vector_store::VectorStoreIndex for AlwaysSlow {
+    type Filter = riglite::vector_store::request::Filter<serde_json::Value>;
 
     async fn top_n<T: serde::de::DeserializeOwned + Send>(
         &self,
-        _req: rig::vector_store::request::VectorSearchRequest<Self::Filter>,
-    ) -> Result<Vec<rig::vector_store::VectorSearchResult<T>>, rig::vector_store::VectorStoreError>
-    {
+        _req: riglite::vector_store::request::VectorSearchRequest<Self::Filter>,
+    ) -> Result<
+        Vec<riglite::vector_store::VectorSearchResult<T>>,
+        riglite::vector_store::VectorStoreError,
+    > {
         Ok(Vec::new())
     }
 
     async fn top_n_ids(
         &self,
-        _req: rig::vector_store::request::VectorSearchRequest<Self::Filter>,
-    ) -> Result<Vec<rig::vector_store::VectorSearchIdResult>, rig::vector_store::VectorStoreError>
-    {
-        Ok(vec![rig::vector_store::VectorSearchIdResult {
+        _req: riglite::vector_store::request::VectorSearchRequest<Self::Filter>,
+    ) -> Result<
+        Vec<riglite::vector_store::VectorSearchIdResult>,
+        riglite::vector_store::VectorStoreError,
+    > {
+        Ok(vec![riglite::vector_store::VectorSearchIdResult {
             score: 1.0,
             id: "slow".to_owned(),
         }])
@@ -529,8 +533,8 @@ impl AgentHook for ReplaceAnswer {
         };
         assert!(ctx.is_streaming(), "this test streams");
         let mut replaced = response.clone();
-        replaced.choice = vec![rig::message::AssistantContent::text("replaced")];
-        OutcomeAction::replace(Ok(rig::effect::Answered::Completion(replaced.into())))
+        replaced.choice = vec![riglite::message::AssistantContent::text("replaced")];
+        OutcomeAction::replace(Ok(riglite::effect::Answered::Completion(replaced.into())))
     }
 }
 
@@ -554,23 +558,23 @@ fn _assertions(agent: Agent, handlers: Handlers) {
 #[test]
 fn attaching_a_table_preserves_the_latest_explicit_key_owner() {
     let handlers = Handlers::default();
-    let server = rig::agent::tool::server::ToolServer::new().run();
+    let server = riglite::agent::tool::server::ToolServer::new().run();
     let key = HandlerKey::from("host/tool:shared");
     for name in ["first", "second", "first"] {
-        let tool = rig::tool::DynamicTool::new(
-            rig::message::ToolName::new(name).expect("tool name"),
+        let tool = riglite::tool::DynamicTool::new(
+            riglite::message::ToolName::new(name).expect("tool name"),
             "test binding",
             json!({"type": "object"}),
-            |_| Box::pin(async { Ok(rig::tool::ToolOutput::text("answer")) }),
+            |_| Box::pin(async { Ok(riglite::tool::ToolOutput::text("answer")) }),
         );
         server.add_registered_tool(
-            rig::agent::tool::RegisteredTool::from_dynamic(tool)
-                .with_key(rig::effect::Key::new_unchecked(key.clone())),
+            riglite::agent::tool::RegisteredTool::from_dynamic(tool)
+                .with_key(riglite::effect::Key::new_unchecked(key.clone())),
         );
     }
     server.attach(&handlers);
     let descriptor = handlers.descriptor(&key).expect("latest binding");
-    let rig::effect::FamilyDescriptor::Tool { name, .. } = descriptor.family else {
+    let riglite::effect::FamilyDescriptor::Tool { name, .. } = descriptor.family else {
         panic!("expected tool descriptor");
     };
     assert_eq!(
@@ -585,7 +589,7 @@ async fn a_host_key_serving_a_tool_fails_the_run_before_any_call() {
     handlers
         .register(
             "not-a-model",
-            rig::serve::adapters::ToolAdapter::new(Slow::default()),
+            riglite::serve::adapters::ToolAdapter::new(Slow::default()),
         )
         .expect("register");
     let agent =
@@ -593,7 +597,7 @@ async fn a_host_key_serving_a_tool_fails_the_run_before_any_call() {
     let error = within(agent.prompt("hello").run())
         .await
         .expect_err("a tool key is no model");
-    let rig::agent::completion::PromptError::Report(report) = error else {
+    let riglite::agent::completion::PromptError::Report(report) = error else {
         panic!("expected a report, got {error}");
     };
     assert_eq!(report.kind, ErrorKind::HandlerUnavailable);
@@ -603,7 +607,7 @@ async fn a_host_key_serving_a_tool_fails_the_run_before_any_call() {
 /// Binds a run-scoped view inside the hook body and dispatches through it
 /// (the `dynamic_context` shape): the view lives for the hook call only.
 struct AsksTheModel {
-    key: rig::effect::Key<rig::effect::family::Completion>,
+    key: riglite::effect::Key<riglite::effect::family::Completion>,
     seen: Arc<Mutex<Vec<String>>>,
 }
 
@@ -614,14 +618,14 @@ impl AgentHook for AsksTheModel {
         _event: CompletionCallEvent<'_>,
     ) -> CompletionCallAction {
         let model = ctx.bind(&self.key).expect("bound for this run");
-        let request = rig::completion::CompletionRequest::new("side question");
+        let request = riglite::completion::CompletionRequest::new("side question");
         let answer = model.call(request).await.expect("the side model answers");
         self.seen.lock().expect("lock").push(
             answer
                 .choice
                 .iter()
                 .filter_map(|content| match content {
-                    rig::message::AssistantContent::Text(text) => Some(text.text.clone()),
+                    riglite::message::AssistantContent::Text(text) => Some(text.text.clone()),
                     _ => None,
                 })
                 .collect::<Vec<_>>()
@@ -637,8 +641,10 @@ async fn a_hook_binds_a_run_scoped_view_and_dispatches_through_it() {
     let agent = AgentBuilder::new(MockCompletionModel::text("main answer"))
         .model_route("side", MockCompletionModel::text("side answer"))
         .build();
-    let key =
-        rig::effect::Key::new_unchecked(HandlerKey::from(format!("{}/model:side", agent.owner())));
+    let key = riglite::effect::Key::new_unchecked(HandlerKey::from(format!(
+        "{}/model:side",
+        agent.owner()
+    )));
     let response = within(
         agent
             .prompt("hello")
@@ -668,7 +674,7 @@ async fn run_settled_fires_once_before_the_error_on_every_surface() {
     impl AgentHook for Settles {
         async fn on_run_settled(&self, _ctx: &HookContext, event: RunSettled<'_>) {
             self.0.fetch_add(1, Ordering::SeqCst);
-            if let rig::agent::agent::SettledOutcome::Error(reason) = event.outcome {
+            if let riglite::agent::agent::SettledOutcome::Error(reason) = event.outcome {
                 self.1.lock().expect("lock").push(reason.to_owned());
             }
         }

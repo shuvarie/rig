@@ -4,8 +4,8 @@
 
 use anyhow::Result;
 use futures::stream::{StreamExt, TryStreamExt};
-use rig::extractor::ExtractorBuilder;
-use rig::providers::openai::{self, OpenAI};
+use riglite::extractor::ExtractorBuilder;
+use riglite::providers::openai::{self, OpenAI};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::future::IntoFuture;

@@ -1,7 +1,7 @@
 //! The OpenCode Go dialect of the Messages wire's history suite, on the
 //! Qwen and MiniMax models it serves there.
 
-use rig::providers::anthropic::wire::OPENCODE_GO;
+use riglite::providers::anthropic::wire::OPENCODE_GO;
 
 use super::anthropic::MessagesHistory;
 
@@ -14,7 +14,7 @@ pub const OPENCODE_GO_MESSAGES_HISTORY: MessagesHistory = MessagesHistory {
     hosted: false,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "anthropic_opencode-go",
     fixture: OPENCODE_GO_MESSAGES_HISTORY,
 }

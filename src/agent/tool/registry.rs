@@ -1,7 +1,7 @@
 //! Ordered tool registrations, request catalogs, and inline dispatch by name.
 //!
 //! ```
-//! use rig::agent::tool::ToolSet;
+//! use riglite::agent::tool::ToolSet;
 //! let tools = ToolSet::default();
 //! assert!(tools.catalog().is_empty());
 //! ```
@@ -429,7 +429,7 @@ impl ToolSet {
                     .with_model_feedback(format!("tool `{name}` not found")),
             );
         };
-        tracing::debug!(target: "rig", tool_name = name, "calling tool");
+        tracing::debug!(target: "riglite", tool_name = name, "calling tool");
         tool.execute(args.into(), context).await
     }
 

@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 
 use anyhow::{Result, anyhow};
-use rig::agent::Agent;
-use rig::completion::PromptError;
-use rig::prelude::*;
-use rig::providers::anthropic::Anthropic;
-use rig::providers::anthropic::completion::CLAUDE_SONNET_4_6;
-use rig::providers::openai::GPT_4O;
-use rig::providers::openai::OpenAI;
+use riglite::agent::Agent;
+use riglite::completion::PromptError;
+use riglite::prelude::*;
+use riglite::providers::anthropic::Anthropic;
+use riglite::providers::anthropic::completion::CLAUDE_SONNET_4_6;
+use riglite::providers::openai::GPT_4O;
+use riglite::providers::openai::OpenAI;
 
 enum Agents {
     Anthropic(Agent),

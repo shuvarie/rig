@@ -4,9 +4,9 @@
 //! when the wire would take that item back.
 //!
 //! ```
-//! use rig::providers::anthropic::streaming::MessagesDecoder;
+//! use riglite::providers::anthropic::streaming::MessagesDecoder;
 //!
-//! use rig::providers::anthropic::wire::Quirks;
+//! use riglite::providers::anthropic::wire::Quirks;
 //!
 //! let decoder = MessagesDecoder::new(Quirks::anthropic());
 //! # let _ = decoder;

@@ -1,7 +1,7 @@
 //! GenAI tracing spans, completion-parent adoption, and opt-in content recording.
 //!
 //! ```
-//! use rig::telemetry::{GenAiOperation, SpanBuilder};
+//! use riglite::telemetry::{GenAiOperation, SpanBuilder};
 //!
 //! let span = SpanBuilder::new("provider", "model", GenAiOperation::Chat).build();
 //! ```
@@ -66,7 +66,7 @@ macro_rules! __rig_canonical_completion_span {
 macro_rules! new_completion_span {
     ($name:literal, $provider:expr, $request_model:expr, $operation:expr, $system:expr) => {
         $crate::__rig_canonical_completion_span!(
-            target: "rig::completions",
+            target: "riglite::completions",
             name: $name,
             {
                 gen_ai.operation.name = $operation,
@@ -168,7 +168,7 @@ pub const COMPLETION_PARENT_REQUIRED_FIELDS: &[&str] = &[
 /// `tracing` dependency.
 ///
 /// ```
-/// use rig::telemetry::completion_parent_span;
+/// use riglite::telemetry::completion_parent_span;
 ///
 /// let span = completion_parent_span!(
 ///     target: "my_runtime",
@@ -237,7 +237,7 @@ enum CompletionParentVerdict {
     /// only if a warning is emitted.
     RejectMissingFields,
     /// No marker at all: an ordinary ambient span that becomes the parent of a
-    /// fresh `rig::completions` child. Never warns.
+    /// fresh `riglite::completions` child. Never warns.
     NotAParent,
 }
 
@@ -326,7 +326,7 @@ fn warn_once_on_completion_parent_verdict(
 macro_rules! new_modality_span {
     ($name:literal, $provider:expr, $request_model:expr, $operation:expr) => {
         $crate::telemetry::__tracing::info_span!(
-            target: "rig::modalities",
+            target: "riglite::modalities",
             $name,
             gen_ai.operation.name = $operation,
             gen_ai.provider.name = $provider,
@@ -349,8 +349,8 @@ macro_rules! new_modality_span {
 /// A completion operation reuses the current span when it declares
 /// [`COMPLETION_PARENT_MARKER_FIELD`] and every field in
 /// [`COMPLETION_PARENT_REQUIRED_FIELDS`], and otherwise opens a
-/// `rig::completions` child of the current span. Every other operation opens a
-/// fresh `rig::modalities` span.
+/// `riglite::completions` child of the current span. Every other operation opens a
+/// fresh `riglite::modalities` span.
 pub struct SpanBuilder<'a> {
     provider: &'a str,
     request_model: &'a str,

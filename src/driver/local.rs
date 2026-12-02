@@ -3,9 +3,9 @@
 //! speaks, so its transport is the runtime itself.
 //!
 //! ```
-//! use rig::driver::Local;
-//! use rig::operation::Embedding;
-//! use rig::wire::{Capabilities, Wire};
+//! use riglite::driver::Local;
+//! use riglite::operation::Embedding;
+//! use riglite::wire::{Capabilities, Wire};
 //!
 //! let wire = Local::<Embedding>::new("local").with_capabilities(Capabilities::embedding(8, 3));
 //! assert_eq!(wire.describe().name, "local");
@@ -16,8 +16,8 @@
 //! is no local completion wire:
 //!
 //! ```compile_fail
-//! use rig::driver::Local;
-//! use rig::operation::Completion;
+//! use riglite::driver::Local;
+//! use riglite::operation::Completion;
 //!
 //! let wire = Local::<Completion>::new("scripted");
 //! ```

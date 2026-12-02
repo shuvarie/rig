@@ -5,8 +5,8 @@
 
 use bytes::Bytes;
 use futures::StreamExt;
-use rig::http_client::reqwest_client::ReqwestClient;
-use rig::http_client::{Error, HttpClientExt, NoBody, Request};
+use riglite::http_client::reqwest_client::ReqwestClient;
+use riglite::http_client::{Error, HttpClientExt, NoBody, Request};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::time::Duration;

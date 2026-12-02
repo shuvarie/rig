@@ -6,14 +6,15 @@ publish = false
 
 [workspace]
 
-# A host that steps `AgentRun` itself, without rig-agent's futures driver:
-# rig-agent with default features off (rig-core + futures vocabulary only)
-# and rig-core. `tests/core/agent_run_stepper.rs` runs this binary and checks
-# its dependency graph; keep `rig`, tokio, reqwest and rmcp out of it.
-[dependencies]
-rig-agent = { path = "../../../crates/rig-agent", default-features = false }
+# A host that steps `AgentRun` itself, with the package's default features off:
+# no async runtime, no HTTP transport and no MCP client reach the graph, only
+# the run state machine and the futures vocabulary it is built on.
+# `tests/core/agent_run_stepper.rs` runs this binary and reads its dependency
+# graph back through `cargo metadata`.
+#
 # `test-utils` for `MockScript`, the scripted completion wire; it adds no
-# dependency.
-rig-core = { path = "../../../crates/rig-core", default-features = false, features = ["test-utils"] }
+# dependency that matters here (a tracing subscriber, no runtime).
+[dependencies]
+riglite = { path = "../../..", default-features = false, features = ["test-utils"] }
 futures = "0.3"
 serde_json = "1.0.150"

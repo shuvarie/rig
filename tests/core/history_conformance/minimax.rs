@@ -1,6 +1,6 @@
 //! MiniMax's Chat half: text and a tool call. M2 models read no images.
 
-use rig::providers::openai::wire::MINIMAX;
+use riglite::providers::openai::wire::MINIMAX;
 use serde_json::{Value, json};
 
 use super::chat::{ChatHistory, call, call_deltas};
@@ -21,15 +21,15 @@ fn rich_deltas() -> Vec<Value> {
 pub const FIXTURE: ChatHistory = ChatHistory {
     dialect: &MINIMAX,
     model: "MiniMax-M3",
-    other_model: rig::providers::minimax::MINIMAX_M2_7,
-    text_only_model: Some(rig::providers::minimax::MINIMAX_M2_7),
+    other_model: riglite::providers::minimax::MINIMAX_M2_7,
+    text_only_model: Some(riglite::providers::minimax::MINIMAX_M2_7),
     rich,
     rich_deltas,
     interleaved: None,
     has_items: true,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "minimax",
     fixture: FIXTURE,
 }

@@ -22,7 +22,7 @@ impl crate::tool::ContextValue for ResultMetadata {
 
 impl Tool for MetadataFailingTool {
     const NAME: &'static str = "flaky_tool";
-    type Error = rig::tool::ToolExecutionError;
+    type Error = riglite::tool::ToolExecutionError;
     type Args = serde_json::Value;
     type Output = String;
 

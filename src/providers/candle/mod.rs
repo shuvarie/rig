@@ -4,7 +4,7 @@
 //! network access. WASM inference is synchronous; use a worker.
 //!
 //! ```
-//! use rig::providers::candle::ConversationProtocol;
+//! use riglite::providers::candle::ConversationProtocol;
 //!
 //! let protocol = ConversationProtocol::Qwen3;
 //! ```

@@ -4,9 +4,9 @@
 //! format of the audio a reply carries.
 //!
 //! ```no_run
-//! use rig::audio_generation::AudioGenerationRequestBuilder;
-//! use rig::providers::gemini::Gemini;
-//! use rig::providers::gemini::audio_generation::{
+//! use riglite::audio_generation::AudioGenerationRequestBuilder;
+//! use riglite::providers::gemini::Gemini;
+//! use riglite::providers::gemini::audio_generation::{
 //!     AudioFormat, GEMINI_3_8_FLASH_TTS, Script, Turn,
 //! };
 //!

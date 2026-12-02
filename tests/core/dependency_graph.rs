@@ -13,22 +13,22 @@ type Graph = (&'static str, &'static str, &'static str, &'static str);
 
 const GRAPHS: &[Graph] = &[
     // Contracts alone: no transport, no async runtime, no provider SDK.
-    ("rig", "--no-default-features", "tokio reqwest", ""),
+    ("riglite", "--no-default-features", "tokio reqwest", ""),
     // Each provider SDK is reachable only through its own feature.
     (
-        "rig",
+        "riglite",
         "--no-default-features --features reqwest",
         "bedrock candle fastembed gemini-grpc vertexai rmcp",
         "reqwest tokio",
     ),
     (
-        "rig",
+        "riglite",
         "--no-default-features --features bedrock",
         "candle fastembed vertexai gemini-grpc rmcp",
         "aws-sdk-bedrockruntime",
     ),
     (
-        "rig",
+        "riglite",
         "--no-default-features --features candle",
         "bedrock fastembed vertexai gemini-grpc rmcp",
         "candle-core",

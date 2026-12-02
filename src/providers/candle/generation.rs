@@ -1,7 +1,7 @@
 //! Generation configuration, sampling, incremental decoding, and inference sessions.
 //!
 //! ```
-//! use rig::providers::candle::GenerationConfig;
+//! use riglite::providers::candle::GenerationConfig;
 //!
 //! let config = GenerationConfig { temperature: 0.0, ..Default::default() };
 //! ```

@@ -1,9 +1,9 @@
 //! Hyperbolic image generation smoke test.
 
-use rig::providers::hyperbolic;
+use riglite::providers::hyperbolic;
 
 use crate::support::{IMAGE_PROMPT, assert_nonempty_bytes};
-use rig::image_generation::ImageGenerationRequestBuilder;
+use riglite::image_generation::ImageGenerationRequestBuilder;
 
 #[tokio::test]
 #[ignore = "requires HYPERBOLIC_API_KEY"]

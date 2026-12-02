@@ -11,7 +11,7 @@
 //! that commit, which is already in progress, to land.
 //!
 //! ```
-//! use rig::agent::cancel::{CancelHandle, RunPhase};
+//! use riglite::agent::cancel::{CancelHandle, RunPhase};
 //!
 //! let cancel = CancelHandle::new();
 //! assert_eq!(cancel.phase(), RunPhase::Running);

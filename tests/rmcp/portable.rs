@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use rig::providers::rmcp::{McpConnection, McpTool};
-use rig::tool::DynamicTool;
+use riglite::providers::rmcp::{McpConnection, McpTool};
+use riglite::tool::DynamicTool;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ClientConfig, ContentBlock, ErrorData,
     Implementation, ProtocolVersion, ServerCapabilities, ServerConfig, Tool,
@@ -75,10 +75,10 @@ async fn mcp_tool_runs_as_a_dynamic_tool_without_rig_agent() {
         .expect("tool name");
     assert_eq!(greet.name(), "greet");
     assert_eq!(greet.definition().description, "greet tool");
-    let output = rig::agent::tool::RegisteredTool::from_dynamic(greet)
+    let output = riglite::agent::tool::RegisteredTool::from_dynamic(greet)
         .execute(
             serde_json::json!({ "who": "rig" }).to_string(),
-            &mut rig::agent::tool::ToolContext::new(),
+            &mut riglite::agent::tool::ToolContext::new(),
         )
         .await
         .into_result()
@@ -92,8 +92,11 @@ async fn mcp_tool_runs_as_a_dynamic_tool_without_rig_agent() {
         .map(|tool| DynamicTool::try_from(McpTool::new(tool, &client)).expect("tool name"));
     let _greet_again = many.next().expect("two tools");
     let missing = many.next().expect("two tools");
-    let error = rig::agent::tool::RegisteredTool::from_dynamic(missing)
-        .execute("{}".to_owned(), &mut rig::agent::tool::ToolContext::new())
+    let error = riglite::agent::tool::RegisteredTool::from_dynamic(missing)
+        .execute(
+            "{}".to_owned(),
+            &mut riglite::agent::tool::ToolContext::new(),
+        )
         .await
         .into_result()
         .expect_err("server-reported error surfaces as Err");

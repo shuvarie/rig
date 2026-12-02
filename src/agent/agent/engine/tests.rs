@@ -1480,7 +1480,7 @@ mod span_safety_net {
     struct RawOutputTool;
     impl crate::agent::tool::Tool for RawOutputTool {
         const NAME: &'static str = "raw_output";
-        type Error = rig::tool::ToolExecutionError;
+        type Error = riglite::tool::ToolExecutionError;
         type Args = serde_json::Value;
         type Output = String;
         fn description(&self) -> String {
@@ -3133,7 +3133,7 @@ struct FirstGenerationTool(Arc<AtomicU32>);
 
 impl Tool for FirstGenerationTool {
     const NAME: &'static str = "generation_pinned";
-    type Error = rig::tool::ToolExecutionError;
+    type Error = riglite::tool::ToolExecutionError;
     type Args = FirstGenerationArgs;
     type Output = String;
 

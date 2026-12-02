@@ -1,4 +1,4 @@
-//! Conversations over time, over the crate's [`Conversation`](rig::conversation::Conversation):
+//! Conversations over time, over the crate's [`Conversation`](riglite::conversation::Conversation):
 //! - [`recent`](crate::memory::recent): which newest messages a request sends.
 //! - [`CompactionPolicy`](crate::memory::CompactionPolicy),
 //!   [`apply_summary`](crate::memory::apply_summary),
@@ -28,9 +28,9 @@
 //!   contract.
 //!
 //! ```
-//! use rig::message::Message;
-//! use rig::memory::recent::{LastMessages, view};
-//! use rig::memory::{MemoryStore, load, save};
+//! use riglite::message::Message;
+//! use riglite::memory::recent::{LastMessages, view};
+//! use riglite::memory::{MemoryStore, load, save};
 //!
 //! let store = MemoryStore::default();
 //! let mut conversation = load(&store, "user-123")?;
@@ -40,10 +40,10 @@
 //! let resumed = load(&store, "user-123")?;
 //! assert_eq!(resumed, conversation);
 //! assert_eq!(view(resumed.messages(), &LastMessages(1)).len(), 1);
-//! # Ok::<(), rig::memory::SessionError>(())
+//! # Ok::<(), riglite::memory::SessionError>(())
 //! ```
 //!
-//! [`Conversation`]: rig::conversation::Conversation
+//! [`Conversation`]: riglite::conversation::Conversation
 
 mod blobs;
 mod compaction;

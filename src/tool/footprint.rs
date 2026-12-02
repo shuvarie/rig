@@ -4,7 +4,7 @@
 //!
 //! ```
 //! use std::path::PathBuf;
-//! use rig::tool::{Scope, Touches};
+//! use riglite::tool::{Scope, Touches};
 //!
 //! let paths = |path: &str| Scope::Paths(vec![PathBuf::from(path)]);
 //! let edit = Touches::Writes(paths("/work/src/a.rs"));

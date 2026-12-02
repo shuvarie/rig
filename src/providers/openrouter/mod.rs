@@ -1,13 +1,13 @@
 //! OpenRouter model identifiers.
 //!
-//! [`from_env`] and [`new`] build a client on the [`OPENROUTER`](rig::providers::openai::wire::OPENROUTER) dialect.
+//! [`from_env`] and [`new`] build a client on the [`OPENROUTER`](riglite::providers::openai::wire::OPENROUTER) dialect.
 //! Routing preferences, model fallbacks and the reply's cost are typed in
 //! [`extension`].
 //!
 //! ```no_run
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::openrouter;
-//! use rig::providers::openrouter::extension::{
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::openrouter;
+//! use riglite::providers::openrouter::extension::{
 //!     OpenRouterOptions, ProviderPreferences, ProviderSortStrategy,
 //! };
 //!

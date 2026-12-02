@@ -1,6 +1,6 @@
 //! Demonstrates keeping a conversation across prompts.
 //!
-//! The conversation is kept by `rig::memory`: each run starts from its
+//! The conversation is kept by `riglite::memory`: each run starts from its
 //! messages, the messages the run added (the prompt first) are appended to it
 //! afterwards, and it is saved. A file store (`DirStore`, feature `fs` of
 //! `rig-memory`) keeps it between processes the same way. With `--stream`
@@ -10,9 +10,9 @@
 
 use anyhow::{Result, anyhow};
 use futures::StreamExt;
-use rig::agent::{PromptResponse, RunEvent, StreamingResult};
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::agent::{PromptResponse, RunEvent, StreamingResult};
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 async fn collect_final(mut stream: StreamingResult) -> Result<PromptResponse> {
     let mut final_response = None;
@@ -31,8 +31,8 @@ async fn main() -> Result<()> {
         .preamble("You are a helpful assistant with persistent memory.")
         .build();
 
-    let store = rig::memory::MemoryStore::default();
-    let mut conversation = rig::memory::load(&store, "user-123")?;
+    let store = riglite::memory::MemoryStore::default();
+    let mut conversation = riglite::memory::load(&store, "user-123")?;
     for (turn, prompt) in ["My name is Alice.", "What's my name?"]
         .into_iter()
         .enumerate()
@@ -47,7 +47,7 @@ async fn main() -> Result<()> {
         };
         println!("turn {}: {}", turn + 1, reply.output());
         conversation.extend(reply.messages);
-        rig::memory::save(&store, "user-123", &mut conversation)?;
+        riglite::memory::save(&store, "user-123", &mut conversation)?;
     }
 
     Ok(())

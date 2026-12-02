@@ -12,15 +12,15 @@ use std::sync::Arc;
 
 use divan::{Bencher, black_box};
 use fastrand::Rng;
-use rig::driver::{Exchange, Local, Model, Opened, Opening, Step, Transport};
-use rig::embeddings::distance::VectorDistance;
-use rig::embeddings::{Embedding, EmbeddingResponse};
-use rig::error::ProviderError;
-use rig::operation::Embedding as EmbeddingOp;
-use rig::vector_store::in_memory_store::{InMemoryVectorIndex, InMemoryVectorStore};
-use rig::vector_store::request::VectorSearchRequest;
-use rig::vector_store::{IndexStrategy, VectorStoreIndex};
-use rig::wire::Capabilities;
+use riglite::driver::{Exchange, Local, Model, Opened, Opening, Step, Transport};
+use riglite::embeddings::distance::VectorDistance;
+use riglite::embeddings::{Embedding, EmbeddingResponse};
+use riglite::error::ProviderError;
+use riglite::operation::Embedding as EmbeddingOp;
+use riglite::vector_store::in_memory_store::{InMemoryVectorIndex, InMemoryVectorStore};
+use riglite::vector_store::request::VectorSearchRequest;
+use riglite::vector_store::{IndexStrategy, VectorStoreIndex};
+use riglite::wire::Capabilities;
 
 fn main() {
     divan::main();

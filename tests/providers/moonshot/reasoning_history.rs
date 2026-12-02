@@ -1,9 +1,9 @@
 //! Moonshot reasoning-history roundtrip smoke test.
-use rig::message::{AssistantContent, Message, Reasoning};
-use rig::providers::moonshot;
+use riglite::message::{AssistantContent, Message, Reasoning};
+use riglite::providers::moonshot;
 
 use crate::support::{assert_contains_any_case_insensitive, assert_nonempty_response};
-use rig::completion::CompletionRequest;
+use riglite::completion::CompletionRequest;
 
 fn response_text(choice: &[AssistantContent]) -> String {
     choice
@@ -21,7 +21,7 @@ async fn assistant_reasoning_content_roundtrips_in_history() {
     let model = moonshot::from_env()
         .expect("MOONSHOT_API_KEY should be set")
         .completion(moonshot::KIMI_K3);
-    let assistant = Message::Assistant(rig::message::AssistantMessage::new(vec![
+    let assistant = Message::Assistant(riglite::message::AssistantMessage::new(vec![
         AssistantContent::Reasoning(Reasoning::new("Remember the chosen color.")),
         AssistantContent::text("Understood. I will remember teal."),
     ]));

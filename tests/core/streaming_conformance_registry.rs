@@ -1,6 +1,6 @@
 //! Workspace registry for the wire-conformance corpus: every streaming wire
 //! family in
-//! [`WIRE_FAMILIES`](rig::test_utils::streaming_conformance::WIRE_FAMILIES)
+//! [`WIRE_FAMILIES`](riglite::test_utils::streaming_conformance::WIRE_FAMILIES)
 //! must carry a `streaming_conformance_suite!` invocation, or CI fails (#2258,
 //! Part III (c) — permanently closes the fixtures-covered-a-subset gap).
 //!
@@ -21,7 +21,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use rig::test_utils::streaming_conformance::WIRE_FAMILIES;
+use riglite::test_utils::streaming_conformance::WIRE_FAMILIES;
 
 use super::{streaming_conformance, streaming_conformance_suites};
 

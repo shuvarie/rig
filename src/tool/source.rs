@@ -6,8 +6,8 @@
 //! [`ToolSet`](crate::tool::ToolSet) are sources already.
 //!
 //! ```
-//! use rig::message::ToolName;
-//! use rig::tool::{DynamicTool, ToolExecutionError, ToolOutput, ToolSource};
+//! use riglite::message::ToolName;
+//! use riglite::tool::{DynamicTool, ToolExecutionError, ToolOutput, ToolSource};
 //! use serde_json::json;
 //!
 //! let echo = DynamicTool::new(ToolName::new("echo")?, "Echoes its input", json!({}), |args| {

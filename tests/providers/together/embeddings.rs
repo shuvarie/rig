@@ -1,6 +1,6 @@
 //! Together embeddings smoke test.
 
-use rig::providers::together;
+use riglite::providers::together;
 
 use crate::support::{EMBEDDING_INPUTS, assert_embeddings_nonempty_and_consistent};
 

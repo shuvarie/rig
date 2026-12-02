@@ -1,7 +1,7 @@
 //! A live MCP client connection shared by the tools and resources taken from it.
 //!
 //! ```no_run
-//! use rig::providers::rmcp::{McpConnection, rmcp};
+//! use riglite::providers::rmcp::{McpConnection, rmcp};
 //! use rmcp::{RoleClient, ServiceExt, transport::IntoTransport};
 //!
 //! async fn connect<T, E, A>(transport: T) -> Result<(), Box<dyn std::error::Error>>
@@ -127,8 +127,8 @@ impl McpConnection {
     /// does.
     ///
     /// ```
-    /// # use rig::providers::rmcp::McpConnection;
-    /// # use rig::tool::ToolSource;
+    /// # use riglite::providers::rmcp::McpConnection;
+    /// # use riglite::tool::ToolSource;
     /// # async fn tools(connection: &McpConnection) -> Result<(), Box<dyn std::error::Error>> {
     /// let source = connection.dynamic_tools().await?;
     /// assert_eq!(source.tools().len(), source.len());

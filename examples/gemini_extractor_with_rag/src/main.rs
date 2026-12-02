@@ -1,6 +1,6 @@
-use rig::extractor::ExtractorBuilder;
-use rig::providers::gemini::{self, Gemini};
-use rig::{
+use riglite::extractor::ExtractorBuilder;
+use riglite::providers::gemini::{self, Gemini};
+use riglite::{
     Embed, embeddings::EmbeddingsBuilder, vector_store::in_memory_store::InMemoryVectorStore,
 };
 use schemars::JsonSchema;
@@ -20,8 +20,8 @@ struct Question {
 impl Embed for Question {
     fn embed(
         &self,
-        embedder: &mut rig::embeddings::TextEmbedder,
-    ) -> Result<(), rig::embeddings::embed::EmbedError> {
+        embedder: &mut riglite::embeddings::TextEmbedder,
+    ) -> Result<(), riglite::embeddings::embed::EmbedError> {
         Embed::embed(&self.id, embedder)?;
         Embed::embed(&self.text, embedder)?;
         Embed::embed(&self.answer_options, embedder)?;

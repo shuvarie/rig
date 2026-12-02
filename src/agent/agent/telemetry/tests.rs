@@ -113,7 +113,7 @@ async fn capture(
     let spans: Vec<_> = capture
         .spans()
         .into_iter()
-        .filter(|span| span.target == "rig::agent_chat")
+        .filter(|span| span.target == "riglite::agent_chat")
         .collect();
     let requests = probe.requests();
     ensure!(spans.len() == 2 && requests.len() == 2, "two completions");

@@ -1,7 +1,7 @@
-use rig::extractor::ExtractorBuilder;
+use riglite::extractor::ExtractorBuilder;
 use std::future::IntoFuture;
 
-use rig::providers::openai::{self, OpenAI};
+use riglite::providers::openai::{self, OpenAI};
 
 use schemars::JsonSchema;
 

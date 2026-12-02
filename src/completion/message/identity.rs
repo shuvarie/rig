@@ -8,12 +8,12 @@ use serde::{Deserialize, Serialize};
 /// A tool name, never empty.
 ///
 /// ```
-/// use rig::message::ToolName;
+/// use riglite::message::ToolName;
 ///
 /// let name = ToolName::new("add")?;
 /// assert_eq!(name.as_str(), "add");
 /// assert!(ToolName::new("").is_err());
-/// # Ok::<(), rig::message::EmptyToolName>(())
+/// # Ok::<(), riglite::message::EmptyToolName>(())
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
@@ -133,7 +133,7 @@ impl PartialEq<ToolName> for str {
 /// the two always match.
 ///
 /// ```
-/// use rig::message::{CallId, ProviderCallId};
+/// use riglite::message::{CallId, ProviderCallId};
 ///
 /// let id = CallId::from(ProviderCallId::new("call_1").ok_or("empty id")?);
 /// assert_eq!(id.to_string(), "call_1");

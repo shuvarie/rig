@@ -1,10 +1,10 @@
 //! Integration tests for `PromptResponse.messages` using mock models.
 //! Exercises the real agent loop code path with mocked LLM responses.
 
-use rig::agent::agent::AgentBuilder;
-use rig::agent::test_utils::{MockAddTool, MockCompletionModel, MockTurn};
-use rig::completion::{Message, Usage};
-use rig::message::{AssistantContent, UserContent};
+use riglite::agent::agent::AgentBuilder;
+use riglite::agent::test_utils::{MockAddTool, MockCompletionModel, MockTurn};
+use riglite::completion::{Message, Usage};
+use riglite::message::{AssistantContent, UserContent};
 
 // ---------------------------------------------------------------------------
 // Mock model infrastructure
@@ -61,7 +61,7 @@ async fn standard_prompt_returns_string() {
 /// Test 6b: `PromptResponse` implements `Display`, delegating to `output`.
 #[tokio::test]
 async fn prompt_response_display_shows_output() {
-    use rig::agent::agent::PromptResponse;
+    use riglite::agent::agent::PromptResponse;
 
     let resp = PromptResponse::new("the answer is 42", Usage::default());
 
@@ -94,7 +94,7 @@ async fn chat_appends_tool_roundtrip_to_history() {
     assert!(matches!(&history[0], Message::User { .. }));
 
     match &history[1] {
-        Message::Assistant(rig::message::AssistantMessage { content, .. }) => assert!(
+        Message::Assistant(riglite::message::AssistantMessage { content, .. }) => assert!(
             content
                 .iter()
                 .any(|content| matches!(content, AssistantContent::ToolCall(_))),
@@ -114,11 +114,12 @@ async fn chat_appends_tool_roundtrip_to_history() {
     }
 
     match &history[3] {
-        Message::Assistant(rig::message::AssistantMessage { content, .. }) => match content.first()
-        {
-            Some(AssistantContent::Text(text)) => assert_eq!(text.text, "The answer is 5"),
-            other => panic!("expected final assistant text, got: {other:?}"),
-        },
+        Message::Assistant(riglite::message::AssistantMessage { content, .. }) => {
+            match content.first() {
+                Some(AssistantContent::Text(text)) => assert_eq!(text.text, "The answer is 5"),
+                other => panic!("expected final assistant text, got: {other:?}"),
+            }
+        }
         other => panic!("expected final Assistant, got: {other:?}"),
     }
 }

@@ -1,14 +1,14 @@
 //! Typed inbound context and explicitly published host-only tool-result metadata.
 //!
 //! ```
-//! use rig::tool::{ContextValue, ToolContext};
+//! use riglite::tool::{ContextValue, ToolContext};
 //! #[derive(serde::Serialize, serde::Deserialize)]
 //! struct Session(String);
 //! impl ContextValue for Session { const KEY: &'static str = "session"; }
 //! let mut context = ToolContext::new();
 //! context.insert(Session("example".into()))?;
 //! assert_eq!(context.require::<Session>()?.0, "example");
-//! # Ok::<(), rig::tool::ToolContextError>(())
+//! # Ok::<(), riglite::tool::ToolContextError>(())
 //! ```
 
 use std::any::Any;
@@ -110,7 +110,7 @@ impl ToolResultContext {
     }
 
     /// These values as a conversation keeps them with the call's result
-    /// ([`ResultFacts`](rig::conversation::ResultFacts)), for a view to
+    /// ([`ResultFacts`](riglite::conversation::ResultFacts)), for a view to
     /// draw the call from after a resume: the whole old text of each
     /// changed file ([`FileChange::before_text`]) left out, since the hunks
     /// show the change, and, past
@@ -118,7 +118,7 @@ impl ToolResultContext {
     /// small one such as an exit status stays.
     ///
     /// ```
-    /// use rig::tool::{ExitStatus, FileChange, FilesChanged, ToolContext};
+    /// use riglite::tool::{ExitStatus, FileChange, FilesChanged, ToolContext};
     ///
     /// let mut context = ToolContext::new();
     /// context.insert_result(ExitStatus::Exited(0))?;
@@ -128,7 +128,7 @@ impl ToolResultContext {
     /// assert_eq!(kept.get::<ExitStatus>()?, Some(ExitStatus::Exited(0)));
     /// let changed = kept.get::<FilesChanged>()?.unwrap_or_default();
     /// assert_eq!(changed.0.first().map(|change| change.before_text.is_none()), Some(true));
-    /// # Ok::<(), rig::tool::ToolContextError>(())
+    /// # Ok::<(), riglite::tool::ToolContextError>(())
     /// ```
     ///
     /// [`FileChange::before_text`]: super::FileChange::before_text
@@ -174,6 +174,24 @@ impl Eq for ToolContext {}
 
 /// Serializable context data with a stable slot key. Distinct value types must
 /// use distinct keys, and persisted keys must remain stable across schema changes.
+///
+/// The impl is written by hand, naming the key: this crate carries no derive
+/// macros, because a proc macro cannot live in a non-proc-macro package.
+///
+/// ```
+/// use riglite::tool::ContextValue;
+/// use serde::{Deserialize, Serialize};
+///
+/// #[derive(Deserialize, Serialize)]
+/// struct RequestMetadata {
+///     request_id: String,
+/// }
+///
+/// impl ContextValue for RequestMetadata {
+///     // Persisted: a rename here orphans the values already written under it.
+///     const KEY: &'static str = "my_host.request_metadata.v1";
+/// }
+/// ```
 #[diagnostic::on_unimplemented(
     message = "`{Self}` declares no `ToolContext` key",
     label = "not a `ContextValue`",
@@ -356,7 +374,7 @@ impl std::fmt::Debug for ToolContext {
 /// sink rather than on the wire. A tool's adapter fills it with the tool's
 /// whole context (a second publish replaces the first); any other layer,
 /// such as a stream rewrite
-/// ([`ErasedHandler::map_stream`](rig::serve::ErasedHandler::map_stream)),
+/// ([`ErasedHandler::map_stream`](riglite::serve::ErasedHandler::map_stream)),
 /// adds single facts with [`insert`](Self::insert).
 #[derive(Debug, Default)]
 pub struct PublishedContext(std::sync::Mutex<Option<ToolContext>>);

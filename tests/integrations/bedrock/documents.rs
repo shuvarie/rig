@@ -1,5 +1,5 @@
 //! AWS Bedrock document prompt smoke tests inspired by Anthropic document tests.
-use rig::message::{Document, DocumentData, DocumentMediaType, Message, UserContent};
+use riglite::message::{Document, DocumentData, DocumentMediaType, Message, UserContent};
 
 use super::{
     BEDROCK_COMPLETION_MODEL, client,

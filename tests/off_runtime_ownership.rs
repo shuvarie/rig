@@ -10,9 +10,11 @@
 #![allow(clippy::expect_used, clippy::panic)]
 
 use bytes::Bytes;
-use rig::http_client::{NoBody, Request};
-use rig::ws_client::TungsteniteClient;
-use rig::ws_client::{ConnectOptions, Frame, WebSocketClientExt as _, WebSocketConnection as _};
+use riglite::http_client::{NoBody, Request};
+use riglite::ws_client::TungsteniteClient;
+use riglite::ws_client::{
+    ConnectOptions, Frame, WebSocketClientExt as _, WebSocketConnection as _,
+};
 
 use std::sync::mpsc;
 use std::time::Duration;
@@ -169,7 +171,7 @@ fn an_abandoned_connect_releases_the_socket_it_opened() {
     assert_no_tokio_runtime();
 
     futures::executor::block_on(async {
-        rig::wasm_compat::timeout(CLOSE_DEADLINE, async {
+        riglite::wasm_compat::timeout(CLOSE_DEADLINE, async {
             let client = TungsteniteClient::new();
             let connecting = client.connect(handshake_request(&url), ConnectOptions::new());
             futures::pin_mut!(connecting);
@@ -199,7 +201,7 @@ fn a_dropped_idle_connection_releases_the_socket() {
     assert_no_tokio_runtime();
 
     futures::executor::block_on(async {
-        rig::wasm_compat::timeout(CLOSE_DEADLINE, async {
+        riglite::wasm_compat::timeout(CLOSE_DEADLINE, async {
             let connection = TungsteniteClient::new()
                 .connect(handshake_request(&url), ConnectOptions::new())
                 .await
@@ -228,7 +230,7 @@ fn a_dropped_stalled_connection_releases_the_socket() {
     assert_no_tokio_runtime();
 
     futures::executor::block_on(async {
-        rig::wasm_compat::timeout(CLOSE_DEADLINE, async {
+        riglite::wasm_compat::timeout(CLOSE_DEADLINE, async {
         let mut connection = TungsteniteClient::new()
             .connect(handshake_request(&url), ConnectOptions::new())
             .await
@@ -240,7 +242,7 @@ fn a_dropped_stalled_connection_releases_the_socket() {
             futures::future::Either::Right((arrival, _)) => arrival.expect("write reached peer"),
             futures::future::Either::Left(_) => panic!("write completed before stall observation"),
         }
-        let stalled = rig::wasm_compat::timeout(
+        let stalled = riglite::wasm_compat::timeout(
             Duration::from_millis(200),
             sending.as_mut(),
         )

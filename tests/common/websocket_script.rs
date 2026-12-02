@@ -4,7 +4,7 @@
 //! These session tests used to need a live local websocket server, a TLS-capable
 //! backend and a tokio reactor to assert on protocol behaviour that involves
 //! none of those things. Now that the session drives a
-//! [`WebSocketConnection`](rig::ws_client::WebSocketConnection), the
+//! [`WebSocketConnection`](riglite::ws_client::WebSocketConnection), the
 //! "server" is a queue of frames.
 //!
 //! The script is expressed in *turns*, which is how the protocol works: each
@@ -14,14 +14,14 @@
 
 #![allow(dead_code)]
 
-use rig::driver::Model;
-use rig::http_client;
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::openai::responses_api::websocket::ResponsesWebSocketSession;
-use rig::providers::openai::responses_api::wire::Responses;
-use rig::test_utils::RecordingHttpClient;
-use rig::wasm_compat::WasmBoxedFuture;
-use rig::ws_client::{BoxedWebSocketConnection, CloseFrame, Frame, WebSocketConnection};
+use riglite::driver::Model;
+use riglite::http_client;
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::openai::responses_api::websocket::ResponsesWebSocketSession;
+use riglite::providers::openai::responses_api::wire::Responses;
+use riglite::test_utils::RecordingHttpClient;
+use riglite::wasm_compat::WasmBoxedFuture;
+use riglite::ws_client::{BoxedWebSocketConnection, CloseFrame, Frame, WebSocketConnection};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

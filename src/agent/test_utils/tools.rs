@@ -71,7 +71,7 @@ impl Tool for MockAddTool {
 }
 
 /// A caller-injected context value, like a session id or auth token carried in
-/// a [`ToolContext`](rig::agent::tool::ToolContext).
+/// a [`ToolContext`](riglite::agent::tool::ToolContext).
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct SessionId(pub String);
 
@@ -104,7 +104,7 @@ impl MockContextProbeTool {
 
 impl Tool for MockContextProbeTool {
     const NAME: &'static str = "context_probe";
-    type Error = rig::tool::ToolExecutionError;
+    type Error = riglite::tool::ToolExecutionError;
     type Args = serde_json::Value;
     type Output = String;
 

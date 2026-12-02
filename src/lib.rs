@@ -12,17 +12,24 @@
 //! Rig: provider-agnostic model, message, conversation, tool, and vector-store
 //! contracts; the agent runtime over them; and the bundled providers.
 //!
+//! The package is `riglite` and so is the library, so every import is
+//! `use riglite::…`. It is one crate: the providers, the agent runtime, the
+//! conversation store and the vector-store contracts are modules here, and each
+//! concern that used to be a package of its own is a feature.
+//!
 //! A provider configuration builds an endpoint [`wire`], and a [`Model`] binds
 //! a wire to a [`driver::Transport`]. An [`AgentBuilder`] runs a model against
 //! tools, hooks and a serializable [`run::AgentRun`]. Every integration a host
 //! could own is a trait: transports ([`http_client::HttpClientExt`],
 //! [`ws_client::WebSocketClientExt`]), vector stores
-//! ([`vector_store::VectorStoreIndex`]), and conversation stores
-//! ([`memory::Store`]).
+//! ([`vector_store::VectorStoreIndex`]), conversation stores
+//! ([`memory::Store`]), run checkpoints ([`checkpoint::CheckpointStore`]),
+//! recorded tool effects ([`checkpoint::ToolJournal`]) and tool sources
+//! ([`tool::ToolSource`]).
 //!
 //! ```no_run
-//! use rig::prelude::*;
-//! use rig::providers::openai::{self, OpenAI};
+//! use riglite::prelude::*;
+//! use riglite::providers::openai::{self, OpenAI};
 //!
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 //! let agent = AgentBuilder::new(OpenAI::from_env()?.completion(openai::GPT_4O)).build();
@@ -38,7 +45,7 @@
 //! dependencies with
 //! `serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }`.
 
-extern crate self as rig;
+extern crate self as riglite;
 
 #[cfg(feature = "audio")]
 #[cfg_attr(docsrs, doc(cfg(feature = "audio")))]

@@ -14,7 +14,7 @@ use crate::streaming::{Item, Part, PartKind, StreamEvent, UnknownPayload};
 /// here is in history and will be answered by a [`ToolResult`](Self::ToolResult).
 ///
 /// ```
-/// use rig::agent::run::RunEvent;
+/// use riglite::agent::run::RunEvent;
 ///
 /// fn fragment(event: &RunEvent) -> Option<&str> {
 ///     match event {

@@ -1,12 +1,12 @@
 //! The model slugs a signed-in ChatGPT account may use, in backend order.
 //!
 //! ```no_run
-//! use rig::http_client::DynHttpClient;
-//! use rig::client::chatgpt_models::account_models;
-//! use rig::providers::chatgpt::auth::AuthContext;
+//! use riglite::http_client::DynHttpClient;
+//! use riglite::client::chatgpt_models::account_models;
+//! use riglite::providers::chatgpt::auth::AuthContext;
 //!
 //! # async fn example(context: &AuthContext, http: &DynHttpClient)
-//! # -> Result<(), rig::error::ProviderError> {
+//! # -> Result<(), riglite::error::ProviderError> {
 //! let slugs = account_models(context, http).await?;
 //! # let _ = slugs;
 //! # Ok(())

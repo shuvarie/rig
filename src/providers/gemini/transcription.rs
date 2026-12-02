@@ -66,7 +66,7 @@ fn transcription_body(
     *data.ok_or_else(|| EncodeError::request("the body has no slot for the audio"))? =
         Value::String(BASE64_STANDARD.encode(request.data));
     tracing::trace!(
-        target: "rig::transcription",
+        target: "riglite::transcription",
         "Sending completion request to Gemini API {}",
         serde_json::to_string_pretty(&body)?
     );

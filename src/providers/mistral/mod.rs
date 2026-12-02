@@ -1,10 +1,10 @@
 //! Mistral's model identifiers.
 //!
-//! [`from_env`] and [`new`] build a client on the [`MISTRAL`](rig::providers::openai::wire::MISTRAL) dialect.
+//! [`from_env`] and [`new`] build a client on the [`MISTRAL`](riglite::providers::openai::wire::MISTRAL) dialect.
 //! Provider fields of a reply stay in the response's `raw` value.
 //!
 //! ```no_run
-//! use rig::providers::mistral;
+//! use riglite::providers::mistral;
 //!
 //! # fn run() -> Result<(), Box<dyn std::error::Error>> {
 //! let mistral = mistral::from_env()?;

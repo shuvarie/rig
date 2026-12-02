@@ -5,9 +5,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use rig::error::BoxError;
-use rig::providers::chatgpt::auth::{MemoryTokenStore, StoreLock, TokenStore};
-use rig::wasm_compat::WasmBoxedFuture;
+use riglite::error::BoxError;
+use riglite::providers::chatgpt::auth::{MemoryTokenStore, StoreLock, TokenStore};
+use riglite::wasm_compat::WasmBoxedFuture;
 
 /// Counts the locks taken and released, as a lock table in a database would.
 #[derive(Default)]

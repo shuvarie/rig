@@ -7,8 +7,8 @@
 //! [`Reply::written`] offers a writer that mints stream block identities.
 //!
 //! ```
-//! use rig::serve::Dispatch;
-//! use rig::effect::EffectId;
+//! use riglite::serve::Dispatch;
+//! use riglite::effect::EffectId;
 //!
 //! let dispatch = Dispatch::new(EffectId::from_raw(1), false);
 //! assert!(!dispatch.is_stream());

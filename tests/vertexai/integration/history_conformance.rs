@@ -5,15 +5,15 @@
 #![allow(clippy::expect_used)]
 
 use google_cloud_aiplatform_v1::model::GenerateContentResponse;
-use rig::completion::CompletionRequest;
-use rig::error::EncodeError;
-use rig::message::{AssistantContent, AssistantMessage};
-use rig::providers::gemini::streaming::GenerateContentChunk;
-use rig::providers::vertexai::completion::{GenerateContent, rest_chunk};
-use rig::test_utils::history_suite::{
+use riglite::completion::CompletionRequest;
+use riglite::error::EncodeError;
+use riglite::message::{AssistantContent, AssistantMessage};
+use riglite::providers::gemini::streaming::GenerateContentChunk;
+use riglite::providers::vertexai::completion::{GenerateContent, rest_chunk};
+use riglite::test_utils::history_suite::{
     Ablation, CallShape, Ending, HistoryFixture, Rng, Shape, replies,
 };
-use rig::wire::{Mode, Wire};
+use riglite::wire::{Mode, Wire};
 use serde_json::{Value, json};
 
 struct VertexHistory;
@@ -75,7 +75,7 @@ impl HistoryFixture for VertexHistory {
         GenerateContent::new(model)
     }
 
-    fn raw_tool(&self, tool: &rig::completion::ToolDefinition) -> Option<Value> {
+    fn raw_tool(&self, tool: &riglite::completion::ToolDefinition) -> Option<Value> {
         Some(serde_json::json!({"functionDeclarations": [{
             "name": tool.name.as_str(), "description": tool.description,
             "parametersJsonSchema": tool.parameters,
@@ -194,7 +194,7 @@ impl HistoryFixture for VertexHistory {
     /// A part is its own whole reply.
     fn decode_item(&self, block: &AssistantContent) -> Option<AssistantContent> {
         let part = block.native_item()?.clone();
-        let response = rig::test_utils::history::decode(
+        let response = riglite::test_utils::history::decode(
             &self.wire(MODEL),
             Mode::Unary,
             [frame(reply_document(json!([part]), "STOP"))],
@@ -267,7 +267,7 @@ fn fitted(value: &mut Value, typed: &Value) {
     }
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "vertexai",
     fixture: VertexHistory,
 }

@@ -7,7 +7,7 @@
 //! catalog keeps the registration it pinned and runs it directly.
 //!
 //! ```
-//! use rig::agent::tool::server::ToolServer;
+//! use riglite::agent::tool::server::ToolServer;
 //! let registry = ToolServer::new().owner("assistant").run();
 //! assert!(registry.snapshot().is_empty());
 //! ```

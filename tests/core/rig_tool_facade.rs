@@ -5,9 +5,9 @@
 //! parameters the model sees and the struct the arguments deserialize into
 //! cannot drift.
 
-use rig::tool::{Tool, ToolContext, ToolExecutionError, tool_definition};
+use riglite::tool::{Tool, ToolContext, ToolExecutionError, tool_definition};
 
-#[derive(serde::Deserialize, rig::schemars::JsonSchema)]
+#[derive(serde::Deserialize, riglite::schemars::JsonSchema)]
 struct FacadeCoordinates {
     /// Latitude
     lat: f64,
@@ -16,7 +16,7 @@ struct FacadeCoordinates {
 }
 
 /// Arguments of the `facade_find_nearby` tool.
-#[derive(serde::Deserialize, rig::schemars::JsonSchema)]
+#[derive(serde::Deserialize, riglite::schemars::JsonSchema)]
 struct FacadeFindNearbyArgs {
     /// Location to search from
     location: FacadeCoordinates,
@@ -36,7 +36,7 @@ impl Tool for FacadeFindNearby {
     }
 
     fn parameters(&self) -> serde_json::Value {
-        serde_json::to_value(rig::schemars::schema_for!(FacadeFindNearbyArgs))
+        serde_json::to_value(riglite::schemars::schema_for!(FacadeFindNearbyArgs))
             .expect("the argument schema serializes")
     }
 

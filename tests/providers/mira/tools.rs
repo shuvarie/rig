@@ -1,7 +1,7 @@
 //! Mira tools smoke test.
 
-use rig::providers::anthropic;
-use rig::providers::mira;
+use riglite::providers::anthropic;
+use riglite::providers::mira;
 
 use crate::support::{
     Adder, Subtract, TOOLS_PREAMBLE, TOOLS_PROMPT, assert_mentions_expected_number,
@@ -12,7 +12,7 @@ use crate::support::{
 async fn tools_smoke() {
     let provider = mira::from_env().expect("config should build from env");
     let agent =
-        rig::AgentBuilder::new(provider.completion(anthropic::completion::CLAUDE_SONNET_4_6))
+        riglite::AgentBuilder::new(provider.completion(anthropic::completion::CLAUDE_SONNET_4_6))
             .preamble(TOOLS_PREAMBLE)
             .tool(Adder)
             .tool(Subtract)

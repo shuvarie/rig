@@ -16,8 +16,8 @@
 //! model.
 //!
 //! ```no_run
-//! use rig::providers::bedrock::{client::BedrockRuntime, completion::{AMAZON_NOVA_LITE, Converse}};
-//! use rig::Model;
+//! use riglite::providers::bedrock::{client::BedrockRuntime, completion::{AMAZON_NOVA_LITE, Converse}};
+//! use riglite::Model;
 //!
 //! let model = BedrockRuntime::from_env().completion(AMAZON_NOVA_LITE);
 //! # let _ = model;

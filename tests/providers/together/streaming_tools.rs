@@ -1,6 +1,6 @@
 //! Together streaming tools smoke test.
 
-use rig::providers::together;
+use riglite::providers::together;
 
 use crate::support::{
     Adder, STREAMING_TOOLS_PREAMBLE, STREAMING_TOOLS_PROMPT, Subtract,
@@ -11,11 +11,12 @@ use crate::support::{
 #[ignore = "requires TOGETHER_API_KEY"]
 async fn streaming_tools_smoke() {
     let provider = together::from_env().expect("config should build from env");
-    let agent = rig::AgentBuilder::new(provider.completion(together::LLAMA_2_70B_CHAT_TOGETHER))
-        .preamble(STREAMING_TOOLS_PREAMBLE)
-        .tool(Adder)
-        .tool(Subtract)
-        .build();
+    let agent =
+        riglite::AgentBuilder::new(provider.completion(together::LLAMA_2_70B_CHAT_TOGETHER))
+            .preamble(STREAMING_TOOLS_PREAMBLE)
+            .tool(Adder)
+            .tool(Subtract)
+            .build();
 
     let mut stream = agent.prompt(STREAMING_TOOLS_PROMPT).stream();
     let response = collect_stream_final_response(&mut stream)

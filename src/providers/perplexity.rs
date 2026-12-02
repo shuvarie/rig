@@ -1,10 +1,10 @@
 //! Perplexity's model identifiers.
 //!
-//! [`from_env`] and [`new`] build a client on the [`PERPLEXITY`](rig::providers::openai::wire::PERPLEXITY) dialect,
+//! [`from_env`] and [`new`] build a client on the [`PERPLEXITY`](riglite::providers::openai::wire::PERPLEXITY) dialect,
 //! using `PERPLEXITY_API_KEY`.
 //!
 //! ```no_run
-//! use rig::providers::perplexity;
+//! use riglite::providers::perplexity;
 //!
 //! # fn run() -> Result<(), Box<dyn std::error::Error>> {
 //! let sonar = perplexity::from_env()?.chat(perplexity::SONAR);

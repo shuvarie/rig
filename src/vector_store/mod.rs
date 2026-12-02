@@ -3,7 +3,7 @@
 //! filter is deserializable and uses JSON values.
 //!
 //! ```
-//! use rig::vector_store::in_memory_store::InMemoryVectorStore;
+//! use riglite::vector_store::in_memory_store::InMemoryVectorStore;
 //!
 //! let store = InMemoryVectorStore::<String>::from_documents([]);
 //! assert!(store.is_empty());
@@ -78,10 +78,10 @@ pub enum VectorStoreError {
     /// HTTP request failed for an external vector store service.
     ///
     /// Non-success responses arrive as the status-bearing
-    /// [`rig::http_client::Error`] variants, so callers can still inspect
+    /// [`riglite::http_client::Error`] variants, so callers can still inspect
     /// the status code; response-less transport failures arrive as
-    /// [`rig::http_client::Error::Transient`] or
-    /// [`rig::http_client::Error::Permanent`].
+    /// [`riglite::http_client::Error::Transient`] or
+    /// [`riglite::http_client::Error::Permanent`].
     #[error("HTTP request error: {0}")]
     Http(#[from] crate::http_client::Error),
 

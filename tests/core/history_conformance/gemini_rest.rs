@@ -2,15 +2,15 @@
 //! `generateContent` bodies and `streamGenerateContent` SSE chunks, each
 //! part a block whose provider item is the part as Gemini sent it.
 
-use rig::completion::CompletionRequest;
-use rig::error::EncodeError;
-use rig::message::AssistantContent;
-use rig::providers::gemini::GeminiConfig;
-use rig::providers::gemini::completion::GenerateContent;
-use rig::test_utils::history_suite::{
+use riglite::completion::CompletionRequest;
+use riglite::error::EncodeError;
+use riglite::message::AssistantContent;
+use riglite::providers::gemini::GeminiConfig;
+use riglite::providers::gemini::completion::GenerateContent;
+use riglite::test_utils::history_suite::{
     Ablation, CallShape, Ending, HistoryFixture, Rng, Shape, http_body, replies,
 };
-use rig::wire::{Mode, Wire, WireFrame};
+use riglite::wire::{Mode, Wire, WireFrame};
 use serde_json::{Value, json};
 
 /// Every `finishReason` Gemini and Vertex AI document that ends a turn as a
@@ -153,7 +153,7 @@ impl HistoryFixture for GeminiRestHistory {
         GenerateContent::new(GeminiConfig::new("test-key"), model)
     }
 
-    fn raw_tool(&self, tool: &rig::completion::ToolDefinition) -> Option<Value> {
+    fn raw_tool(&self, tool: &riglite::completion::ToolDefinition) -> Option<Value> {
         Some(serde_json::json!({"functionDeclarations": [{
             "name": tool.name.as_str(), "description": tool.description,
             "parametersJsonSchema": tool.parameters,
@@ -234,7 +234,7 @@ impl HistoryFixture for GeminiRestHistory {
     fn decode_item(&self, block: &AssistantContent) -> Option<AssistantContent> {
         let part = block.native_item()?.clone();
         let wire = self.wire(MODEL);
-        let response = rig::test_utils::history::decode(
+        let response = riglite::test_utils::history::decode(
             &wire,
             Mode::Unary,
             frames([chunk(json!([part]), Some("STOP"))]),
@@ -274,7 +274,7 @@ impl HistoryFixture for GeminiRestHistory {
     }
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "gemini_rest",
     fixture: GeminiRestHistory,
 }

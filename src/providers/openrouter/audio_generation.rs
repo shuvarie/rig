@@ -1,7 +1,7 @@
 //! OpenRouter's text-to-speech model identifiers.
 //!
 //! ```
-//! use rig::providers::openrouter::audio_generation::KOKORO_82M;
+//! use riglite::providers::openrouter::audio_generation::KOKORO_82M;
 //! assert_eq!(KOKORO_82M, "hexgrad/kokoro-82m");
 //! ```
 

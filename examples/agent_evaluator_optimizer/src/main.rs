@@ -1,6 +1,6 @@
-use rig::extractor::ExtractorBuilder;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::extractor::ExtractorBuilder;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 use schemars::JsonSchema;
 

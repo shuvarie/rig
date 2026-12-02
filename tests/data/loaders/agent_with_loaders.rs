@@ -1,7 +1,7 @@
 //! Loader fixture that intentionally mirrors the agent-with-loaders flow.
 
-use rig::agent::agent::AgentBuilder;
-use rig::loaders::FileLoader;
+use riglite::agent::agent::AgentBuilder;
+use riglite::loaders::FileLoader;
 
 const LOADERS_GLOB: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/loaders/*.rs");
 
@@ -13,3 +13,4 @@ fn build_agent() {
 
     let _agent = AgentBuilder::new("model");
 }
+

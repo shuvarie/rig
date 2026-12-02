@@ -1,6 +1,6 @@
 //! Hugging Face context smoke test.
 
-use rig::providers::huggingface;
+use riglite::providers::huggingface;
 
 use crate::support::{CONTEXT_DOCS, CONTEXT_PROMPT, assert_contains_any_case_insensitive};
 
@@ -12,8 +12,10 @@ async fn context_smoke() {
         .iter()
         .copied()
         .fold(
-            rig::AgentBuilder::new(provider.completion("deepseek-ai/DeepSeek-R1-Distill-Qwen-32B")),
-            rig::AgentBuilder::context,
+            riglite::AgentBuilder::new(
+                provider.completion("deepseek-ai/DeepSeek-R1-Distill-Qwen-32B"),
+            ),
+            riglite::AgentBuilder::context,
         )
         .build();
 

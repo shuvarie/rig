@@ -3,20 +3,17 @@
 use std::{path::PathBuf, process::Command};
 
 #[test]
-#[ignore = "a nested Cargo build: cargo xtask verify --check guard-middleware-features"]
+#[ignore = "a nested Cargo build, run by CI's `guards` lane"]
 fn middleware_clients_are_available_for_each_tls_selector() -> anyhow::Result<()> {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let fixture = manifest_dir.join("tests/fixtures/middleware_features");
     let target = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| manifest_dir.join("../../target"))
+        .unwrap_or_else(|| manifest_dir.join("target"))
         .join("reqwest-middleware-feature-fixture");
 
     // Reuse workspace versions but resolve each selector outside its unified feature graph.
-    std::fs::copy(
-        manifest_dir.join("../../Cargo.lock"),
-        fixture.join("Cargo.lock"),
-    )?;
+    std::fs::copy(manifest_dir.join("Cargo.lock"), fixture.join("Cargo.lock"))?;
     for selector in ["native-tls", "rustls", "generic"] {
         // Metadata can list inactive weak optional dependencies; inspect the active tree.
         let tree = Command::new(env!("CARGO"))

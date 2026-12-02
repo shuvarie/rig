@@ -1,7 +1,7 @@
-use rig::error::ProviderError;
-use rig::extractor::ExtractorBuilder;
-use rig::prelude::*;
-use rig::{
+use riglite::error::ProviderError;
+use riglite::extractor::ExtractorBuilder;
+use riglite::prelude::*;
+use riglite::{
     agent::Agent,
     completion::PromptError,
     extractor::Extractor,
@@ -148,7 +148,7 @@ impl Tool for Add {
     }
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         let result = args.x + args.y;
@@ -184,7 +184,7 @@ impl Tool for Subtract {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         let result = args.x - args.y;
@@ -222,7 +222,7 @@ impl Tool for Multiply {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         let result = args.x * args.y;
@@ -260,7 +260,7 @@ impl Tool for Divide {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         let result = args.x / args.y;

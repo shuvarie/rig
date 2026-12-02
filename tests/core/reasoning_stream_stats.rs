@@ -1,8 +1,8 @@
 use futures::{StreamExt, stream};
-use rig::agent::agent::RunEvent;
-use rig::completion::{PromptError, Usage};
-use rig::message::{AssistantContent, ToolCall, ToolFunction, ToolResult, ToolResultContent};
-use rig::streaming::StreamRecord;
+use riglite::agent::agent::RunEvent;
+use riglite::completion::{PromptError, Usage};
+use riglite::message::{AssistantContent, ToolCall, ToolFunction, ToolResult, ToolResultContent};
+use riglite::streaming::StreamRecord;
 
 /// Observations of a streamed run's reasoning, tool and text events.
 #[derive(Default)]
@@ -69,7 +69,7 @@ async fn collect_stream_stats_tracks_only_final_turn_text() {
     let tool_call = ToolCall::from_wire(
         "tool_1",
         ToolFunction::new(
-            rig::message::ToolName::new("get_weather").expect("tool name"),
+            riglite::message::ToolName::new("get_weather").expect("tool name"),
             serde_json::json!({ "city": "Tokyo" }),
         ),
     );

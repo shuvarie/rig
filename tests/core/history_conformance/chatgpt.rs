@@ -1,9 +1,9 @@
 //! The ChatGPT (Codex) dialect of the Responses wire: every system message
 //! goes to `instructions`, and the gateway always answers with a stream.
 
-use rig::providers::chatgpt;
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::openai::responses_api::wire::Responses;
+use riglite::providers::chatgpt;
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::openai::responses_api::wire::Responses;
 
 use super::openai_responses::ResponsesHistory;
 
@@ -19,7 +19,7 @@ fn wire(model: &str) -> Responses {
     )
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "chatgpt",
     fixture: ResponsesHistory {
         wire,

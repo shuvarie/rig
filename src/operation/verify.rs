@@ -1,8 +1,8 @@
 //! Status-based credential verification.
 //!
 //! ```
-//! use rig::operation::{Verify, VerifyDecoder};
-//! use rig::wire::Decoder;
+//! use riglite::operation::{Verify, VerifyDecoder};
+//! use riglite::wire::Decoder;
 //!
 //! fn decodes<'id, D: Decoder<'id, Verify>>(_: D) {}
 //! decodes(VerifyDecoder);

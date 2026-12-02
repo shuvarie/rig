@@ -3,3 +3,4 @@
 fn describe_tools() -> &'static str {
     "This fixture describes tool use."
 }
+

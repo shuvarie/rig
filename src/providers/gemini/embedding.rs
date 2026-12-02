@@ -1,7 +1,7 @@
 //! Batch text embeddings through the [Gemini API](https://ai.google.dev/api/embeddings).
 //!
 //! ```no_run
-//! use rig::providers::gemini::{Gemini, embedding::EMBEDDING_001};
+//! use riglite::providers::gemini::{Gemini, embedding::EMBEDDING_001};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let model = Gemini::from_env()?.embedding(EMBEDDING_001, None);
@@ -94,11 +94,11 @@ impl Wire for Embeddings {
         )]));
 
         // Avoid allocating formatted batch JSON unless tracing consumes it.
-        if tracing::enabled!(target: "rig::embedding", tracing::Level::TRACE)
+        if tracing::enabled!(target: "riglite::embedding", tracing::Level::TRACE)
             && let Ok(pretty_body) = serde_json::to_string_pretty(&body)
         {
             tracing::trace!(
-                target: "rig::embedding",
+                target: "riglite::embedding",
                 "Sending embedding request to Gemini API {pretty_body}"
             );
         }
@@ -132,7 +132,7 @@ impl Wire for Embeddings {
 /// Request and response types for [Gemini embeddings](https://ai.google.dev/api/embeddings).
 ///
 /// ```
-/// use rig::providers::gemini::embedding::gemini_api_types::EmbeddingValues;
+/// use riglite::providers::gemini::embedding::gemini_api_types::EmbeddingValues;
 ///
 /// let vector = EmbeddingValues { values: vec![1.into(), 2.into()] };
 /// ```

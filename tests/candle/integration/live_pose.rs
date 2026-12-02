@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 
 use futures::StreamExt;
-use rig::providers::candle::pose::{
+use riglite::providers::candle::pose::{
     BodyPart, CandlePoseModel, ImageFrame, PersonPose, PoseRequest,
 };
 
@@ -52,7 +52,7 @@ async fn the_riders_are_found_with_upright_skeletons() {
         .expect("the stream opens");
     let mut frames = Vec::new();
     while let Some(item) = stream.next().await {
-        if let rig::streaming::Item::Event(frame) = item.expect("a frame's poses") {
+        if let riglite::streaming::Item::Event(frame) = item.expect("a frame's poses") {
             frames.push(frame);
         }
     }

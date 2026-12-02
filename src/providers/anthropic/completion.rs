@@ -8,7 +8,7 @@
 //! signatures, or raw responses.
 //!
 //! ```
-//! use rig::providers::anthropic::completion::{CLAUDE_SONNET_4_6, CacheTtl};
+//! use riglite::providers::anthropic::completion::{CLAUDE_SONNET_4_6, CacheTtl};
 //!
 //! let ttl = CacheTtl::OneHour;
 //! # let _ = (ttl, CLAUDE_SONNET_4_6);

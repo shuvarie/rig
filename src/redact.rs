@@ -6,7 +6,7 @@
 //! password in prose, is not found.
 //!
 //! ```
-//! use rig::redact;
+//! use riglite::redact;
 //!
 //! let line = "export ANTHROPIC_API_KEY=sk-ant-api03-abcdefghijklmnopqrstuvwxyz";
 //! assert!(redact::has_secret(line));
@@ -113,7 +113,7 @@ pub struct SecretMatch {
 /// Every secret in `input`, in order and not overlapping.
 ///
 /// ```
-/// use rig::redact::{self, Kind};
+/// use riglite::redact::{self, Kind};
 ///
 /// let found: Vec<_> = redact::find("id AKIA0123456789ABCDEF here").collect();
 /// assert_eq!(found.len(), 1);
@@ -199,7 +199,7 @@ const HELD_MOST: usize = 16 * 1024;
 /// 16 KiB.
 ///
 /// ```
-/// use rig::redact::{self, Streamed};
+/// use riglite::redact::{self, Streamed};
 ///
 /// let mut streamed = Streamed::default();
 /// let mut shown = String::new();

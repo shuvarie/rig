@@ -1,6 +1,6 @@
 //! Together context smoke test.
 
-use rig::providers::together;
+use riglite::providers::together;
 
 use crate::support::{CONTEXT_DOCS, CONTEXT_PROMPT, assert_contains_any_case_insensitive};
 
@@ -12,8 +12,8 @@ async fn context_smoke() {
         .iter()
         .copied()
         .fold(
-            rig::AgentBuilder::new(provider.completion(together::MIXTRAL_8X7B_INSTRUCT_V0_1)),
-            rig::AgentBuilder::context,
+            riglite::AgentBuilder::new(provider.completion(together::MIXTRAL_8X7B_INSTRUCT_V0_1)),
+            riglite::AgentBuilder::context,
         )
         .build();
 

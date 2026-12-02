@@ -7,16 +7,16 @@
 //! needs the `bedrock` feature.
 
 use futures::StreamExt;
-use rig::DynModel;
-use rig::completion::{CompletionRequest, Message};
-use rig::operation::Completion;
-use rig::providers::anthropic::{self, wire::AnthropicConfig};
+use riglite::DynModel;
+use riglite::completion::{CompletionRequest, Message};
+use riglite::operation::Completion;
+use riglite::providers::anthropic::{self, wire::AnthropicConfig};
 #[cfg(feature = "bedrock")]
-use rig::providers::bedrock::{client::BedrockRuntime, completion::AMAZON_NOVA_LITE};
-use rig::providers::deepseek;
-use rig::providers::openai::{self, OpenAI};
-use rig::streaming::{Item, StreamEvent};
-use rig::test_utils::MockStreamingClient;
+use riglite::providers::bedrock::{client::BedrockRuntime, completion::AMAZON_NOVA_LITE};
+use riglite::providers::deepseek;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::streaming::{Item, StreamEvent};
+use riglite::test_utils::MockStreamingClient;
 
 /// OpenAI's reply to "Reply with exactly: identity probe", from
 /// `crates/rig-cassette/fixtures/cassettes/openai/response_identity/responses_nonstreaming_carries_identity.yaml`.
@@ -69,7 +69,7 @@ async fn models_from_clients_and_strings_hold_a_conversation() -> anyhow::Result
 
     let deepseek = deepseek::from_env()?.chat(deepseek::DEEPSEEK_V4_FLASH);
     anyhow::ensure!(deepseek.id() == Some(deepseek::DEEPSEEK_V4_FLASH));
-    let any = rig::catalog::Catalog::builtin().connect("deepseek/deepseek-chat")?;
+    let any = riglite::catalog::Catalog::builtin().connect("deepseek/deepseek-chat")?;
     anyhow::ensure!(any.name() == "deepseek" && any.id() == Some("deepseek-chat"));
 
     let model = OpenAI::from_env()?.embedding(openai::TEXT_EMBEDDING_3_SMALL, None);

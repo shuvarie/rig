@@ -1,7 +1,7 @@
 //! Speech model identifiers for OpenAI's `/audio/speech` endpoint.
 //!
 //! ```
-//! use rig::providers::openai::{OpenAI, audio_generation::TTS_1};
+//! use riglite::providers::openai::{OpenAI, audio_generation::TTS_1};
 //! let wire = OpenAI::new("key").audio_generation(TTS_1);
 //! ```
 

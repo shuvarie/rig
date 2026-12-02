@@ -1,8 +1,8 @@
 use anyhow::{Context, Result};
-use rig::integrations::cli_chatbot::ChatBotBuilder;
-use rig::prelude::*;
-use rig::providers::ollama::OllamaConfig;
-use rig::{
+use riglite::integrations::cli_chatbot::ChatBotBuilder;
+use riglite::prelude::*;
+use riglite::providers::ollama::OllamaConfig;
+use riglite::{
     Embed, embeddings::EmbeddingsBuilder, loaders::PdfFileLoader,
     vector_store::in_memory_store::InMemoryVectorStore,
 };
@@ -18,8 +18,8 @@ struct Document {
 impl Embed for Document {
     fn embed(
         &self,
-        embedder: &mut rig::embeddings::TextEmbedder,
-    ) -> Result<(), rig::embeddings::embed::EmbedError> {
+        embedder: &mut riglite::embeddings::TextEmbedder,
+    ) -> Result<(), riglite::embeddings::embed::EmbedError> {
         Embed::embed(&self.content, embedder)?;
         Ok(())
     }

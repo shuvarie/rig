@@ -1,7 +1,7 @@
 //! VoyageAI reranking smoke test.
 
-use rig::operation::RerankRequest;
-use rig::providers::voyageai::{self, VoyageAi};
+use riglite::operation::RerankRequest;
+use riglite::providers::voyageai::{self, VoyageAi};
 
 #[tokio::test]
 #[ignore = "requires VOYAGE_API_KEY"]

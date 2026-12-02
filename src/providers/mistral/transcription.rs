@@ -2,13 +2,13 @@
 //!
 //! `timestamp_granularities` (`["segment"]` or `["word"]`) in
 //! `additional_params` fills
-//! [`TranscriptionResponse::segments`](rig::transcription::TranscriptionResponse::segments),
+//! [`TranscriptionResponse::segments`](riglite::transcription::TranscriptionResponse::segments),
 //! one per word at word granularity. `diarize: true` with `["segment"]` adds
 //! speaker labels such as `"speaker_1"`. Audio-second usage remains in
-//! [`TranscriptionResponse::raw`](rig::transcription::TranscriptionResponse::raw).
+//! [`TranscriptionResponse::raw`](riglite::transcription::TranscriptionResponse::raw).
 //!
 //! ```no_run
-//! use rig::providers::mistral;
+//! use riglite::providers::mistral;
 //! let model = mistral::from_env()?.transcription(mistral::VOXTRAL_MINI);
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```

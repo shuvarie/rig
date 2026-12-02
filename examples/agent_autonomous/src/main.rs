@@ -3,9 +3,9 @@
 //! Run it to watch the extractor keep counting upward until the stop condition is met.
 
 use anyhow::Result;
-use rig::operation::Completion;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::operation::Completion;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 use schemars::JsonSchema;
 
@@ -20,8 +20,8 @@ const STEP_DELAY: std::time::Duration = std::time::Duration::from_secs(1);
 
 fn build_counter_extractor(
     model: impl Into<DynModel<Completion>>,
-) -> rig::extractor::Extractor<Counter> {
-    rig::extractor::ExtractorBuilder::new(model)
+) -> riglite::extractor::Extractor<Counter> {
+    riglite::extractor::ExtractorBuilder::new(model)
         .append_preamble(
             "
             Add a random whole number between 1 and 64 to the number you receive.

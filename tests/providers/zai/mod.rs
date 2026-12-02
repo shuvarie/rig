@@ -2,10 +2,10 @@ mod anthropic;
 mod coding;
 mod general;
 
-use rig::providers::anthropic::Anthropic;
-use rig::providers::openai::wire::{self as openai_wire};
-use rig::providers::openai::{OpenAI, OpenAIConfig};
-use rig::providers::zai;
+use riglite::providers::anthropic::Anthropic;
+use riglite::providers::openai::wire::{self as openai_wire};
+use riglite::providers::openai::{OpenAI, OpenAIConfig};
+use riglite::providers::zai;
 
 pub(crate) fn api_key() -> String {
     std::env::var("ZAI_API_KEY").expect("ZAI_API_KEY should be set")

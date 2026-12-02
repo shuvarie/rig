@@ -3,8 +3,8 @@
 //! for setup and the optional `LITELLM_BASE_URL` and `LITELLM_MODEL` overrides.
 
 use anyhow::{Context, Result};
-use rig::prelude::*;
-use rig::providers::openai::OpenAIConfig;
+use riglite::prelude::*;
+use riglite::providers::openai::OpenAIConfig;
 
 #[tokio::main]
 async fn main() -> Result<()> {

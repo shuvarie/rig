@@ -1,7 +1,7 @@
 //! Mira agent completion smoke test.
 
-use rig::providers::mira;
-use rig::providers::openai;
+use riglite::providers::mira;
+use riglite::providers::openai;
 
 use crate::support::assert_completion_smoke;
 

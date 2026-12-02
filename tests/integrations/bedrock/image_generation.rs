@@ -4,7 +4,7 @@ use super::{
     BEDROCK_IMAGE_MODEL, client,
     support::{IMAGE_PROMPT, assert_nonempty_bytes},
 };
-use rig::image_generation::ImageGenerationRequestBuilder;
+use riglite::image_generation::ImageGenerationRequestBuilder;
 
 #[tokio::test]
 #[ignore = "requires AWS credentials and Bedrock image generation model access"]

@@ -1,7 +1,7 @@
 //! Streamed agent events, bounded event feeds, and terminal response shaping.
 //!
 //! ```no_run
-//! # fn example(agent: &rig::agent::agent::Agent) {
+//! # fn example(agent: &riglite::agent::agent::Agent) {
 //! let stream = agent.prompt("Explain ownership.").stream();
 //! # }
 //! ```
@@ -66,7 +66,7 @@ impl AgentRunner {
     /// not under whichever span first polls it.
     ///
     /// ```rust,no_run
-    /// # use rig::agent::{Agent, agent::StreamingResult};
+    /// # use riglite::agent::{Agent, agent::StreamingResult};
     /// fn start(agent: &Agent, prompt: &str) -> StreamingResult {
     ///     // Nothing runs until whoever holds this polls it.
     ///     agent.prompt(prompt).stream()

@@ -1,6 +1,6 @@
 use std::convert::Infallible;
 
-use rig::tool::{Tool, ToolContext, ToolEmbedding};
+use riglite::tool::{Tool, ToolContext, ToolEmbedding};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -42,7 +42,7 @@ struct StableContext {
     label: String,
 }
 
-impl rig::tool::ContextValue for StableContext {
+impl riglite::tool::ContextValue for StableContext {
     const KEY: &'static str = "fixture.stable-context.v1";
 }
 
@@ -68,8 +68,8 @@ impl ToolEmbedding for StableTool {
 
 // The tool contract is reachable through every explicit path, in every
 // feature combination (including `--no-default-features`).
-fn assert_root_tool<T: rig::tool::Tool>() {}
-fn assert_prelude_tool<T: rig::prelude::Tool>() {}
+fn assert_root_tool<T: riglite::tool::Tool>() {}
+fn assert_prelude_tool<T: riglite::prelude::Tool>() {}
 
 /// A context value written by hand: the derive macro this fixture used to pin
 /// is gone with the single-package refactor, so the trait impl is the only
@@ -77,18 +77,18 @@ fn assert_prelude_tool<T: rig::prelude::Tool>() {}
 #[derive(Serialize, Deserialize)]
 struct DerivedContext(String);
 
-impl rig::tool::ContextValue for DerivedContext {
+impl riglite::tool::ContextValue for DerivedContext {
     const KEY: &'static str = "fixture.derived-context.v1";
 }
 
 fn main() {
     {
-        let mut derived = rig::tool::ToolContext::new();
+        let mut derived = riglite::tool::ToolContext::new();
         derived.insert(DerivedContext("derived".into())).unwrap();
         assert_eq!(derived.require::<DerivedContext>().unwrap().0, "derived");
     }
 
-    let mut context = rig::tool::ToolContext::new();
+    let mut context = riglite::tool::ToolContext::new();
     context
         .insert(StableContext {
             label: "facade".into(),
@@ -98,14 +98,15 @@ fn main() {
     assert_root_tool::<StableTool>();
     assert_prelude_tool::<StableTool>();
 
-    let dynamic = rig::tool::DynamicTool::new(
-        rig::message::ToolName::new("dynamic").unwrap(),
+    let dynamic = riglite::tool::DynamicTool::new(
+        riglite::message::ToolName::new("dynamic").unwrap(),
         "context-free dynamic tool",
         serde_json::json!({"type": "object"}),
-        |arguments| Box::pin(async move { Ok(rig::tool::ToolOutput::json(arguments)) }),
+        |arguments| Box::pin(async move { Ok(riglite::tool::ToolOutput::json(arguments)) }),
     );
     let _ = &dynamic;
 
-    fn assert_classic_tool<T: rig::tool::Tool>() {}
+    fn assert_classic_tool<T: riglite::tool::Tool>() {}
     assert_classic_tool::<StableTool>();
 }
+

@@ -15,7 +15,7 @@ macro_rules! build_chat_span {
         );
         // Reuse the core parent marker so completion instrumentation recognizes this span.
         $crate::telemetry::completion_parent_span!(
-            target: "rig::agent_chat",
+            target: "riglite::agent_chat",
             name: $name,
             operation: $operation,
             system_instructions: system_instructions.as_deref(),

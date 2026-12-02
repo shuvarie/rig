@@ -14,12 +14,12 @@
 
 use anyhow::{Result, anyhow};
 use futures::StreamExt;
-use rig::agent::RunEvent;
-use rig::completion::Usage;
-use rig::prelude::*;
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::openai::{self, Route};
-use rig::tool::Tool;
+use riglite::agent::RunEvent;
+use riglite::completion::Usage;
+use riglite::prelude::*;
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::openai::{self, Route};
+use riglite::tool::Tool;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::io::{self, Write};
@@ -61,7 +61,7 @@ impl Tool for ProjectStatusTool {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(format!(

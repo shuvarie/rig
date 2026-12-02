@@ -4,7 +4,7 @@
 //! The prompt asks for a `write_file` call with long content and an `add` call in
 //! one turn. Each event prints with its time, each argument fragment shows the
 //! object parsed so far
-//! ([`parse_partial_arguments`](rig::streaming::parse_partial_arguments)), and a
+//! ([`parse_partial_arguments`](riglite::streaming::parse_partial_arguments)), and a
 //! summary checks that each call's joined fragments match its final arguments.
 //! `--stop-after N` stops the agent run after N fragments, before any tool runs.
 //! `--tool-input-streaming eager|beta|off` picks how an Anthropic-format provider
@@ -31,16 +31,16 @@ mod view;
 
 use anyhow::{Context, Result, anyhow, bail};
 use futures::StreamExt;
-use rig::DynModel;
-use rig::agent::RunEvent;
-use rig::completion::CompletionRequest;
-use rig::message::{Message, ToolChoice, ToolResultContent};
-use rig::operation::Completion;
-use rig::prelude::*;
-use rig::providers::anthropic::{self, AnthropicConfig, ToolInputStreaming};
-use rig::providers::{deepseek, gemini, openai, openrouter};
-use rig::streaming::Item;
-use rig::tool::ToolSet;
+use riglite::DynModel;
+use riglite::agent::RunEvent;
+use riglite::completion::CompletionRequest;
+use riglite::message::{Message, ToolChoice, ToolResultContent};
+use riglite::operation::Completion;
+use riglite::prelude::*;
+use riglite::providers::anthropic::{self, AnthropicConfig, ToolInputStreaming};
+use riglite::providers::{deepseek, gemini, openai, openrouter};
+use riglite::streaming::Item;
+use riglite::tool::ToolSet;
 
 use hook::FragmentHook;
 use tools::{Add, Executed, WriteFile};
@@ -214,7 +214,7 @@ impl Options {
     }
 }
 
-fn tool_definitions() -> Vec<std::sync::Arc<rig::completion::ToolDefinition>> {
+fn tool_definitions() -> Vec<std::sync::Arc<riglite::completion::ToolDefinition>> {
     let mut tools = ToolSet::default();
     tools.add_tool(WriteFile::default());
     tools.add_tool(Add::default());

@@ -11,11 +11,13 @@
 //! Requires `OPENAI_API_KEY`. Run with `cargo run -p agent_with_durable_approval`.
 
 use anyhow::Result;
-use rig::agent::InvalidToolCallAction;
-use rig::completion::CompletionRequest;
-use rig::providers::openai::{self, OpenAI};
-use rig::run::{AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, TurnPolicy};
-use rig::tool::{Tool, ToolResult, ToolSet};
+use riglite::agent::InvalidToolCallAction;
+use riglite::completion::CompletionRequest;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::run::{
+    AgentRun, AgentRunStep, ModelTurn, ModelTurnOutcome, PendingToolCall, TurnPolicy,
+};
+use riglite::tool::{Tool, ToolResult, ToolSet};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -55,7 +57,7 @@ impl Tool for GetBalance {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         println!("   💰 [get_balance] -> {}", args.account);
@@ -94,7 +96,7 @@ impl Tool for TransferFunds {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         // A real implementation would move money here.
@@ -215,7 +217,7 @@ async fn main() -> Result<()> {
                     {
                         Some("a") | Some("approve") => {
                             tools
-                                .execute(&name, args, &mut rig::tool::ToolContext::new())
+                                .execute(&name, args, &mut riglite::tool::ToolContext::new())
                                 .await
                         }
                         Some("e") | Some("edit") => {
@@ -229,7 +231,7 @@ async fn main() -> Result<()> {
                                         .execute(
                                             &name,
                                             value.to_string(),
-                                            &mut rig::tool::ToolContext::new(),
+                                            &mut riglite::tool::ToolContext::new(),
                                         )
                                         .await
                                 }

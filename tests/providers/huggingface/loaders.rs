@@ -1,7 +1,7 @@
 //! Hugging Face loaders smoke test.
 
-use rig::loaders::FileLoader;
-use rig::providers::huggingface;
+use riglite::loaders::FileLoader;
+use riglite::providers::huggingface;
 
 use crate::support::{LOADERS_GLOB, LOADERS_PROMPT, assert_loader_answer_is_relevant};
 
@@ -17,7 +17,9 @@ async fn loaders_smoke() {
 
     let agent = examples
         .fold(
-            rig::AgentBuilder::new(provider.completion("deepseek-ai/DeepSeek-R1-Distill-Qwen-32B")),
+            riglite::AgentBuilder::new(
+                provider.completion("deepseek-ai/DeepSeek-R1-Distill-Qwen-32B"),
+            ),
             |builder, (path, content)| {
                 builder.context(format!("Rust Example {path:?}:\n{content}").as_str())
             },

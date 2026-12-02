@@ -1,9 +1,9 @@
 //! Batched embedding generation for documents implementing [`Embed`].
 //!
 //! ```no_run
-//! use rig::DynModel;
-//! use rig::embeddings::EmbeddingsBuilder;
-//! use rig::operation::Embedding;
+//! use riglite::DynModel;
+//! use riglite::embeddings::EmbeddingsBuilder;
+//! use riglite::operation::Embedding;
 //!
 //! # async fn example(model: DynModel<Embedding>) -> Result<(), Box<dyn std::error::Error>> {
 //! let documents = EmbeddingsBuilder::new(model)

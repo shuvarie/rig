@@ -1,8 +1,8 @@
 //! Common imports for Rig's classic runtime.
 //!
 //! ```
-//! use rig::agent::prelude::*;
-//! use rig::operation::Completion;
+//! use riglite::agent::prelude::*;
+//! use riglite::operation::Completion;
 //!
 //! fn assistant(model: impl Into<DynModel<Completion>>) -> Agent {
 //!     AgentBuilder::new(model).build()

@@ -2,8 +2,8 @@
 //! Requires `JEV_TOKEN`; run with `cargo run -p typesafeai_triage`.
 
 use anyhow::Result;
-use rig::error::ProviderError;
-use rig::providers::typesafeai::{
+use riglite::error::ProviderError;
+use riglite::providers::typesafeai::{
     Choice, ChoiceAnswer, Evaluate, Jev, Noul, NoulAnswer, Query, Score, ScoreAnswer,
 };
 use serde::{Deserialize, Serialize};

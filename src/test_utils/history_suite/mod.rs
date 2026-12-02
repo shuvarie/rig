@@ -11,7 +11,7 @@
 //!
 //! ```ignore
 //! mod anthropic_history {
-//!     rig::test_utils::history_suite::history_conformance_suite! {
+//!     riglite::test_utils::history_suite::history_conformance_suite! {
 //!         wire: "anthropic",
 //!         fixture: super::AnthropicHistory,
 //!     }

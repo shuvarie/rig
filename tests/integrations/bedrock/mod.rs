@@ -1,9 +1,9 @@
-use rig::Model;
+use riglite::Model;
 
 use crate::support;
-use rig::agent::agent::AgentBuilder;
-use rig::extractor::ExtractorBuilder;
-use rig::providers::bedrock::{
+use riglite::agent::agent::AgentBuilder;
+use riglite::extractor::ExtractorBuilder;
+use riglite::providers::bedrock::{
     client::BedrockRuntime,
     completion::{self, Converse},
     image::{self as bedrock_image, Images},

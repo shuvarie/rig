@@ -3,10 +3,10 @@
 //! streaming RPC.
 //!
 //! ```no_run
-//! use rig::Model;
-//! use rig::providers::vertexai::{VertexAi, completion::{GEMINI_2_5_FLASH, GenerateContent}};
+//! use riglite::Model;
+//! use riglite::providers::vertexai::{VertexAi, completion::{GEMINI_2_5_FLASH, GenerateContent}};
 //!
-//! # async fn example() -> Result<(), rig::providers::vertexai::client::VertexAiClientError> {
+//! # async fn example() -> Result<(), riglite::providers::vertexai::client::VertexAiClientError> {
 //! let model = VertexAi::from_env()?.completion(GEMINI_2_5_FLASH);
 //! # let _ = model;
 //! # Ok(())

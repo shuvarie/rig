@@ -3,7 +3,7 @@
 //! [`DynamicTool::is_live`] reports disconnection without tool execution.
 //!
 //! ```
-//! use rig::tool::ManagedToolToken;
+//! use riglite::tool::ManagedToolToken;
 //!
 //! let token = ManagedToolToken::new();
 //! assert_eq!(token, token.clone());

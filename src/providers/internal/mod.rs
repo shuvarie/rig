@@ -1,10 +1,10 @@
 //! Shared frame classification and tool-call id spelling. Companion providers
-//! use these helpers from their [`Decoder`](rig::wire::Decoder)s and
+//! use these helpers from their [`Decoder`](riglite::wire::Decoder)s and
 //! encoders.
 //!
 //! ```
-//! use rig::providers::internal::wire::classify_untyped_line;
-//! use rig::wire::WireEvent;
+//! use riglite::providers::internal::wire::classify_untyped_line;
+//! use riglite::wire::WireEvent;
 //!
 //! let event: WireEvent<serde_json::Value> = classify_untyped_line(br#"{"done":true}"#);
 //! assert!(matches!(event, WireEvent::Known(_)));
@@ -112,8 +112,8 @@ pub fn trace_json(target: LogTarget, label: &str, value: &impl serde::Serialize)
         };
     }
     match target {
-        LogTarget::Streaming => emit!("rig::streaming"),
-        LogTarget::Completions => emit!("rig::completions"),
+        LogTarget::Streaming => emit!("riglite::streaming"),
+        LogTarget::Completions => emit!("riglite::completions"),
     }
 }
 

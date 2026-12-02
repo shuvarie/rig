@@ -1,7 +1,7 @@
-use rig::providers::gemini::Gemini;
-use rig::providers::openai::OpenAI;
-use rig::providers::{gemini, groq, mistral, openai, openrouter};
-use rig::transcription::TranscriptionRequestBuilder;
+use riglite::providers::gemini::Gemini;
+use riglite::providers::openai::OpenAI;
+use riglite::providers::{gemini, groq, mistral, openai, openrouter};
+use riglite::transcription::TranscriptionRequestBuilder;
 use serde_json::json;
 use std::env::args;
 
@@ -89,7 +89,7 @@ async fn gemini(file_path: &str) -> Result<(), anyhow::Error> {
 }
 
 async fn azure(file_path: &str) -> Result<(), anyhow::Error> {
-    let azure = rig::providers::azure::from_env()?;
+    let azure = riglite::providers::azure::from_env()?;
     let whisper = azure.transcription("whisper");
     let response = whisper
         .call(TranscriptionRequestBuilder::from_file(file_path)?.build())
@@ -109,7 +109,7 @@ async fn groq(file_path: &str) -> Result<(), anyhow::Error> {
 }
 
 async fn huggingface(file_path: &str) -> Result<(), anyhow::Error> {
-    let huggingface = rig::providers::huggingface::from_env()?;
+    let huggingface = riglite::providers::huggingface::from_env()?;
     let whisper = huggingface.transcription("whisper-large-v3");
     let response = whisper
         .call(TranscriptionRequestBuilder::from_file(file_path)?.build())

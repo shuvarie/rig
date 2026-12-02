@@ -1,8 +1,8 @@
 //! The Bedrock text-to-image wire over `InvokeModel`.
 //!
 //! ```no_run
-//! use rig::providers::bedrock::{client::BedrockRuntime, image::{AMAZON_NOVA_CANVAS, Images}};
-//! use rig::Model;
+//! use riglite::providers::bedrock::{client::BedrockRuntime, image::{AMAZON_NOVA_CANVAS, Images}};
+//! use riglite::Model;
 //!
 //! let model = BedrockRuntime::from_env().image_generation(AMAZON_NOVA_CANVAS);
 //! # let _ = model;

@@ -1,6 +1,6 @@
 //! Together streaming smoke test.
 
-use rig::providers::together;
+use riglite::providers::together;
 
 use crate::support::{
     STREAMING_PREAMBLE, STREAMING_PROMPT, assert_nonempty_response, collect_stream_final_response,
@@ -10,7 +10,7 @@ use crate::support::{
 #[ignore = "requires TOGETHER_API_KEY"]
 async fn streaming_smoke() {
     let provider = together::from_env().expect("config should build from env");
-    let agent = rig::AgentBuilder::new(provider.completion(together::LLAMA_3_8B_CHAT_HF))
+    let agent = riglite::AgentBuilder::new(provider.completion(together::LLAMA_3_8B_CHAT_HF))
         .preamble(STREAMING_PREAMBLE)
         .build();
 

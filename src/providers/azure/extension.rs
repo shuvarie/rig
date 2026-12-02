@@ -2,8 +2,8 @@
 //! Completions: OpenAI's Chat fields and Azure's own data sources.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::azure::extension::{AzureOptions};
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::azure::extension::{AzureOptions};
 //!
 //! let options = AzureOptions::new().logprobs(true);
 //! let request = CompletionRequest::new("hi").provider_option(options);

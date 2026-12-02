@@ -4,8 +4,8 @@
 //! recordings.
 //!
 //! ```
-//! use rig::completion::CompletionResponse;
-//! use rig::providers::perplexity::extension::PerplexityExt;
+//! use riglite::completion::CompletionResponse;
+//! use riglite::providers::perplexity::extension::PerplexityExt;
 //!
 //! fn sources(reply: &CompletionResponse) -> Vec<String> {
 //!     reply

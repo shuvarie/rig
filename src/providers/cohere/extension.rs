@@ -4,8 +4,8 @@
 //! request the Compatibility API takes.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::cohere::extension::{CitationMode, CohereOptions};
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::cohere::extension::{CitationMode, CohereOptions};
 //!
 //! let options = CohereOptions::default()
 //!     .frequency_penalty(0.2)

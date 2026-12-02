@@ -7,11 +7,11 @@
 
 #![allow(clippy::expect_used)]
 
-use rig::catalog::{Connector, ModelStatus};
-use rig::providers::anthropic::AnthropicConfig;
-use rig::providers::gemini::{self, GeminiConfig};
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::registry::ProviderConfig;
+use riglite::catalog::{Connector, ModelStatus};
+use riglite::providers::anthropic::AnthropicConfig;
+use riglite::providers::gemini::{self, GeminiConfig};
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::registry::ProviderConfig;
 
 #[test]
 fn the_environment_sets_base_urls_and_configures_local_servers() {
@@ -48,7 +48,7 @@ fn the_environment_sets_base_urls_and_configures_local_servers() {
     // reader of the dialect asks for a key.
     // SAFETY: as above.
     unsafe { std::env::set_var("OLLAMA_API_KEY", "test") };
-    let ollama = OpenAIConfig::from_env_with(&rig::providers::openai::wire::OLLAMA)
+    let ollama = OpenAIConfig::from_env_with(&riglite::providers::openai::wire::OLLAMA)
         .expect("the Ollama variable is set");
     assert_eq!(
         ProviderConfig::OpenAi(ollama).base_url(),

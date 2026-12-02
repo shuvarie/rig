@@ -1,6 +1,6 @@
 //! Together agent completion smoke test.
 
-use rig::providers::together;
+use riglite::providers::together;
 
 use crate::support::assert_completion_smoke;
 

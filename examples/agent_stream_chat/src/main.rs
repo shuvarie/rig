@@ -4,9 +4,9 @@
 
 use anyhow::{Result, anyhow};
 use futures::StreamExt;
-use rig::agent::run::RunEvent;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::agent::run::RunEvent;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 const PREAMBLE: &str = "You are a comedian here to entertain the user using humour and jokes.";
 const PROMPT: &str = "Entertain me!";

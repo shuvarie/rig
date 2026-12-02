@@ -3,8 +3,8 @@
 //! Run it to compare a plain structured extraction with a usage-aware one.
 
 use anyhow::Result;
-use rig::extractor::ExtractorBuilder;
-use rig::providers::openai::{self, OpenAI};
+use riglite::extractor::ExtractorBuilder;
+use riglite::providers::openai::{self, OpenAI};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

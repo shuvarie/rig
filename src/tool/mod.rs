@@ -2,7 +2,7 @@
 //! [`Tool`] is the tool trait; each call gets a [`ToolContext`].
 //!
 //! ```
-//! use rig::tool::ToolOutput;
+//! use riglite::tool::ToolOutput;
 //!
 //! let output = ToolOutput::json(serde_json::json!({"count": 3}));
 //! assert!(output.as_json().is_some());

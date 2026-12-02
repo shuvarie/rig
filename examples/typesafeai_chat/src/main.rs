@@ -1,10 +1,10 @@
 //! Interactive Jev decisions, optionally followed by an ordinary Rig agent.
 
 use anyhow::{Result, bail};
-use rig::providers::typesafeai::{
+use riglite::providers::typesafeai::{
     Choice, ChoiceAnswer, Evaluate, Jev, Noul, NoulAnswer, Query, Score, ScoreAnswer,
 };
-use rig::{completion::Message, error::ProviderError, prelude::*, providers::openai::OpenAI};
+use riglite::{completion::Message, error::ProviderError, prelude::*, providers::openai::OpenAI};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::VecDeque,

@@ -11,30 +11,30 @@ use std::collections::BTreeMap;
 use std::io;
 use std::sync::{Arc, Mutex};
 
-use rig::completion::Message;
-use rig::effect::{Answered, EffectId, EffectKind, HandlerDescriptor, HandlerKey};
-use rig::embeddings::Embedding;
-use rig::embeddings::embed::{Embed, EmbedError, TextEmbedder};
-use rig::error::ErrorReport;
-use rig::http_client::{
+use riglite::completion::Message;
+use riglite::effect::{Answered, EffectId, EffectKind, HandlerDescriptor, HandlerKey};
+use riglite::embeddings::Embedding;
+use riglite::embeddings::embed::{Embed, EmbedError, TextEmbedder};
+use riglite::error::ErrorReport;
+use riglite::http_client::{
     BoxedStream, Bytes, Error as HttpError, HttpClientExt, LazyBody, MultipartForm, NoBody,
     Request, Response, StreamingResponse,
 };
-use rig::memory::{Files, LogWriteError, Recent, Rewrite, Store};
-use rig::message::{EmptyToolName, Origin, ToolName};
-use rig::serve::{DispatchContext, Recorder};
-use rig::streaming::{Item, StreamEvent};
-use rig::tool::{
+use riglite::memory::{Files, LogWriteError, Recent, Rewrite, Store};
+use riglite::message::{EmptyToolName, Origin, ToolName};
+use riglite::serve::{DispatchContext, Recorder};
+use riglite::streaming::{Item, StreamEvent};
+use riglite::tool::{
     ContextValue, DynamicTool, Tool, ToolContext, ToolExecutionError, ToolOutput,
     ToolResultContext, ToolSource,
 };
-use rig::vector_store::request::Filter;
-use rig::vector_store::{
+use riglite::vector_store::request::Filter;
+use riglite::vector_store::{
     InsertDocuments, VectorSearchIdResult, VectorSearchRequest, VectorSearchResult,
     VectorStoreError, VectorStoreIndex,
 };
-use rig::wasm_compat::{WasmBoxedFuture, WasmCompatSend};
-use rig::ws_client::{
+use riglite::wasm_compat::{WasmBoxedFuture, WasmCompatSend};
+use riglite::ws_client::{
     BoxedWebSocketConnection, CloseFrame, ConnectOptions, Frame, WebSocketClientExt,
     WebSocketConnection,
 };

@@ -35,7 +35,7 @@ struct Anchor {
 /// stopped rather than sent: no trim can make it fit.
 ///
 /// ```
-/// use rig::context::{Budget, ContextHook};
+/// use riglite::context::{Budget, ContextHook};
 ///
 /// let hook = ContextHook::new(Budget::new(200_000));
 /// assert_eq!(hook.budget().window(), 200_000);
@@ -178,7 +178,7 @@ impl AgentHook for ContextHook {
             );
         }
         tracing::debug!(
-            target: "rig",
+            target: "riglite",
             stubbed = plan.stubbed(),
             dropped = plan.dropped(),
             tokens = plan.tokens(),

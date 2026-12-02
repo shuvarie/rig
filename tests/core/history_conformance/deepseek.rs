@@ -1,7 +1,7 @@
 //! DeepSeek: reasoning under `reasoning_content`, sent back empty when a
 //! turn has none, and calls it streams whole. Its models read no images.
 
-use rig::providers::openai::wire::DEEPSEEK;
+use riglite::providers::openai::wire::DEEPSEEK;
 use serde_json::{Value, json};
 
 use super::chat::{ChatHistory, call};
@@ -37,7 +37,7 @@ pub const FIXTURE: ChatHistory = ChatHistory {
     has_items: true,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "deepseek",
     fixture: FIXTURE,
 }
@@ -46,7 +46,7 @@ rig::history_conformance_suite! {
 /// whole form, and H19 a continued turn that keeps a provider item.
 #[test]
 fn generated_reply_checks_catch_what_they_guard() {
-    use rig::test_utils::history_suite::{HistoryFixture, Rng, replies};
+    use riglite::test_utils::history_suite::{HistoryFixture, Rng, replies};
     let wire = FIXTURE.wire(FIXTURE.model);
     let key = Some("reasoning_content");
     let spec = replies::Spec {
@@ -69,28 +69,30 @@ fn generated_reply_checks_catch_what_they_guard() {
         },
     );
     assert!(found.is_some_and(|found| found.contains("folds differ")));
-    let full = rig::test_utils::history_suite::decode(
+    let full = riglite::test_utils::history_suite::decode(
         &wire,
-        &rig::completion::CompletionRequest::new("restate"),
-        rig::wire::Mode::Streaming,
+        &riglite::completion::CompletionRequest::new("restate"),
+        riglite::wire::Mode::Streaming,
         replies::texts(streamed.clone()),
     )
     .expect("the stream decodes");
     let kept = full.continued(full.choice.clone());
     assert!(
-        rig::test_utils::history_suite::continuation_problems(&FIXTURE, &kept)
+        riglite::test_utils::history_suite::continuation_problems(&FIXTURE, &kept)
             .iter()
             .any(|problem| problem.contains("keeps its provider item"))
     );
-    let (cut, ended) = rig::test_utils::history_suite::partial(
+    let (cut, ended) = riglite::test_utils::history_suite::partial(
         &wire,
-        rig::wire::Mode::Streaming,
+        riglite::wire::Mode::Streaming,
         replies::texts(streamed[..2].to_vec()),
     );
     assert!(!ended);
     let continued = cut.continued(cut.choice.clone());
     assert!(!continued.content.is_empty());
-    assert!(rig::test_utils::history_suite::continuation_problems(&FIXTURE, &continued).is_empty());
+    assert!(
+        riglite::test_utils::history_suite::continuation_problems(&FIXTURE, &continued).is_empty()
+    );
     assert!(
         replies::disagreement(
             &wire,

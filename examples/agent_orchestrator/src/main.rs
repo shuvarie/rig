@@ -1,5 +1,5 @@
-use rig::extractor::ExtractorBuilder;
-use rig::providers::openai::{self, OpenAI};
+use riglite::extractor::ExtractorBuilder;
+use riglite::providers::openai::{self, OpenAI};
 use schemars::JsonSchema;
 
 #[derive(serde::Deserialize, JsonSchema, serde::Serialize, Debug)]

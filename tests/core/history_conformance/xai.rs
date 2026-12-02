@@ -1,8 +1,8 @@
 //! xAI's dialect of the Responses wire: system messages stay in `input`.
 
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::openai::responses_api::wire::Responses;
-use rig::providers::xai;
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::openai::responses_api::wire::Responses;
+use riglite::providers::xai;
 
 use super::openai_responses::ResponsesHistory;
 
@@ -10,7 +10,7 @@ fn wire(model: &str) -> Responses {
     Responses::new(OpenAIConfig::with_key(&xai::DIALECT, "test-key"), model)
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "xai",
     fixture: ResponsesHistory {
         wire,

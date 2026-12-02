@@ -23,8 +23,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use rig::catalog::Catalog;
-use rig::providers::registry::ProviderId;
+use riglite::catalog::Catalog;
+use riglite::providers::registry::ProviderId;
 use syn::visit::Visit;
 
 /// The crates whose constants name models, and the vendor each crate's

@@ -1,7 +1,7 @@
 //! Moonshot required-tool-choice smoke test.
 
-use rig::message::ToolChoice;
-use rig::providers::moonshot;
+use riglite::message::ToolChoice;
+use riglite::providers::moonshot;
 
 use crate::support::{
     Adder, Subtract, TOOLS_PREAMBLE, TOOLS_PROMPT, assert_mentions_expected_number,
@@ -10,7 +10,7 @@ use crate::support::{
 #[tokio::test]
 #[ignore = "requires MOONSHOT_API_KEY"]
 async fn required_tool_choice_agent_roundtrip() {
-    let agent = rig::AgentBuilder::new(
+    let agent = riglite::AgentBuilder::new(
         moonshot::from_env()
             .expect("MOONSHOT_API_KEY should be set")
             .completion(moonshot::KIMI_K3),

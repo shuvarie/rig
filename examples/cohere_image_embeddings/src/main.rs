@@ -8,7 +8,7 @@
 //!
 
 use anyhow::{Context, Result};
-use rig::providers::cohere::Cohere;
+use riglite::providers::cohere::Cohere;
 
 #[tokio::main]
 async fn main() -> Result<()> {

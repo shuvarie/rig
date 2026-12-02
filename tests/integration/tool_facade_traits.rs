@@ -2,10 +2,10 @@
 // style for integration tests here, as in the `core` suite; allow it module-wide.
 #![allow(clippy::expect_used)]
 
-//! Regression tests for the root `rig::tool` facade surface (PR #2188):
-//! `rig::tool::Tool` is the one contextual tool trait.
+//! Regression tests for the root `riglite::tool` facade surface (PR #2188):
+//! `riglite::tool::Tool` is the one contextual tool trait.
 
-use rig::tool::{Tool, ToolContext, ToolExecutionError};
+use riglite::tool::{Tool, ToolContext, ToolExecutionError};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -14,7 +14,7 @@ struct Amount {
     x: i32,
 }
 
-/// (1) `rig::tool::Tool` accepts a contextual `call(&mut ToolContext, Args)`.
+/// (1) `riglite::tool::Tool` accepts a contextual `call(&mut ToolContext, Args)`.
 #[derive(Default)]
 struct ContextualAdder;
 
@@ -47,16 +47,16 @@ fn classic_contextual_tool_impls_facade_tool() {
     assert_tool::<ContextualAdder>();
 }
 
-/// A single `use rig::prelude::*` provides `Model` and `AgentBuilder`: a
+/// A single `use riglite::prelude::*` provides `Model` and `AgentBuilder`: a
 /// provider client's model, and an agent over it.
 #[test]
 fn completion_client_single_import_surface() {
-    use rig::prelude::*;
+    use riglite::prelude::*;
 
     // Building a client and its models performs no network call, so every
     // spelling below runs to completion offline. A regression in any of them
     // fails here, not merely a signature change.
-    let openai = rig::providers::openai::OpenAI::new("test-key");
+    let openai = riglite::providers::openai::OpenAI::new("test-key");
     let _model: Model<_> = openai.completion("gpt-4o");
     let _agent = AgentBuilder::new(openai.completion("gpt-4o")).build();
 }
@@ -65,24 +65,24 @@ fn completion_client_single_import_surface() {
 /// prelude glob, including the typed extractor.
 #[test]
 fn completion_provider_explicit_facade_import_surface() {
-    use rig::agent::agent::AgentBuilder;
-    use rig::extractor::ExtractorBuilder;
+    use riglite::agent::agent::AgentBuilder;
+    use riglite::extractor::ExtractorBuilder;
 
     #[derive(serde::Deserialize, serde::Serialize, schemars::JsonSchema)]
     struct Extracted {
         value: String,
     }
 
-    let openai = rig::providers::openai::OpenAI::new("test-key");
+    let openai = riglite::providers::openai::OpenAI::new("test-key");
     let _model = openai.completion("gpt-4o");
     let _agent = AgentBuilder::new(openai.completion("gpt-4o")).build();
     let _extractor = ExtractorBuilder::<Extracted>::new(openai.completion("gpt-4o")).build();
 }
 
-/// `use rig::prelude::*` still brings the classic contextual `Tool` and
+/// `use riglite::prelude::*` still brings the classic contextual `Tool` and
 /// `ToolContext` into scope (pre-split prelude behaviour).
 mod prelude_regression {
-    use rig::prelude::*;
+    use riglite::prelude::*;
     use serde::Deserialize;
 
     #[derive(Deserialize)]
@@ -96,7 +96,7 @@ mod prelude_regression {
         const NAME: &'static str = "prelude_tool";
         type Args = Args;
         type Output = i32;
-        type Error = rig::tool::ToolExecutionError;
+        type Error = riglite::tool::ToolExecutionError;
 
         fn description(&self) -> String {
             "prelude".to_string()

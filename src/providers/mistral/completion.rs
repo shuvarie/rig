@@ -1,7 +1,7 @@
 //! Mistral chat model identifiers.
 //!
 //! ```no_run
-//! use rig::providers::mistral;
+//! use riglite::providers::mistral;
 //! let model = mistral::from_env()?.chat(mistral::MISTRAL_SMALL);
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```

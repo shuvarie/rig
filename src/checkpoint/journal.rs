@@ -11,8 +11,8 @@
 //! `(turn, call id)`.
 //!
 //! ```
-//! use rig::checkpoint::{MemoryToolJournal, ToolEffect, ToolEffectKey, ToolJournal};
-//! use rig::message::{CallId, ToolCall, ToolFunction, ToolName};
+//! use riglite::checkpoint::{MemoryToolJournal, ToolEffect, ToolEffectKey, ToolJournal};
+//! use riglite::message::{CallId, ToolCall, ToolFunction, ToolName};
 //!
 //! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
 //! let journal = MemoryToolJournal::new();

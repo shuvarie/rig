@@ -2,8 +2,8 @@
 //! cursors.
 //!
 //! ```
-//! use rig::model::ModelList;
-//! use rig::operation::ModelPage;
+//! use riglite::model::ModelList;
+//! use riglite::operation::ModelPage;
 //!
 //! let page = ModelPage { models: ModelList::new(Vec::new()), next: None };
 //! assert!(page.next.is_none());

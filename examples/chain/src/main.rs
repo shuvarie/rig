@@ -2,12 +2,12 @@
 //! store, fold it into the prompt, then prompt the agent.
 //! Requires `OPENAI_API_KEY`.
 
-use rig::operation::Completion;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
-use rig::vector_store::request::VectorSearchRequest;
-use rig::vector_store::{VectorSearchResult, VectorStoreIndex};
-use rig::{embeddings::EmbeddingsBuilder, vector_store::in_memory_store::InMemoryVectorStore};
+use riglite::operation::Completion;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::vector_store::request::VectorSearchRequest;
+use riglite::vector_store::{VectorSearchResult, VectorStoreIndex};
+use riglite::{embeddings::EmbeddingsBuilder, vector_store::in_memory_store::InMemoryVectorStore};
 
 const QUERY: &str = "What does \"glarb-glarb\" mean?";
 
@@ -19,7 +19,7 @@ fn sample_definitions() -> [&'static str; 3] {
     ]
 }
 
-fn build_dictionary_agent(model: impl Into<DynModel<Completion>>) -> rig::agent::Agent {
+fn build_dictionary_agent(model: impl Into<DynModel<Completion>>) -> riglite::agent::Agent {
     AgentBuilder::new(model)
         .preamble(
             "

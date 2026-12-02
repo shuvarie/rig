@@ -3,7 +3,7 @@
 //! only approximate candidates ([`IndexStrategy::LSH`]) on large stores.
 //!
 //! ```
-//! use rig::vector_store::in_memory_store::InMemoryVectorStore;
+//! use riglite::vector_store::in_memory_store::InMemoryVectorStore;
 //!
 //! let namespace = String::from("prices");
 //! let store = InMemoryVectorStore::from_documents_with_id_f(
@@ -203,8 +203,8 @@ impl<D: Serialize> InMemoryVectorStore<D> {
 
         // Log selected documents with their distances (the joined string is only
         // built when INFO logging is actually enabled for the "rig" target).
-        if tracing::enabled!(target: "rig", tracing::Level::INFO) {
-            tracing::info!(target: "rig",
+        if tracing::enabled!(target: "riglite", tracing::Level::INFO) {
+            tracing::info!(target: "riglite",
                 "Selected documents: {}",
                 docs.iter()
                     .map(|Reverse(RankingItem(distance, id, _))| format!("{id} ({distance})"))
@@ -259,7 +259,7 @@ impl<D: Serialize> InMemoryVectorStore<D> {
 /// ([`IndexStrategy::BruteForce`] unless set).
 ///
 /// ```
-/// use rig::vector_store::{IndexStrategy, in_memory_store::InMemoryVectorStore};
+/// use riglite::vector_store::{IndexStrategy, in_memory_store::InMemoryVectorStore};
 ///
 /// let store = InMemoryVectorStore::<String>::builder()
 ///     .index_strategy(IndexStrategy::LSH { num_tables: 8, num_hyperplanes: 12 })

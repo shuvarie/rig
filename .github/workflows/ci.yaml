@@ -107,7 +107,7 @@ jobs:
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
-      - run: cargo check -p rig --target wasm32-unknown-unknown --no-default-features
+      - run: cargo check -p riglite --target wasm32-unknown-unknown --no-default-features
 
   # The tarball a consumer gets. `--no-verify` skips the build, which the jobs
   # above already did, and checks that the manifest packages at all.
@@ -134,3 +134,23 @@ jobs:
           save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
       - run: scripts/check-dep-budget.sh
       - run: scripts/check-test-layout.sh
+
+  # The `#[ignore]`d guards: each builds a fixture workspace of its own, so none
+  # belongs in the inner loop. They are `cargo test` invocations rather than a
+  # nextest filter because a filter that selects nothing passes, and a guard
+  # nobody runs is what these were until this lane existed.
+  guards:
+    name: guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/rust-setup
+      - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          save-if: ${{ github.repository == '0xPlaygrounds/rig' && github.event_name == 'push' }}
+      - name: agent run is steppable without the driver
+        run: cargo test --test integration -- --ignored agent_run_stepper
+      - name: middleware clients per TLS selector
+        run: cargo test --test transport -- --ignored middleware_features
+      - name: telemetry macro hygiene
+        run: cargo test --test engine -- --ignored macro_hygiene

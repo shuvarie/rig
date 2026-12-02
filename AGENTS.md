@@ -18,7 +18,7 @@ signatures, module paths, and feature flags.
 
 ## Fast Loop
 
-- Iterate with `cargo nextest run --locked --profile local -p <crate> [filter]`;
+- Iterate with `cargo nextest run --locked --profile local -p riglite [filter]`;
   leave workspace-wide runs to CI.
 - Before pushing, run `cargo clippy --workspace --all-targets -- -D warnings`
   and `cargo nextest run --workspace`: the same commands CI runs.
@@ -40,9 +40,11 @@ signatures, module paths, and feature flags.
 
 ## Repository Shape
 
-- One package: `rig`, at the repository root, with all of `src/` and no `crates/`
+- One package: `riglite`, at the repository root, with all of `src/` and no
+  `crates/`. The library name is `riglite` too, so imports are `use riglite::…`
 - SDK providers live in `src/providers/`, each behind its feature
-- Workspace example packages: `examples/*`; per-crate examples: `crates/<crate>/examples/`
+- Workspace example packages: `examples/*`, each `publish = false`, depending on
+  the library as `riglite.workspace = true`
 - Integration tests: one binary, `integration`, with one module per suite (`tests/integration/main.rs`); `websocket_off_runtime` and `off_runtime_ownership` stay binaries of their own, because they assert the calling thread has no runtime
 - Recorded provider replies: `tests/fixtures/cassettes/<provider>/`. Fixtures are read only, by the wire tests that decode them; there is no recording engine in this tree.
 - Live-only provider test modules: `tests/providers/<provider>/`, declared in `tests/integration/main.rs`

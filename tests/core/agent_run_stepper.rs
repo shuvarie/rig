@@ -1,10 +1,9 @@
-//! `AgentRun` is hostable without rig-agent's futures driver: a downstream
-//! crate depending on `rig-agent` (default features off) and `rig-core` can
-//! build a run from a `RunSpec`, step it (`next_step` / `model_response` /
-//! `tool_results`), prepare each request and dispatch tools by name — with no
-//! async runtime, transport, MCP or `rig` facade in its graph. This is the
-//! seam a second driver (an ECS schedule, a job system) that keeps `AgentRun`
-//! as the loop needs.
+//! `AgentRun` is hostable without the crate's futures driver: a downstream
+//! crate depending on `rig` with default features off can build a run from a
+//! `RunSpec`, step it (`next_step` / `model_response` / `tool_results`),
+//! prepare each request and dispatch tools by name — with no async runtime,
+//! transport or MCP client in its graph. This is the seam a second driver (an
+//! ECS schedule, a job system) that keeps `AgentRun` as the loop needs.
 //!
 //! The fixture at `tests/fixtures/agent_run_stepper` is *run*, not just
 //! checked; its dependency graph is read back through `cargo metadata` so the
@@ -21,7 +20,7 @@ fn target_dir() -> PathBuf {
 }
 
 #[test]
-#[ignore = "a nested Cargo build: cargo xtask verify --check guard-agent-stepper"]
+#[ignore = "a nested Cargo build, run by CI's `guards` lane"]
 fn agent_run_is_steppable_without_the_futures_driver() -> Result<(), Box<dyn std::error::Error>> {
     // CI compiles the fixture with warnings denied; do the same here so a
     // warning in the fixture fails locally, not on the runner. `--locked`
@@ -49,7 +48,7 @@ fn agent_run_is_steppable_without_the_futures_driver() -> Result<(), Box<dyn std
 }
 
 #[test]
-#[ignore = "a nested Cargo build: cargo xtask verify --check guard-agent-stepper"]
+#[ignore = "a nested Cargo build, run by CI's `guards` lane"]
 fn agent_run_stepper_fixture_graph_is_runtime_free() -> Result<(), Box<dyn std::error::Error>> {
     let output = Command::new(env!("CARGO"))
         .args([
@@ -75,10 +74,12 @@ fn agent_run_stepper_fixture_graph_is_runtime_free() -> Result<(), Box<dyn std::
         .flatten()
         .filter_map(|package| package["name"].as_str())
         .collect();
-    if !(names.contains(&"rig-core") && names.contains(&"rig-agent")) {
-        return Err("fixture graph should contain rig-core and rig-agent".into());
+    if !names.contains(&"rig") {
+        return Err("fixture graph should contain `rig`".into());
     }
-    for forbidden in ["rig", "tokio", "reqwest", "rmcp"] {
+    // The run state machine and nothing that drives IO: a runtime, a transport
+    // or an MCP client appearing here means the sans-IO seam leaked.
+    for forbidden in ["tokio", "reqwest", "rmcp"] {
         if names.contains(&forbidden) {
             return Err(format!(
                 "`{forbidden}` reached the agent-run stepper fixture's dependency graph"

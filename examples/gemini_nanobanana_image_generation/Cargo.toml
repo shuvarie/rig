@@ -8,6 +8,6 @@ publish = false
 workspace = true
 
 [dependencies]
-rig = { workspace = true, features = ["image"] }
+riglite = { workspace = true, features = ["image"] }
 anyhow = { workspace = true }
 tokio = { workspace = true, features = ["full"] }

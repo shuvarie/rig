@@ -8,21 +8,21 @@
 
 use futures::StreamExt;
 
-use rig::agent::agent::RunEvent;
+use riglite::agent::agent::RunEvent;
 
-use rig::agent::completion::PromptError;
+use riglite::agent::completion::PromptError;
 
-use rig::agent::agent::StreamingResult;
+use riglite::agent::agent::StreamingResult;
 
-use rig::agent::completion::AssistantContent;
+use riglite::agent::completion::AssistantContent;
 
-use rig::embeddings::Embedding;
+use riglite::embeddings::Embedding;
 
-use rig::streaming::{Item, StreamEvent};
+use riglite::streaming::{Item, StreamEvent};
 
-use rig::streaming::CompletionStream;
+use riglite::streaming::CompletionStream;
 
-use rig::tool::Tool;
+use riglite::tool::Tool;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -148,7 +148,7 @@ impl std::fmt::Display for MathError {
 impl std::error::Error for MathError {}
 
 /// Tool that adds its two integer arguments: rig-agent's mock, the same on the wire.
-pub use rig::agent::test_utils::MockAddTool as Adder;
+pub use riglite::agent::test_utils::MockAddTool as Adder;
 
 #[derive(Deserialize, Serialize)]
 /// Tool that subtracts its second integer argument from the first.
@@ -173,7 +173,7 @@ impl Tool for Subtract {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(args.x - args.y)
@@ -205,7 +205,7 @@ impl Tool for AlphaSignal {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         _args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(ALPHA_SIGNAL_OUTPUT.to_string())
@@ -214,8 +214,10 @@ impl Tool for AlphaSignal {
 
 /// Sends [`BASIC_PROMPT`] through an agent on `model` under [`BASIC_PREAMBLE`]
 /// and asserts a non-empty answer.
-pub async fn assert_completion_smoke(model: impl Into<rig::DynModel<rig::operation::Completion>>) {
-    let response = rig::agent::agent::AgentBuilder::new(model)
+pub async fn assert_completion_smoke(
+    model: impl Into<riglite::DynModel<riglite::operation::Completion>>,
+) {
+    let response = riglite::agent::agent::AgentBuilder::new(model)
         .preamble(BASIC_PREAMBLE)
         .build()
         .prompt(BASIC_PROMPT)
@@ -358,7 +360,7 @@ pub struct RawStreamObservation {
     /// Text accumulated from provider text deltas.
     pub text: String,
     /// Completed tool calls in stream order.
-    pub tool_calls: Vec<rig::message::ToolCall>,
+    pub tool_calls: Vec<riglite::message::ToolCall>,
     /// Tool-call metadata in stream order.
     pub tool_call_records: Vec<ToolCallRecord>,
     /// Formatted stream errors in observation order.

@@ -9,16 +9,16 @@
 #![cfg(not(target_family = "wasm"))]
 #![allow(clippy::expect_used, clippy::panic)]
 
-use rig::completion::CompletionRequest;
-use rig::providers::openai::OpenAIConfig;
+use riglite::completion::CompletionRequest;
+use riglite::providers::openai::OpenAIConfig;
 
-use rig::test_utils::RecordingHttpClient;
+use riglite::test_utils::RecordingHttpClient;
 
 use std::sync::mpsc;
 use std::time::Duration;
 
 fn block_on<F: std::future::Future>(future: F) -> F::Output {
-    futures::executor::block_on(rig::wasm_compat::timeout(
+    futures::executor::block_on(riglite::wasm_compat::timeout(
         std::time::Duration::from_secs(10),
         future,
     ))
@@ -58,7 +58,7 @@ fn serve_one_turn_after(
                     .expect("address should send");
 
                 let (stream, _) = listener.accept().await.expect("accept");
-                let mut socket = rig::ws_client::tungstenite::tokio_tungstenite::accept_async(stream)
+                let mut socket = riglite::ws_client::tungstenite::tokio_tungstenite::accept_async(stream)
                     .await
                     .expect("upgrade");
 
@@ -81,7 +81,7 @@ fn serve_one_turn_after(
 
                 for event in events {
                     socket
-                        .send(rig::ws_client::tungstenite::tokio_tungstenite::tungstenite::Message::text(event))
+                        .send(riglite::ws_client::tungstenite::tokio_tungstenite::tungstenite::Message::text(event))
                         .await
                         .expect("event should send");
                 }
@@ -164,7 +164,7 @@ fn a_whole_session_runs_without_a_tokio_runtime() {
         assert!(
             matches!(
                 response.choice.first(),
-                Some(rig::completion::AssistantContent::Text(text))
+                Some(riglite::completion::AssistantContent::Text(text))
                     if text.text == "off runtime"
             ),
             "the streamed delta should arrive off-runtime, got {:?}",
@@ -221,13 +221,13 @@ fn an_event_timeout_still_allows_close_without_a_tokio_runtime() {
             .await
             .expect_err("a silent server should trip the event timeout");
         assert!(
-            matches!(error, rig::error::ProviderError::Stalled(_)),
+            matches!(error, riglite::error::ProviderError::Stalled(_)),
             "expected the event timeout, got {error}"
         );
 
         // The regression: this used to wait on a connection still parked in
         // the read the timeout abandoned.
-        rig::wasm_compat::timeout(Duration::from_secs(5), session.close())
+        riglite::wasm_compat::timeout(Duration::from_secs(5), session.close())
             .await
             .expect("close() must not hang after an event timeout")
             .expect("close should succeed");

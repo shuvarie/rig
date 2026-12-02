@@ -1,9 +1,9 @@
 //! Image-generation requests, normalized responses, and model interfaces.
 //!
 //! ```no_run
-//! use rig::DynModel;
-//! use rig::image_generation::ImageGenerationRequestBuilder;
-//! use rig::operation::ImageGeneration;
+//! use riglite::DynModel;
+//! use riglite::image_generation::ImageGenerationRequestBuilder;
+//! use riglite::operation::ImageGeneration;
 //!
 //! # async fn example(model: DynModel<ImageGeneration>) -> Result<(), Box<dyn std::error::Error>> {
 //! let request = ImageGenerationRequestBuilder::new("A mountain lake")

@@ -3,8 +3,8 @@
 //! declared in `additional_params.tools`.
 //!
 //! ```
-//! use rig::completion::CompletionResponse;
-//! use rig::providers::xiaomimimo::extension::XiaomiMimoExt;
+//! use riglite::completion::CompletionResponse;
+//! use riglite::providers::xiaomimimo::extension::XiaomiMimoExt;
 //!
 //! fn annotations(reply: &CompletionResponse) -> usize {
 //!     reply

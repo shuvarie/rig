@@ -7,8 +7,8 @@
 //! does this per turn.
 //!
 //! ```
-//! use rig::completion::Message;
-//! use rig::context::{Budget, TrimPlan};
+//! use riglite::completion::Message;
+//! use riglite::context::{Budget, TrimPlan};
 //!
 //! let history = vec![std::sync::Arc::new(Message::user("hello"))];
 //! let budget = Budget::new(200_000).tail(0).per_result(1_000);

@@ -1,7 +1,7 @@
 use anyhow::Context;
 use futures::StreamExt;
-use rig::providers::candle::pose::{BodyPart, CandlePoseModel, ImageFrame, PoseRequest};
-use rig::streaming::Item;
+use riglite::providers::candle::pose::{BodyPart, CandlePoseModel, ImageFrame, PoseRequest};
+use riglite::streaming::Item;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

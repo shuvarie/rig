@@ -3,8 +3,8 @@
 //! Run it to see the provider/client/agent/prompt flow end to end.
 
 use anyhow::Result;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 const PREAMBLE: &str = "You are a comedian here to entertain the user using humour and jokes.";
 const PROMPT: &str = "Entertain me!";

@@ -3,8 +3,8 @@
 //! AI's request declares, and [`VertexExtras`] reads its reply.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::vertexai::extension::{VertexOptions};
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::vertexai::extension::{VertexOptions};
 //!
 //! let options = VertexOptions::new()
 //!     .label("team", "rig")

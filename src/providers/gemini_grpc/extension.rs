@@ -4,9 +4,9 @@
 //! fields its proto declares; [`GeminiGrpcExtras`] reads its reply.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::gemini::extension::GeminiOptions;
-//! use rig::providers::gemini_grpc::extension::GeminiGrpcOptions;
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::gemini::extension::GeminiOptions;
+//! use riglite::providers::gemini_grpc::extension::GeminiGrpcOptions;
 //!
 //! let options = GeminiOptions::new().top_k(40);
 //! let request =

@@ -3,8 +3,8 @@
 //! become ignorable unknown events.
 //!
 //! ```
-//! use rig::providers::internal::wire::classify_untyped_line;
-//! use rig::wire::WireEvent;
+//! use riglite::providers::internal::wire::classify_untyped_line;
+//! use riglite::wire::WireEvent;
 //! let event = classify_untyped_line::<serde_json::Value>(b"{}");
 //! assert!(matches!(event, WireEvent::Known(_)));
 //! ```

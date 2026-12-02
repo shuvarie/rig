@@ -2,7 +2,7 @@
 //! text, and a tool call streamed in fragments. Only its vision models read
 //! images.
 
-use rig::providers::openai::wire::COHERE;
+use riglite::providers::openai::wire::COHERE;
 use serde_json::{Value, json};
 
 use super::chat::{ChatHistory, call, call_deltas};
@@ -37,7 +37,7 @@ pub const FIXTURE: ChatHistory = ChatHistory {
     has_items: true,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "cohere",
     fixture: FIXTURE,
 }

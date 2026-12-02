@@ -3,9 +3,9 @@
 //! Run it to see a classifier agent choose which second prompt should run.
 
 use anyhow::{Result, bail};
-use rig::operation::Completion;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::operation::Completion;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 const INPUT_PROMPT: &str = "Sheep can self-medicate";
 const ROUTER_PREAMBLE: &str = "
@@ -13,11 +13,11 @@ const ROUTER_PREAMBLE: &str = "
     Return only the category.
 ";
 
-fn build_router_agent(model: impl Into<DynModel<Completion>>) -> rig::agent::Agent {
+fn build_router_agent(model: impl Into<DynModel<Completion>>) -> riglite::agent::Agent {
     AgentBuilder::new(model).preamble(ROUTER_PREAMBLE).build()
 }
 
-fn build_response_agent(model: impl Into<DynModel<Completion>>) -> rig::agent::Agent {
+fn build_response_agent(model: impl Into<DynModel<Completion>>) -> riglite::agent::Agent {
     AgentBuilder::new(model).build()
 }
 

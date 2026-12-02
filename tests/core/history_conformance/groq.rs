@@ -1,7 +1,7 @@
 //! Groq: gpt-oss reasoning under `reasoning`, the `channel` its messages
 //! carry (which it refuses back), and calls it streams whole.
 
-use rig::providers::openai::wire::GROQ;
+use riglite::providers::openai::wire::GROQ;
 use serde_json::{Value, json};
 
 use super::chat::{ChatHistory, call};
@@ -38,7 +38,7 @@ pub const FIXTURE: ChatHistory = ChatHistory {
     has_items: true,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "groq",
     fixture: FIXTURE,
 }

@@ -4,7 +4,7 @@
 //! the effort levels and budget it takes, whether thinking turns off and
 //! how, and whether it fixes its sampling.
 //!
-//! [`GenerationOptions`]: rig::completion::GenerationOptions
+//! [`GenerationOptions`]: riglite::completion::GenerationOptions
 
 use serde_json::json;
 

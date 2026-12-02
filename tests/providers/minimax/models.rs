@@ -5,7 +5,7 @@
 //! the OpenAI-style `{"object":"list","data":[…]}` envelope this decodes
 //! (rig#2079).
 
-use rig::providers::minimax;
+use riglite::providers::minimax;
 
 #[tokio::test]
 #[ignore = "requires MINIMAX_API_KEY"]

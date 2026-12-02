@@ -3,8 +3,8 @@
 //! Anthropic-format Messages API, which takes no Moonshot field of its own.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::moonshot::extension::MoonshotOptions;
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::moonshot::extension::MoonshotOptions;
 //!
 //! let options = MoonshotOptions::new().prompt_cache_key("session-7");
 //! let request = CompletionRequest::new("hi").provider_option(options);

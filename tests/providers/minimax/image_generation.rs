@@ -1,7 +1,7 @@
 //! MiniMax image generation smoke test.
 
-use rig::image_generation::ImageGenerationRequestBuilder;
-use rig::providers::minimax;
+use riglite::image_generation::ImageGenerationRequestBuilder;
+use riglite::providers::minimax;
 
 use crate::support::{IMAGE_PROMPT, assert_nonempty_bytes};
 

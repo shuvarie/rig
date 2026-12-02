@@ -1,6 +1,6 @@
 //! Moonshot Anthropic-compatible completion smoke test.
 
-use rig::providers::moonshot;
+use riglite::providers::moonshot;
 
 use crate::support::assert_completion_smoke;
 

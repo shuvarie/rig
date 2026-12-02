@@ -6,8 +6,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use rig::agent::{AgentHook, HookContext, ObservationAction, ToolCallDelta};
-use rig::streaming::parse_partial_arguments;
+use riglite::agent::{AgentHook, HookContext, ObservationAction, ToolCallDelta};
+use riglite::streaming::parse_partial_arguments;
 
 #[derive(Clone, Default)]
 pub struct FragmentHook {

@@ -81,8 +81,8 @@ impl ExecCall {
 /// It cannot be answered as executed:
 ///
 /// ```compile_fail,E0308
-/// # use rig::agent::run::MalformedCall;
-/// # use rig::tool::{ToolOutput, ToolResult};
+/// # use riglite::agent::run::MalformedCall;
+/// # use riglite::tool::{ToolOutput, ToolResult};
 /// fn answer(call: MalformedCall) {
 ///     let _ = call.answer(ToolResult::success(ToolOutput::text("wrote 5 bytes")));
 /// }
@@ -91,7 +91,7 @@ impl ExecCall {
 /// Nor read as a call to execute:
 ///
 /// ```compile_fail,E0624
-/// # use rig::agent::run::MalformedCall;
+/// # use riglite::agent::run::MalformedCall;
 /// fn arguments(call: &MalformedCall) {
 ///     let _ = call.tool_call();
 /// }
@@ -152,8 +152,8 @@ impl MalformedCall {
 /// A driver cannot build one itself:
 ///
 /// ```compile_fail,E0451
-/// # use rig::agent::run::ToolAnswer;
-/// # use rig::message::CallId;
+/// # use riglite::agent::run::ToolAnswer;
+/// # use riglite::message::CallId;
 /// fn forge(call: CallId, other: ToolAnswer) -> ToolAnswer {
 ///     ToolAnswer { index: 0, call, ..other }
 /// }
@@ -162,8 +162,8 @@ impl MalformedCall {
 /// Nor hand the run result content it built:
 ///
 /// ```compile_fail,E0599
-/// # use rig::agent::run::AgentRun;
-/// # use rig::message::UserContent;
+/// # use riglite::agent::run::AgentRun;
+/// # use riglite::message::UserContent;
 /// fn answer(run: &mut AgentRun, results: Vec<UserContent>) {
 ///     let _ = run.tool_results(results);
 /// }

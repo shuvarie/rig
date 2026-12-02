@@ -1,6 +1,6 @@
 //! Moonshot context smoke test.
 
-use rig::providers::moonshot;
+use riglite::providers::moonshot;
 
 use crate::support::{CONTEXT_DOCS, CONTEXT_PROMPT, assert_contains_any_case_insensitive};
 
@@ -12,7 +12,7 @@ async fn context_smoke() {
         .iter()
         .copied()
         .fold(
-            rig::AgentBuilder::new(client.completion(moonshot::KIMI_K3)),
+            riglite::AgentBuilder::new(client.completion(moonshot::KIMI_K3)),
             |builder, doc| builder.context(doc),
         )
         .build();

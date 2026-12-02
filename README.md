@@ -6,53 +6,34 @@
 </picture>
 <br>
 <br>
-<a href="https://rig.rs/docs"><img src="https://img.shields.io/badge/📖 docs-rig.rs-dca282.svg" /></a> &nbsp;
-<a href="https://docs.rs/rig/latest/rig/"><img src="https://img.shields.io/badge/docs-API Reference-dca282.svg" /></a> &nbsp;
-<a href="https://crates.io/crates/rig"><img src="https://img.shields.io/crates/v/rig.svg?color=dca282" /></a>
-&nbsp;
-<a href="https://crates.io/crates/rig"><img src="https://img.shields.io/crates/d/rig-core.svg?color=dca282" /></a>
-&nbsp;
-<a href="LICENSE"><img src="https://img.shields.io/crates/l/rig.svg?color=dca282" /></a>
-</br>
-<a href="https://discord.gg/playgrounds"><img src="https://img.shields.io/discord/511303648119226382?color=%236d82cc&label=Discord&logo=discord&logoColor=white" /></a>
+<a href="https://docs.rs/riglite/latest/riglite/"><img src="https://img.shields.io/badge/docs-API Reference-dca282.svg" /></a> &nbsp;
+<a href="LICENSE"><img src="https://img.shields.io/crates/l/riglite.svg?color=dca282" /></a>
 &nbsp;
 <a href=""><img src="https://img.shields.io/badge/built_with-Rust-dca282.svg?logo=rust" /></a>
-&nbsp;
-<a href="https://github.com/0xPlaygrounds/rig"><img src="https://img.shields.io/github/stars/0xPlaygrounds/rig?style=social" alt="stars - rig" /></a>
 <br>
-
 <br>
 </p>
 &nbsp;
 
-
-<div align="center">
-
-[📑 Docs](https://rig.rs/docs)
-<span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-[🌐 Website](https://rig.rs)
-<span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-[🤝 Contribute](https://github.com/0xPlaygrounds/rig/issues/new)
-<span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-[✍🏽 Blogs](https://rig.rs/docs/guides)
-<span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-<a href="https://ryzome.ai"><img src="img/ryzome-bg.png" height="32" align="absmiddle" alt="Ryzome" /></a>
-
-</div>
-
 Rig is a Rust library for building LLM applications: provider-neutral messages
 and models, agents with tools and streaming, and traits for everything a host
-owns.
+owns. This is a fork of [Rig](https://github.com/0xPlaygrounds/rig) with one
+deliberate difference: it is **one package**, with a small dependency closure and
+no optional machinery you did not ask for. See
+[`PLAN.md`](PLAN.md) for what changed and why.
 
 ## The library
 
 ```bash
-cargo add rig
+cargo add riglite
 ```
 
+The package is `riglite`; the library is `riglite` too, so imports are
+`use riglite::…`.
+
 ```rust
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), anyhow::Error> {
@@ -72,57 +53,78 @@ The example also needs tokio, with the `macros` and `rt-multi-thread` features
 that `#[tokio::main]` uses, and anyhow
 (`cargo add tokio --features macros,rt-multi-thread` and `cargo add anyhow`).
 
-- 20+ model providers under one interface, plus the vector-store contracts and an in-memory store
-- Agents with tools, multi-turn streaming and typed hooks
+- 30 model providers under one interface, plus the vector-store contracts and an in-memory store
+- Agents with tools, multi-turn streaming, typed hooks, cancellation, checkpoints and steering
 - Completion, embedding, transcription, audio and image generation
 - [GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/) for OpenTelemetry
-- Browser WASM (`wasm32-unknown-unknown`) for the core and the agent runtime ([target support](crates/rig-agent/README.md#target-support))
+- Browser WASM (`wasm32-unknown-unknown`) with `--no-default-features`; the
+  default transport needs a native socket, so a browser supplies its own
+  [`HttpClientExt`](src/http_client)
 
-More in [`examples/`](examples), the [docs](https://rig.rs/docs) and the
-[API reference](https://docs.rs/rig/latest/rig/).
+More in [`examples/`](examples) and the
+[API reference](https://docs.rs/riglite/latest/riglite/).
 
-## Crates
+## One package
 
-The `rig` crate re-exports `rig-core`, and each companion crate behind a
-feature.
+`riglite` is a single crate. The providers, the agent runtime, the conversation
+store and the vector-store contracts are modules of it; each concern that used
+to be a package of its own is a feature instead. `cargo tree` shows one
+dependency and the closure below it, which is what
+[`scripts/check-dep-budget.sh`](scripts/check-dep-budget.sh) enforces.
 
-| Crate | Feature | What it is |
+## Features
+
+The default is `reqwest` + `rustls`.
+
+| Feature | What it adds |
+| --- | --- |
+| `reqwest` | the bundled HTTP transport and the `reqwest-middleware` clients |
+| `rustls`, `native-tls` | TLS for the bundled transports and websockets; enable exactly one |
+| `socks` | SOCKS proxying for the bundled transport |
+| `websocket`, `websocket-backend` | the transport-independent websocket contract, and tungstenite behind it |
+| `reqwest-middleware`, `reqwest-middleware-rustls`, `reqwest-middleware-native-tls` | a middleware client on each TLS selector |
+| `pdf`, `epub` | document loaders |
+| `audio`, `image` | the audio and image modality operations |
+| `test-utils` | the mocks and sequence laws Rig tests itself with |
+| `bedrock` | AWS Bedrock, through the AWS SDK |
+| `candle` | local inference through candle |
+| `fastembed`, `fastembed-hf-hub`, `fastembed-ort-download-binaries` | local embeddings through FastEmbed |
+| `gemini-grpc` | Gemini over gRPC; `build.rs` generates the stubs |
+| `vertexai` | Google Vertex AI |
+| `rmcp` | MCP tool sources |
+
+Every feature that pulls a dependency carries a measured closure ceiling in
+[`scripts/check-dep-budget.sh`](scripts/check-dep-budget.sh), so adding one is a
+visible cost rather than a silent one. The default closure is 139 crates of a
+153 budget.
+
+## What a host owns
+
+These seams are traits, each with an in-crate implementation, so nothing is
+forced on a host and nothing is required from one:
+
+| Seam | Trait | In-crate |
 | --- | --- | --- |
-| [`rig-core`](crates/rig-core) | always | Provider-neutral messages, completion and embedding models, tool contracts, the conversation type, vector-store contracts with an in-memory store, and the providers |
-| [`rig-agent`](crates/rig-agent) | `agent` (default) | The agent builder, prompting and streaming, hooks, the tool registry and the serializable `AgentRun` |
-| [`rig-memory`](crates/rig-memory) | `memory` | Windows, compaction, and saving, resuming and forking conversations |
-
-### Integrations
-
-```toml
-rig = { version = "0.46.0", features = ["bedrock", "fastembed"] }
-```
-
-| Integration | Crate | Feature | Module path |
-| --- | --- | --- | --- |
-| AWS Bedrock | [`rig-bedrock`](https://github.com/0xPlaygrounds/rig/tree/main/crates/rig-bedrock) | `bedrock` | `rig::bedrock` |
-| Candle (local Llama/SmolLM2/Qwen3 tools, YOLOv8 pose) | [`rig-candle`](https://github.com/0xPlaygrounds/rig/tree/main/crates/rig-candle) | `candle` | `rig::candle` |
-| FastEmbed | [`rig-fastembed`](https://github.com/0xPlaygrounds/rig/tree/main/crates/rig-fastembed) | `fastembed` | `rig::fastembed` |
-| Google Gemini gRPC | [`rig-gemini-grpc`](https://github.com/0xPlaygrounds/rig/tree/main/crates/rig-gemini-grpc) | `gemini-grpc` | `rig::gemini_grpc` |
-| Google Vertex AI | [`rig-vertexai`](https://github.com/0xPlaygrounds/rig/tree/main/crates/rig-vertexai) | `vertexai` | `rig::vertexai` |
-| Conversations over time | [`rig-memory`](https://github.com/0xPlaygrounds/rig/tree/main/crates/rig-memory) | `memory` | `rig::memory` |
-| TypeSafe Jev (experimental judgments) | [`rig-typesafeai`](crates/rig-typesafeai) | `typesafeai` | `rig::typesafeai` |
+| HTTP transport | [`http_client::HttpClientExt`](src/http_client) | reqwest, behind `reqwest` |
+| Websocket transport | [`ws_client::WebSocketClientExt`](src/ws_client.rs) | tungstenite, behind `websocket-backend` |
+| Conversation storage | [`memory::Store`](src/memory/store.rs) | `MemoryStore` |
+| Run checkpoints | [`checkpoint::CheckpointStore`](src/checkpoint/store.rs) | `MemoryCheckpoints` |
+| Tool effects | [`checkpoint::ToolJournal`](src/checkpoint/journal.rs) | `MemoryToolJournal` |
+| Tool source | [`tool::ToolSource`](src/tool/source.rs) | `Vec<DynamicTool>`, `ToolSet` |
 
 Vector stores are contracts, not integrations: implement
-[`VectorStoreIndex`](crates/rig-core/src/vector_store.rs) over your own database.
+[`VectorStoreIndex`](src/vector_store) over your own database.
 
-## Community
+## Contributing
 
-Projects built on Rig are listed in
-[awesome-rig](https://github.com/0xPlaygrounds/awesome-rig); open a pull
-request there to add yours. Questions and ideas are welcome on
-[Discord](https://discord.gg/playgrounds), and [CONTRIBUTING.md](CONTRIBUTING.md)
-says how to contribute. Rig is MIT licensed.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to contribute and
+[DEVELOPING.md](DEVELOPING.md) lists the checks CI runs; [AGENTS.md](AGENTS.md)
+holds the rules a coding agent working here must follow. Rig is MIT licensed.
 
 > [!WARNING]
-> Rig is pre-1.0. Releases contain breaking changes; each release's
-> commit history says what changed, and a breaking change says so in its
-> subject (`feat!:`). This fork keeps no changelog file.
+> This fork is pre-1.0 and tracks one consumer. Breaking changes say so in their
+> commit subject (`feat!:` / `feat(scope)!:`), and the commit body carries the
+> migration note; there is no changelog file.
 
 <p align="center">
 <br>

@@ -3,17 +3,17 @@
 //! own response objects and SSE events, and the body is the JSON the wire
 //! sends.
 
-use rig::completion::CompletionRequest;
-use rig::error::EncodeError;
-use rig::json_utils::remove_preserving_order;
-use rig::message::AssistantContent;
-use rig::operation::Completion;
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::openai::responses_api::wire::Responses;
-use rig::test_utils::history_suite::{
+use riglite::completion::CompletionRequest;
+use riglite::error::EncodeError;
+use riglite::json_utils::remove_preserving_order;
+use riglite::message::AssistantContent;
+use riglite::operation::Completion;
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::openai::responses_api::wire::Responses;
+use riglite::test_utils::history_suite::{
     Ablation, CallShape, Ending, HistoryFixture, Rng, Shape, http_body, replies,
 };
-use rig::wire::{Encoded, Mode, Wire, WireFrame};
+use riglite::wire::{Encoded, Mode, Wire, WireFrame};
 use serde_json::{Value, json};
 
 /// One Responses wire or dialect: how to build it for a model, and the
@@ -282,7 +282,7 @@ where
         self.model
     }
 
-    fn raw_tool(&self, tool: &rig::completion::ToolDefinition) -> Option<Value> {
+    fn raw_tool(&self, tool: &riglite::completion::ToolDefinition) -> Option<Value> {
         Some(serde_json::json!({
             "type": "function", "name": tool.name.as_str(),
             "description": tool.description, "parameters": tool.parameters,
@@ -417,7 +417,7 @@ where
     /// The item alone, as the `output` of a whole reply.
     fn decode_item(&self, block: &AssistantContent) -> Option<AssistantContent> {
         let item = block.native_item()?.clone();
-        let response = rig::test_utils::history_suite::decode(
+        let response = riglite::test_utils::history_suite::decode(
             &self.wire(self.model),
             &CompletionRequest::new("restate"),
             Mode::Unary,
@@ -496,7 +496,7 @@ pub fn openai(model: &str) -> Responses {
     Responses::new(OpenAIConfig::new("test-key"), model)
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "openai_responses",
     fixture: ResponsesHistory {
         wire: openai,

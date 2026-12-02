@@ -1,6 +1,6 @@
 //! Hugging Face agent completion smoke test.
 
-use rig::providers::huggingface;
+use riglite::providers::huggingface;
 
 use crate::support::assert_completion_smoke;
 

@@ -73,7 +73,7 @@ failed job's ID. A truncated log is not evidence that later errors are absent.
 
 ## Local builds
 
-- `cargo nextest run --locked --profile local -p <crate> [filter]` is the inner
+- `cargo nextest run --locked --profile local -p riglite [filter]` is the inner
   loop. The `local` profile has no retries, stops at the first failure, and
   skips the service suites and the trybuild cases (`--ignore-default-filter`
   runs them).
@@ -109,7 +109,7 @@ commands. There is no release job: this fork publishes nothing. Every token is
 read-only, and no job receives provider secrets, since live provider tests are
 `#[ignore]`.
 
-Each package links its integration tests into one binary, `integration`, with one
+The crate links its integration tests into one binary, `integration`, with one
 module per suite (see [tests/README.md](tests/README.md)). Recorded provider
 replies live in `tests/fixtures/cassettes/` and are read only.
 

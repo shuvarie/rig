@@ -3,8 +3,8 @@
 //! route alike.
 //!
 //! ```
-//! use rig::completion::CompletionRequest;
-//! use rig::providers::openrouter::extension::{
+//! use riglite::completion::CompletionRequest;
+//! use riglite::providers::openrouter::extension::{
 //!     ModelFallbacks, OpenRouterOptions, ProviderPreferences,
 //! };
 //!

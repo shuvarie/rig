@@ -12,10 +12,10 @@
 use std::collections::HashSet;
 
 use anyhow::Result;
-use rig::agent::{AgentHook, DispatchAction, DispatchEvent, HookContext};
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
-use rig::tool::Tool;
+use riglite::agent::{AgentHook, DispatchAction, DispatchEvent, HookContext};
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::tool::Tool;
 use serde::Deserialize;
 use serde_json::json;
 
@@ -50,7 +50,7 @@ impl Tool for SearchWeb {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         println!("   🔎 [search_web] -> {}", args.query);
@@ -89,7 +89,7 @@ impl Tool for TransferFunds {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         println!("   🏦 [transfer_funds] -> ${} to {}", args.amount, args.to);

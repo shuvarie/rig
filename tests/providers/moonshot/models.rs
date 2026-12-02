@@ -5,7 +5,7 @@
 //! the OpenAI-style `{"object":"list","data":[…]}` envelope this decodes
 //! (rig#2079).
 
-use rig::providers::moonshot;
+use riglite::providers::moonshot;
 
 #[tokio::test]
 #[ignore = "requires MOONSHOT_API_KEY"]

@@ -1,6 +1,6 @@
 //! VoyageAI embeddings smoke test.
 
-use rig::providers::voyageai::{self, VoyageAi};
+use riglite::providers::voyageai::{self, VoyageAi};
 
 use crate::support::{EMBEDDING_INPUTS, assert_embeddings_nonempty_and_consistent};
 

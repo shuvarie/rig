@@ -1,8 +1,8 @@
 //! The Ollama dialect of the Messages wire's history suite. Ollama sends
 //! its thinking unsigned and takes it back so.
 
-use rig::providers::anthropic::wire::OLLAMA;
-use rig::providers::ollama::{GPT_OSS, QWEN3};
+use riglite::providers::anthropic::wire::OLLAMA;
+use riglite::providers::ollama::{GPT_OSS, QWEN3};
 
 use super::anthropic::MessagesHistory;
 
@@ -15,7 +15,7 @@ pub const OLLAMA_MESSAGES_HISTORY: MessagesHistory = MessagesHistory {
     hosted: false,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "anthropic_ollama",
     fixture: OLLAMA_MESSAGES_HISTORY,
 }

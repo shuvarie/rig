@@ -3,10 +3,10 @@
 //! Ollama server and its `nomic-embed-text` model.
 //! Run it to compare `top_n` results with `top_n_ids`.
 
-use rig::prelude::*;
-use rig::providers::ollama::Ollama;
-use rig::providers::openai::{self, OpenAI};
-use rig::vector_store::{VectorSearchIdResult, VectorSearchResult};
+use riglite::prelude::*;
+use riglite::providers::ollama::Ollama;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::vector_store::{VectorSearchIdResult, VectorSearchResult};
 use serde::{Deserialize, Serialize};
 
 // Shape of data that needs to be RAG'ed.
@@ -21,8 +21,8 @@ struct WordDefinition {
 impl Embed for WordDefinition {
     fn embed(
         &self,
-        embedder: &mut rig::embeddings::TextEmbedder,
-    ) -> Result<(), rig::embeddings::embed::EmbedError> {
+        embedder: &mut riglite::embeddings::TextEmbedder,
+    ) -> Result<(), riglite::embeddings::embed::EmbedError> {
         Embed::embed(&self.definitions, embedder)?;
         Ok(())
     }

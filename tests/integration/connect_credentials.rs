@@ -3,12 +3,12 @@
 //! Entra token when no API key is set, sent the way that token is sent, and
 //! an empty variable counts as unset.
 
-use rig::catalog::Catalog;
-use rig::providers::openai::{
+use riglite::catalog::Catalog;
+use riglite::providers::openai::{
     OpenAIConfig,
     wire::{AZURE, Auth},
 };
-use rig::providers::registry::ConnectError;
+use riglite::providers::registry::ConnectError;
 
 /// Every model connected from the environment, in one test: the variables
 /// are process-wide.

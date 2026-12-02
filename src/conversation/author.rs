@@ -23,7 +23,9 @@ pub enum AuthorKind {
     Agent,
     /// The plugin named.
     Plugin(String),
-    /// rig itself: the stopped note, restart answers, the kernel's edits.
+    /// The library itself: the stopped note, restart answers, the kernel's
+    /// edits. Its serialized spelling is `rig`, a stored format, so it does not
+    /// follow the package rename.
     Rig,
 }
 
@@ -73,7 +75,7 @@ impl Author {
         }
     }
 
-    /// rig itself.
+    /// The library itself, the author whose kind serializes as `rig`.
     pub fn rig() -> Self {
         Self {
             kind: AuthorKind::Rig,

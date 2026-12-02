@@ -1,8 +1,8 @@
 //! Copilot's Responses route, which its Codex models take: system messages
 //! stay in `input`, and every request carries the editor envelope.
 
-use rig::providers::copilot;
-use rig::providers::openai::wire::{OpenAIConfig, OpenAiWire};
+use riglite::providers::copilot;
+use riglite::providers::openai::wire::{OpenAIConfig, OpenAiWire};
 
 use super::openai_responses::ResponsesHistory;
 
@@ -13,7 +13,7 @@ fn wire(model: &str) -> OpenAiWire {
     )
 }
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "copilot",
     fixture: ResponsesHistory {
         wire,

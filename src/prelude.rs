@@ -2,7 +2,7 @@
 //! vector-store imports.
 //!
 //! ```
-//! use rig::prelude::*;
+//! use riglite::prelude::*;
 //!
 //! let message = Message::user("Hello");
 //! ```

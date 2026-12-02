@@ -1,8 +1,8 @@
 //! Azure OpenAI's Chat Completions: text with its annotations and a tool
 //! call, by OpenAI's model rules.
 
-use rig::providers::azure;
-use rig::providers::openai::wire::AZURE;
+use riglite::providers::azure;
+use riglite::providers::openai::wire::AZURE;
 use serde_json::{Value, json};
 
 use super::chat::{ChatHistory, call, call_deltas};
@@ -42,7 +42,7 @@ pub const FIXTURE: ChatHistory = ChatHistory {
     has_items: true,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "azure",
     fixture: FIXTURE,
 }

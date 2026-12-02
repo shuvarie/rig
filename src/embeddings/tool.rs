@@ -1,7 +1,7 @@
 //! Embeddable tool descriptions and serialized tool context.
 //!
 //! ```
-//! use rig::embeddings::ToolSchema;
+//! use riglite::embeddings::ToolSchema;
 //!
 //! let schema = ToolSchema {
 //!     name: "search".into(),

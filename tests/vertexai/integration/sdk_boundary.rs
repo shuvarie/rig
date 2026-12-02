@@ -6,7 +6,7 @@
 //! production SDK client and the production response mapping. The only
 //! substitutions are the socket the SDK dials and the credentials it presents
 //! — both supplied by the host through
-//! [`rig::providers::vertexai::VertexAiBuilder::with_prediction_service`], which is the seam these tests
+//! [`riglite::providers::vertexai::VertexAiBuilder::with_prediction_service`], which is the seam these tests
 //! exist to exercise. No Application Default Credentials are read and no
 //! Google endpoint is contacted.
 
@@ -18,13 +18,13 @@
 )]
 
 use google_cloud_aiplatform_v1::client::PredictionService;
-use rig::Model;
-use rig::completion::{CompletionRequest, ToolDefinition};
-use rig::error::ProviderError;
-use rig::message::{AssistantContent, Message, Text, ToolChoice, UserContent};
-use rig::providers::vertexai::VertexAi;
-use rig::providers::vertexai::client::VertexAiClientError;
-use rig::providers::vertexai::completion::GenerateContent;
+use riglite::Model;
+use riglite::completion::{CompletionRequest, ToolDefinition};
+use riglite::error::ProviderError;
+use riglite::message::{AssistantContent, Message, Text, ToolChoice, UserContent};
+use riglite::providers::vertexai::VertexAi;
+use riglite::providers::vertexai::client::VertexAiClientError;
+use riglite::providers::vertexai::completion::GenerateContent;
 
 use crate::support::{
     LocalEndpoint, Reply, SentinelCredentials, text_response, tool_call_response,
@@ -32,7 +32,7 @@ use crate::support::{
 
 const PROJECT: &str = "rig-test-project";
 const LOCATION: &str = "us-central1";
-const MODEL: &str = rig::providers::vertexai::completion::GEMINI_2_5_FLASH;
+const MODEL: &str = riglite::providers::vertexai::completion::GEMINI_2_5_FLASH;
 
 /// A Rig client whose SDK client is host-built against `endpoint`.
 async fn hosted_model(
@@ -87,7 +87,7 @@ async fn unary_completion_converts_the_request_and_maps_the_response() {
     request.tool_choice = Some(ToolChoice::Required);
     request.tools = vec![
         ToolDefinition {
-            name: rig::message::ToolName::new("lookup_weather").expect("tool name"),
+            name: riglite::message::ToolName::new("lookup_weather").expect("tool name"),
             description: "look up the weather".to_string(),
             parameters: serde_json::json!({
                 "type": "object",

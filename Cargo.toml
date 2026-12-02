@@ -1,5 +1,8 @@
 [package]
-name = "rig"
+# The package name is the fork's own (upstream owns `rig` on crates.io); the
+# library is still `rig`, so every `use rig::` path, doctest and example is
+# unchanged. A consumer writes `riglite = "0.46"` and imports `rig`.
+name = "riglite"
 version.workspace = true
 edition = { workspace = true }
 rust-version = { workspace = true }
@@ -165,7 +168,7 @@ rust-version = "1.97.1"
 #
 # The library is the workspace-root package; examples depend on it via
 # `rig.workspace = true` (add per-example features at the use site).
-rig = { path = ".", version = "0.46.0" }
+riglite = { path = ".", version = "0.46.0" }
 anyhow = "1"
 assert_fs = "1"
 async-stream = "0.3"
@@ -268,7 +271,9 @@ webpki-root-certs = "1"
 workspace = true
 
 [lib]
-name = "rig"
+# The package is `riglite`; the library is `riglite` too, so a consumer writes
+# `use riglite::…`. Upstream owns `rig` on crates.io.
+name = "riglite"
 path = "src/lib.rs"
 doctest = true
 
@@ -387,7 +392,7 @@ uuid = { workspace = true, features = ["js"] }
 # every test and example target, so the test doubles and the sequence laws
 # apply in ALL of Rig's own suites while staying log-only for downstream
 # builds.
-rig = { path = ".", features = ["test-utils", "reqwest"] }
+riglite = { path = ".", features = ["test-utils", "reqwest"] }
 
 # Test support.
 anyhow = { workspace = true }

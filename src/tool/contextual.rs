@@ -3,12 +3,12 @@
 //! model-visible outputs retain their text, JSON, or multimodal representation.
 //!
 //! ```
-//! use rig::{message::ToolName, tool::{DynamicTool, ToolOutput}};
+//! use riglite::{message::ToolName, tool::{DynamicTool, ToolOutput}};
 //!
 //! let tool = DynamicTool::new_with_context(ToolName::new("echo")?, "Echo JSON", serde_json::json!({}),
 //!     |_context, args| Box::pin(async move { Ok(ToolOutput::json(args)) }));
 //! assert_eq!(tool.name(), "echo");
-//! # Ok::<(), rig::message::EmptyToolName>(())
+//! # Ok::<(), riglite::message::EmptyToolName>(())
 //! ```
 
 use std::{future::Future, sync::Arc};
@@ -26,9 +26,113 @@ use super::{IntoToolOutput, ToolContext, ToolExecutionError, ToolOutput, ToolRes
 /// A typed LLM tool.
 ///
 /// Tool authors provide metadata and exactly one execution method. Runtime
-/// context and host-only result metadata share the [`ToolContext`] path. Rig's
+/// context and host-only result metadata share the [`ToolContext`] path. The
 /// object-safe dispatch boundary is private; use [`DynamicTool`] when the tool
 /// name or callback is only known at runtime.
+///
+/// The impl is written by hand: this crate carries no macros, because a proc
+/// macro cannot live in a non-proc-macro package.
+///
+/// ```
+/// use riglite::tool::{Tool, ToolContext};
+/// use serde::Deserialize;
+///
+/// #[derive(Deserialize)]
+/// struct GreetArgs {
+///     name: String,
+/// }
+///
+/// struct Greet;
+///
+/// impl Tool for Greet {
+///     const NAME: &'static str = "greet";
+///     type Args = GreetArgs;
+///     type Output = String;
+///     type Error = std::convert::Infallible;
+///
+///     fn description(&self) -> String {
+///         "Greet someone by name".to_string()
+///     }
+///
+///     fn parameters(&self) -> serde_json::Value {
+///         serde_json::json!({
+///             "type": "object",
+///             "properties": {"name": {"type": "string"}},
+///             "required": ["name"]
+///         })
+///     }
+///
+///     async fn call(
+///         &self,
+///         _context: &mut ToolContext,
+///         args: Self::Args,
+///     ) -> Result<Self::Output, Self::Error> {
+///         Ok(format!("Hello, {}!", args.name))
+///     }
+/// }
+/// ```
+///
+/// A tool that a host stores, retrieves and reconstructs also implements
+/// [`ToolEmbedding`], whose context value needs its own
+/// [`ContextValue`](crate::tool::ContextValue) impl:
+///
+/// ```
+/// use riglite::tool::{ContextValue, Tool, ToolContext, ToolEmbedding};
+/// use serde::{Deserialize, Serialize};
+///
+/// struct Greet;
+///
+/// impl Tool for Greet {
+///     const NAME: &'static str = "greet";
+///     type Args = serde_json::Value;
+///     type Output = String;
+///     type Error = std::convert::Infallible;
+///
+///     fn description(&self) -> String {
+///         "Greet someone by name".to_string()
+///     }
+///
+///     fn parameters(&self) -> serde_json::Value {
+///         serde_json::json!({})
+///     }
+///
+///     async fn call(
+///         &self,
+///         _context: &mut ToolContext,
+///         _args: Self::Args,
+///     ) -> Result<Self::Output, Self::Error> {
+///         Ok(String::new())
+///     }
+/// }
+///
+/// #[derive(Deserialize, Serialize)]
+/// struct GreetContext {
+///     locale: String,
+/// }
+///
+/// impl ContextValue for GreetContext {
+///     // The slot key is persisted, so it must stay stable across releases.
+///     const KEY: &'static str = "greet.context.v1";
+/// }
+///
+/// impl ToolEmbedding for Greet {
+///     type InitError = std::convert::Infallible;
+///     type Context = GreetContext;
+///     type State = ();
+///
+///     fn embedding_docs(&self) -> Vec<String> {
+///         vec!["greet a person".to_string()]
+///     }
+///
+///     fn context(&self) -> Self::Context {
+///         GreetContext { locale: "en".to_string() }
+///     }
+///
+///     fn init(_state: Self::State, _context: Self::Context) -> Result<Self, Self::InitError> {
+///         Ok(Greet)
+///     }
+/// }
+/// ```
 pub trait Tool: Sized + WasmCompatSend + WasmCompatSync {
     /// Unique registration and provider-facing name.
     const NAME: &'static str;
@@ -37,7 +141,7 @@ pub trait Tool: Sized + WasmCompatSend + WasmCompatSync {
     /// Output convertible into Rig's canonical model presentation.
     ///
     /// Every owned serializable value implements [`IntoToolOutput`]
-    /// automatically. [`ToolResultContent`](rig::message::ToolResultContent)
+    /// automatically. [`ToolResultContent`](riglite::message::ToolResultContent)
     /// and `Vec<ToolResultContent>` preserve rich content when returned
     /// directly; use [`ToolOutput`] when constructing the presentation
     /// explicitly.
@@ -144,7 +248,7 @@ pub type LivenessFn = Arc<dyn Fn() -> bool + Send + Sync>;
 pub type LivenessFn = Arc<dyn Fn() -> bool>;
 
 /// A tool defined at runtime: its definition and a callback over JSON
-/// arguments. It is its own handler ([`Serve`](rig::serve::Serve)), keyed
+/// arguments. It is its own handler ([`Serve`](riglite::serve::Serve)), keyed
 /// by its name. The optional liveness probe supports registry retirement;
 /// serving does not consult it.
 #[derive(Clone)]
@@ -240,7 +344,7 @@ impl DynamicTool {
     /// [`Self::run_with`] does.
     ///
     /// ```
-    /// use rig::{message::ToolName, tool::{DynamicTool, ToolExecutionError, ToolOutput}};
+    /// use riglite::{message::ToolName, tool::{DynamicTool, ToolExecutionError, ToolOutput}};
     /// use serde_json::json;
     ///
     /// let add = DynamicTool::new(ToolName::new("add")?, "Adds a and b", json!({}), |args| {
@@ -266,7 +370,7 @@ impl DynamicTool {
     /// `insert_result` lands in `context`. No registry or agent is involved.
     ///
     /// ```
-    /// use rig::{message::ToolName, tool::{ContextValue, DynamicTool, ToolContext, ToolOutput}};
+    /// use riglite::{message::ToolName, tool::{ContextValue, DynamicTool, ToolContext, ToolOutput}};
     /// use serde_json::json;
     ///
     /// #[derive(serde::Serialize, serde::Deserialize)]
@@ -348,7 +452,7 @@ impl std::fmt::Debug for DynamicTool {
 /// An empty `NAME` fails the build where this is instantiated.
 ///
 /// ```
-/// use rig::{message::ToolChoice, tool::{Tool, ToolContext, tool_name}};
+/// use riglite::{message::ToolChoice, tool::{Tool, ToolContext, tool_name}};
 ///
 /// struct Ping;
 ///

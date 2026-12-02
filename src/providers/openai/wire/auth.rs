@@ -2,7 +2,7 @@
 //! identity a gateway requires.
 //!
 //! ```
-//! use rig::providers::openai::{OpenAIConfig, wire::Auth};
+//! use riglite::providers::openai::{OpenAIConfig, wire::Auth};
 //! let config = OpenAIConfig::new("key").with_auth(Auth::OptionalBearer);
 //! assert_eq!(config.auth, Auth::OptionalBearer);
 //! ```

@@ -5,15 +5,15 @@
 //! seeing the recoverable legacy tool-name emission.
 
 use futures::StreamExt;
-use rig::agent::{
+use riglite::agent::{
     AgentHook, HookContext, InvalidToolCallAction, InvalidToolCallContext, PromptResponse,
     RunEvent, StreamingResult,
 };
-use rig::message::AssistantContent;
-use rig::message::ToolResultContent;
-use rig::prelude::*;
-use rig::providers::gemini::Gemini;
-use rig::tool::Tool;
+use riglite::message::AssistantContent;
+use riglite::message::ToolResultContent;
+use riglite::prelude::*;
+use riglite::providers::gemini::Gemini;
+use riglite::tool::Tool;
 use schemars::{JsonSchema, schema_for};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -113,7 +113,7 @@ impl Tool for JavaScript {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(ExecutorResponse::ok(json!({
@@ -181,7 +181,7 @@ impl WorkspaceStreamObservation {
     fn final_response_text(&self) -> Option<String> {
         self.final_response
             .as_ref()
-            .map(rig::run::PromptResponse::output)
+            .map(riglite::run::PromptResponse::output)
     }
 
     fn diagnostic_summary(&self) -> String {
@@ -200,7 +200,7 @@ impl WorkspaceStreamObservation {
             self.final_response_text(),
             self.final_response
                 .as_ref()
-                .map(rig::run::PromptResponse::usage)
+                .map(riglite::run::PromptResponse::usage)
         )
     }
 }
@@ -333,7 +333,7 @@ async fn run_workspace_canary_attempt(
     let stream = agent
         .prompt(workspace_canary_prompt(attempt))
         .add_hook(repair_hook.clone())
-        .history(Vec::<rig::message::Message>::new())
+        .history(Vec::<riglite::message::Message>::new())
         .stream();
 
     let mut observation = consume_workspace_like_stream(stream).await?;

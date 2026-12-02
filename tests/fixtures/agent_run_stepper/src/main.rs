@@ -21,20 +21,20 @@ use std::{
     task::{Context, Poll, Waker},
 };
 
-use rig::agent::run::{AgentRun, AgentRunStep, ModelTurn, PendingToolCall, RunSpec, prepare_request};
-use rig::agent::tool::{ToolCatalog, ToolSet};
-use rig::agent::handlers::{Handlers, ModelHandle};
-use rig::completion::{
+use riglite::agent::run::{AgentRun, AgentRunStep, ModelTurn, PendingToolCall, RunSpec, prepare_request};
+use riglite::agent::tool::{ToolCatalog, ToolSet};
+use riglite::agent::handlers::{Handlers, ModelHandle};
+use riglite::completion::{
     AssistantContent, CompletionRequest, CompletionResponse, ModelRef, Usage,
 };
-use rig::driver::{Exchange, Model, Opened, Opening, Transport};
-use rig::effect::HandlerKey;
-use rig::message::{Message, ToolCall, ToolFunction, ToolName};
-use rig::serve::adapters::ModelAdapter;
-use rig::test_utils::{MockFrame, MockScript};
-use rig::tool::{DynamicTool, ToolContext, ToolOutput};
-use rig::error::ProviderError;
-use rig::wire::Mode;
+use riglite::driver::{Exchange, Model, Opened, Opening, Transport};
+use riglite::effect::HandlerKey;
+use riglite::message::{Message, ToolCall, ToolFunction, ToolName};
+use riglite::serve::adapters::ModelAdapter;
+use riglite::test_utils::{MockFrame, MockScript};
+use riglite::tool::{DynamicTool, ToolContext, ToolOutput};
+use riglite::error::ProviderError;
+use riglite::wire::Mode;
 
 /// Every future here is ready on first poll (a scripted model, in-process
 /// tools); a no-op waker is all the "runtime" this driver needs.
@@ -88,7 +88,7 @@ impl Transport<MockScript> for Scripted {
             vec![AssistantContent::text("done")]
         };
         let document = serde_json::json!({ "provider": "fixture" });
-        let response = CompletionResponse::new(choice, Usage::default(), rig::message::Origin::new("test.api", "fixture", ""), document.clone());
+        let response = CompletionResponse::new(choice, Usage::default(), riglite::message::Origin::new("test.api", "fixture", ""), document.clone());
         Opening::ready(
             Opened::new(futures::stream::iter([Ok(MockFrame::Response(Box::new(response)))]))
                 .with_document(document),
@@ -209,3 +209,4 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("agent-run-stepper: ok");
     Ok(())
 }
+

@@ -1,7 +1,7 @@
 //! Runtime-independent recording of handler dispatches.
 //!
 //! ```
-//! use rig::serve::DispatchContext;
+//! use riglite::serve::DispatchContext;
 //!
 //! let origin = DispatchContext::default();
 //! assert!(origin.parent.is_none());

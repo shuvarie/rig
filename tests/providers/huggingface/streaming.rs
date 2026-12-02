@@ -1,7 +1,7 @@
 //! Hugging Face streaming coverage for the default and Together-backed inference paths.
 
-use rig::providers::huggingface;
-use rig::providers::openai::wire::{HUGGINGFACE, OpenAIConfig, SubRoute};
+use riglite::providers::huggingface;
+use riglite::providers::openai::wire::{HUGGINGFACE, OpenAIConfig, SubRoute};
 
 use crate::support::{
     STREAMING_PREAMBLE, STREAMING_PROMPT, assert_nonempty_response, collect_stream_final_response,
@@ -12,7 +12,7 @@ use crate::support::{
 async fn streaming_smoke() {
     let provider = huggingface::from_env().expect("config should build from env");
     let agent =
-        rig::AgentBuilder::new(provider.completion("meta-llama/Meta-Llama-3.1-8B-Instruct"))
+        riglite::AgentBuilder::new(provider.completion("meta-llama/Meta-Llama-3.1-8B-Instruct"))
             .preamble(STREAMING_PREAMBLE)
             .build();
 
@@ -27,7 +27,7 @@ async fn streaming_smoke() {
 #[tokio::test]
 #[ignore = "requires HUGGINGFACE_API_KEY"]
 async fn together_subprovider_streaming() {
-    let agent = rig::AgentBuilder::new(
+    let agent = riglite::AgentBuilder::new(
         OpenAIConfig::from_env_with(&HUGGINGFACE)
             .expect("config should build from env")
             .with_sub_route(SubRoute::Together)

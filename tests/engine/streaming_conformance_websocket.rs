@@ -17,14 +17,14 @@
 
 #![cfg(not(target_family = "wasm"))]
 use futures::{SinkExt, StreamExt};
-use rig::completion::CompletionRequest;
-use rig::error::ProviderError;
-use rig::providers::openai::OpenAIConfig;
-use rig::providers::openai::responses_api::websocket::ResponsesWebSocketEvent;
-use rig::test_utils::streaming_conformance::{self as conformance, fixtures::openai_responses};
-use rig::test_utils::{RecordingHttpClient, SequencedStreamingHttpClient};
+use riglite::completion::CompletionRequest;
+use riglite::error::ProviderError;
+use riglite::providers::openai::OpenAIConfig;
+use riglite::providers::openai::responses_api::websocket::ResponsesWebSocketEvent;
+use riglite::test_utils::streaming_conformance::{self as conformance, fixtures::openai_responses};
+use riglite::test_utils::{RecordingHttpClient, SequencedStreamingHttpClient};
 
-use rig::ws_client::tungstenite::tokio_tungstenite::{accept_async, tungstenite::Message};
+use riglite::ws_client::tungstenite::tokio_tungstenite::{accept_async, tungstenite::Message};
 use tokio::net::TcpListener;
 
 /// Lower the fixture's byte frames onto ws text messages (one per `data:`
@@ -112,7 +112,7 @@ async fn drain_openai_responses_websocket_events(
     }
     let mut chunks = vec![Ok(bytes::Bytes::from(body))];
     if failed {
-        chunks.push(Err(rig::http_client::Error::StreamEnded));
+        chunks.push(Err(riglite::http_client::Error::StreamEnded));
     }
     let model = OpenAIConfig::new("test-key")
         .connect(SequencedStreamingHttpClient::new(chunks))
@@ -176,7 +176,7 @@ fn fixture() -> conformance::ProviderWireFixture {
 pub mod openai_responses_websocket_suite {
     use super::*;
 
-    rig::streaming_conformance_suite! {
+    riglite::streaming_conformance_suite! {
         provider: "openai_responses_websocket",
         fixture: fixture(),
         manifest: [partial_tool_args, zero_usage_terminal, malformed_frame, unknown_event_frame, refusal],
@@ -197,7 +197,7 @@ const SUITE_FAMILIES: &[&str] = &[openai_responses_websocket_suite::WIRE_FAMILY]
 fn suite_families_are_registered_wire_families() {
     for family in SUITE_FAMILIES {
         assert!(
-            rig::test_utils::streaming_conformance::WIRE_FAMILIES.contains(family),
+            riglite::test_utils::streaming_conformance::WIRE_FAMILIES.contains(family),
             "suite names wire family {family:?}, absent from WIRE_FAMILIES"
         );
     }

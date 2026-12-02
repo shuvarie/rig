@@ -36,7 +36,7 @@ struct Echo;
 
 impl Tool for Echo {
     const NAME: &'static str = "echo";
-    type Error = rig::tool::ToolExecutionError;
+    type Error = riglite::tool::ToolExecutionError;
     type Args = serde_json::Value;
     type Output = serde_json::Value;
 
@@ -236,7 +236,7 @@ struct DirectRichOutput;
 
 impl Tool for DirectRichOutput {
     const NAME: &'static str = "direct_rich_output";
-    type Error = rig::tool::ToolExecutionError;
+    type Error = riglite::tool::ToolExecutionError;
     type Args = serde_json::Value;
     type Output = ToolResultContent;
 

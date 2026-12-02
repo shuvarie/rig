@@ -2,10 +2,10 @@
 //! and per-turn overrides. Retrieval and model execution remain driver responsibilities.
 //!
 //! ```
-//! use rig::agent::run::{prepare::prepare_request, spec::RunSpec};
+//! use riglite::agent::run::{prepare::prepare_request, spec::RunSpec};
 //! let request = prepare_request(&RunSpec::new(), &Default::default(), &[], vec![], None, None)?;
 //! assert!(request.tools.is_empty());
-//! # Ok::<(), rig::agent::run::prepare::PrepareError>(())
+//! # Ok::<(), riglite::agent::run::prepare::PrepareError>(())
 //! ```
 
 use std::collections::BTreeSet;

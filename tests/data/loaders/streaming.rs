@@ -3,3 +3,4 @@
 fn describe_streaming() -> &'static str {
     "This fixture describes streaming output."
 }
+

@@ -21,20 +21,20 @@ use aws_smithy_runtime_api::http::StatusCode;
 use aws_smithy_types::body::SdkBody;
 use aws_smithy_types::event_stream::{Header, HeaderValue, Message};
 use futures::StreamExt;
-use rig::completion::CompletionRequest;
-use rig::driver::Model;
-use rig::error::EncodeError;
-use rig::json_utils::remove_preserving_order;
-use rig::message::AssistantContent;
-use rig::providers::bedrock::client::BedrockRuntime;
-use rig::providers::bedrock::completion::{
+use riglite::completion::CompletionRequest;
+use riglite::driver::Model;
+use riglite::error::EncodeError;
+use riglite::json_utils::remove_preserving_order;
+use riglite::message::AssistantContent;
+use riglite::providers::bedrock::client::BedrockRuntime;
+use riglite::providers::bedrock::completion::{
     AMAZON_NOVA_LITE, AMAZON_NOVA_MICRO, AMAZON_NOVA_PRO, ANTHROPIC_CLAUDE_HAIKU_4_5,
     ANTHROPIC_CLAUDE_SONNET_4_5, Converse, ConverseFrame, ConverseRequest,
 };
-use rig::test_utils::history_suite::{
+use riglite::test_utils::history_suite::{
     Ablation, CallShape, Ending, HistoryFixture, Rng, Shape, replies,
 };
-use rig::wire::{Mode, Operation, Wire};
+use riglite::wire::{Mode, Operation, Wire};
 use serde_json::{Value, json};
 
 /// One canned HTTP exchange: the reply it gives, and the request it got.
@@ -464,7 +464,7 @@ impl HistoryFixture for BedrockHistory {
         let item = block.native_item()?.clone();
         let frames = unary_frames(document(vec![item], "end_turn"));
         let wire = Converse::new(self.model);
-        let response = rig::test_utils::history::decode(&wire, Mode::Unary, frames).ok()?;
+        let response = riglite::test_utils::history::decode(&wire, Mode::Unary, frames).ok()?;
         response.choice.into_iter().next()
     }
 
@@ -524,7 +524,7 @@ impl HistoryFixture for BedrockHistory {
 }
 
 mod claude {
-    rig::history_conformance_suite! {
+    riglite::history_conformance_suite! {
         wire: "bedrock_claude",
         fixture: super::BedrockHistory {
             model: super::CLAUDE,
@@ -535,7 +535,7 @@ mod claude {
 }
 
 mod nova {
-    rig::history_conformance_suite! {
+    riglite::history_conformance_suite! {
         wire: "bedrock_nova",
         fixture: super::BedrockHistory {
             model: super::AMAZON_NOVA_PRO,
@@ -550,7 +550,7 @@ mod nova {
 /// Bedrock sent it; the blocks a turn keeps hold their JSON.
 #[test]
 fn every_converse_block_becomes_a_block() {
-    use rig::message::{AssistantContent, Opaque};
+    use riglite::message::{AssistantContent, Opaque};
     let cited = json!({ "citationsContent": {
         "content": [{ "text": "cited" }],
         "citations": [{ "title": "note" }],
@@ -568,7 +568,7 @@ fn every_converse_block_becomes_a_block() {
         hosted.clone(),
     ];
     let decoded = |block: Value| {
-        rig::test_utils::history::decode(
+        riglite::test_utils::history::decode(
             &Converse::new(CLAUDE),
             Mode::Unary,
             unary_frames(document(vec![block.clone()], "end_turn")),
@@ -624,10 +624,10 @@ fn the_transport_sends_the_encoded_body() {
             ),
         };
         let mut request =
-            CompletionRequest::new("hi").cache(rig::completion::CacheRetention::Short);
+            CompletionRequest::new("hi").cache(riglite::completion::CacheRetention::Short);
         request.temperature = Some(0.5);
         let wire = Converse::new(CLAUDE);
-        let prepared = rig::operation::Completion::prepare(request.clone(), &wire.describe())
+        let prepared = riglite::operation::Completion::prepare(request.clone(), &wire.describe())
             .expect("prepares");
         let expected = sent_body(wire.encode(prepared, mode).expect("encodes"), mode);
         let model = Model::new(wire, canned.runtime());
@@ -713,9 +713,9 @@ fn raw_is_the_json_bedrock_sent() {
         })
     );
     // One extras type reads both replies.
-    let read = |response: &rig::completion::CompletionResponse| {
+    let read = |response: &riglite::completion::CompletionResponse| {
         response
-            .extras::<rig::providers::bedrock::extension::BedrockExt>()
+            .extras::<riglite::providers::bedrock::extension::BedrockExt>()
             .expect("a Bedrock reply")
             .expect("the extras read")
     };
@@ -771,7 +771,7 @@ fn a_reply_the_sdk_cannot_read_decodes_from_its_json() {
 /// Converse requires ("A conversation must start with a user message").
 #[test]
 fn an_orphan_first_result_still_leaves_a_user_message_first() {
-    use rig::message::{
+    use riglite::message::{
         AssistantMessage, CallId, Message, ToolName, ToolResult, ToolResultContent, UserContent,
     };
     let fixture = BedrockHistory {
@@ -790,7 +790,7 @@ fn an_orphan_first_result_still_leaves_a_user_message_first() {
         },
         Message::Assistant(AssistantMessage::new(vec![AssistantContent::text("hello")])),
     ];
-    let body = rig::test_utils::history_suite::sent(&fixture, CLAUDE, history, Mode::Unary)
+    let body = riglite::test_utils::history_suite::sent(&fixture, CLAUDE, history, Mode::Unary)
         .expect("the history encodes");
     assert_eq!(body["messages"][0]["role"], "user", "{}", body["messages"]);
 }

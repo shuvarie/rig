@@ -1,7 +1,7 @@
 //! Hyperbolic: text only, for it takes no tools, so calls and results
 //! reach it as text.
 
-use rig::providers::openai::wire::HYPERBOLIC;
+use riglite::providers::openai::wire::HYPERBOLIC;
 use serde_json::{Value, json};
 
 use super::chat::ChatHistory;
@@ -19,8 +19,8 @@ fn rich_deltas() -> Vec<Value> {
 
 pub const FIXTURE: ChatHistory = ChatHistory {
     dialect: &HYPERBOLIC,
-    model: rig::providers::hyperbolic::LLAMA_3_3_70B,
-    other_model: rig::providers::hyperbolic::QWEN_2_5_72B,
+    model: riglite::providers::hyperbolic::LLAMA_3_3_70B,
+    other_model: riglite::providers::hyperbolic::QWEN_2_5_72B,
     text_only_model: None,
     rich,
     rich_deltas,
@@ -28,7 +28,7 @@ pub const FIXTURE: ChatHistory = ChatHistory {
     has_items: false,
 };
 
-rig::history_conformance_suite! {
+riglite::history_conformance_suite! {
     wire: "hyperbolic",
     fixture: FIXTURE,
 }

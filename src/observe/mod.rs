@@ -2,7 +2,7 @@
 //! [`Witness`] receives facts and [`ObservationLog`] retains a bounded trace.
 //!
 //! ```
-//! use rig::observe::ObservationLog;
+//! use riglite::observe::ObservationLog;
 //!
 //! let log = ObservationLog::with_capacity(128);
 //! log.finalize();

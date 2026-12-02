@@ -1,6 +1,6 @@
 //! Xiaomi MiMo model listing smoke test.
 
-use rig::providers::xiaomimimo::{
+use riglite::providers::xiaomimimo::{
     self, MIMO_V2_5, MIMO_V2_5_PRO, MIMO_V2_6_FLASH, MIMO_V2_6_PRO, MIMO_V2_6_PRO_ULTRASPEED,
 };
 

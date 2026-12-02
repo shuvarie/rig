@@ -7,9 +7,9 @@
 //! ```
 
 use anyhow::{Context, Result};
-use rig::audio_generation::AudioGenerationRequestBuilder;
-use rig::providers::gemini::Gemini;
-use rig::providers::gemini::audio_generation::{
+use riglite::audio_generation::AudioGenerationRequestBuilder;
+use riglite::providers::gemini::Gemini;
+use riglite::providers::gemini::audio_generation::{
     AudioFormat, GEMINI_3_8_FLASH_LITE_TTS, GEMINI_3_8_FLASH_TTS, Script, Turn, format_of,
 };
 

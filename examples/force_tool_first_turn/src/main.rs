@@ -10,12 +10,14 @@
 //! Requires `OPENAI_API_KEY`.
 
 use anyhow::Result;
-use rig::agent::{AgentHook, CompletionCallAction, CompletionCallEvent, HookContext, RequestPatch};
-use rig::completion::PromptError;
-use rig::message::ToolChoice;
-use rig::prelude::*;
-use rig::providers::openai::{self, OpenAI};
-use rig::tool::Tool;
+use riglite::agent::{
+    AgentHook, CompletionCallAction, CompletionCallEvent, HookContext, RequestPatch,
+};
+use riglite::completion::PromptError;
+use riglite::message::ToolChoice;
+use riglite::prelude::*;
+use riglite::providers::openai::{self, OpenAI};
+use riglite::tool::Tool;
 use serde::Deserialize;
 use serde_json::json;
 
@@ -63,7 +65,7 @@ impl Tool for Add {
 
     async fn call(
         &self,
-        _context: &mut rig::tool::ToolContext,
+        _context: &mut riglite::tool::ToolContext,
         args: Self::Args,
     ) -> Result<Self::Output, Self::Error> {
         Ok(args.x + args.y)

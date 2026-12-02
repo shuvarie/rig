@@ -1,7 +1,7 @@
 //! Migrated from `examples/transcription.rs`.
 
-use rig::providers::azure;
-use rig::transcription::TranscriptionRequestBuilder;
+use riglite::providers::azure;
+use riglite::transcription::TranscriptionRequestBuilder;
 
 use crate::support::{AUDIO_FIXTURE_PATH, assert_nonempty_response};
 
